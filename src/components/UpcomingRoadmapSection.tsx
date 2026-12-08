@@ -55,42 +55,42 @@ export function UpcomingRoadmapSection({
         </motion.div>
 
         {/* SCROLL-DRIVEN PLASMA CONDUIT TIMELINE */}
-        <div ref={timelineRef} className="relative mt-20">
+        <div ref={timelineRef} className="relative mt-14 sm:mt-20">
           {/* Central Conduit Track */}
-          <div className="pointer-events-none absolute top-0 bottom-0 left-6 w-[2px] bg-white/10 lg:left-1/2 lg:-translate-x-1/2">
+          <div className="pointer-events-none absolute top-0 bottom-0 left-4 w-[2px] bg-white/10 sm:left-6 lg:left-1/2 lg:-translate-x-1/2">
             <motion.div
               style={{ scaleY: beamScaleY }}
               className="h-full w-full origin-top bg-gradient-to-b from-[#ff2a7a] via-[#c084fc] to-[#ff2a7a] shadow-[0_0_24px_#ff2a7a]"
             />
           </div>
 
-          <div className="space-y-14">
+          <div className="space-y-10 sm:space-y-14">
             {section.items.map((item, idx) => {
               const Icon = DOMAIN_ICONS[item.domain];
               const isRight = idx % 2 === 1;
               return (
                 <div
                   key={item.id}
-                  className="relative grid items-center pl-16 lg:grid-cols-12 lg:pl-0"
+                  className="relative grid items-center pl-11 sm:pl-16 lg:grid-cols-12 lg:pl-0"
                 >
                   {/* Glowing Ignition Reactor Node on Conduit */}
                   <motion.div
-                    initial={{ scale: 0.6, opacity: 0.4 }}
+                    initial={{ scale: 0.7, opacity: 0.5 }}
                     whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={{ once: false, amount: 0.5 }}
+                    viewport={{ once: true, amount: 0.4 }}
                     transition={{ duration: 0.4 }}
-                    className="absolute left-6 z-20 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-[#ff2a7a] bg-[#090412] text-[#ff2a7a] shadow-[0_0_28px_rgba(255,42,122,0.7)] lg:left-1/2"
+                    className="absolute left-4 z-20 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-[#ff2a7a] bg-[#090412] text-[#ff2a7a] shadow-[0_0_22px_rgba(255,42,122,0.7)] sm:left-6 sm:h-11 sm:w-11 lg:left-1/2"
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </motion.div>
 
-                  {/* Alternating Holographic Wing Card */}
+                  {/* Alternating Holographic Wing Card (Clean vertical entrance — zero mobile horizontal jank) */}
                   <motion.div
-                    initial={{ opacity: 0, x: isRight ? 40 : -40 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    className={`esmora-holo rounded-3xl p-6 sm:p-8 lg:col-span-5 ${
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                    className={`esmora-holo rounded-3xl p-5 sm:p-8 lg:col-span-5 ${
                       isRight ? 'lg:col-start-8' : 'lg:col-start-1'
                     }`}
                   >

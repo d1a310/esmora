@@ -2,14 +2,57 @@
 <html lang="tr" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#040208" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/esmora-e-sm.png" />
     <link rel="preload" as="image" href="/esmora-e-splash.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESMORA | Web, Mobil &amp; SaaS Teknoloji Stüdyosu</title>
     <meta
       name="description"
-      content="ESMORA — Modern Web Siteleri, iOS & Android Mobil Uygulamalar ve Ölçeklenebilir SaaS Sistemleri Geliştiren Teknoloji Markası."
+      content="ESMORA — Her markaya özel modern Web Siteleri & E-Ticaret, iOS & Android Mobil Uygulamalar ve Ölçeklenebilir Bulut SaaS Sistemleri geliştiren yazılım stüdyosu."
     />
-    <title>ESMORA | Web, Mobil &amp; SaaS Teknoloji Stüdyosu</title>
+
+    <!-- Open Graph / Social Rich Preview -->
+    <meta property="og:site_name" content="ESMORA" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="ESMORA | Web, Mobil &amp; SaaS Teknoloji Stüdyosu" />
+    <meta
+      property="og:description"
+      content="Sıfır şablon, terzi işi mühendislik. Markanıza özel Web platformları, iOS & Android mobil uygulamalar ve ölçeklenebilir SaaS sistemleri."
+    />
+    <meta property="og:image" content="/esmora-e-3d.png" />
+    <meta property="og:image:alt" content="ESMORA — Web, Mobil ve SaaS Teknoloji Stüdyosu" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ESMORA | Web, Mobil &amp; SaaS Teknoloji Stüdyosu" />
+    <meta
+      name="twitter:description"
+      content="Sıfır şablon, terzi işi mühendislik. Modern Web, iOS & Android Mobil ve Bulut SaaS Stüdyosu."
+    />
+    <meta name="twitter:image" content="/esmora-e-3d.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "ESMORA",
+        "description": "Bespoke Web Platforms, iOS & Android Mobile Applications, and Scalable Cloud SaaS Systems Studio.",
+        "email": "hello@esmora.tech",
+        "logo": "/esmora-e-3d.png",
+        "knowsAbout": [
+          "Web Development",
+          "E-Commerce Architecture",
+          "iOS & Android Mobile Apps",
+          "Cloud SaaS Systems"
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,7 +60,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#070709] text-[#fafafa] antialiased selection:bg-[#e598b8]/30 selection:text-white">
+  <body class="bg-[#040208] text-[#fdf8fb] antialiased selection:bg-[#ff2a7a]/35 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

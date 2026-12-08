@@ -102,7 +102,22 @@ export function IntroSplash({ onComplete, skipLabel = 'Geç' }: IntroSplashProps
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStage('done');
+      onComplete();
+      return;
+    }
+
     document.body.style.overflow = 'hidden';
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setStage('done');
+        document.body.style.overflow = '';
+        onComplete();
+      }
+    };
+    window.addEventListener('keydown', onKey);
 
     const start = performance.now();
     const duration = 1850;
@@ -137,6 +152,7 @@ export function IntroSplash({ onComplete, skipLabel = 'Geç' }: IntroSplashProps
       cancelAnimationFrame(rafId);
       window.clearTimeout(unlockTimer);
       window.clearTimeout(finishTimer);
+      window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
   }, [onComplete]);

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { ArrowUp } from 'lucide-react';
 import { AboutSection } from './components/AboutSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { CommandPalette } from './components/CommandPalette';
@@ -10,6 +11,7 @@ import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
 import { UpcomingRoadmapSection } from './components/UpcomingRoadmapSection';
 import { ESMORA_CONTENT } from './data/esmoraData';
+import { soundEngine } from './utils/soundEngine';
 import type { Language } from './data/esmoraData';
 
 const QuantumReactorCanvas = lazy(() =>
@@ -27,11 +29,22 @@ export function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [splashKey, setSplashKey] = useState(0);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [showBackTop, setShowBackTop] = useState(false);
 
   useEffect(() => {
     window.localStorage.setItem('esmora-lang', lang);
     document.documentElement.lang = lang;
+    document.title =
+      lang === 'tr'
+        ? 'ESMORA | Web, Mobil & SaaS Teknoloji Stüdyosu'
+        : 'ESMORA | Web, Mobile & SaaS Technology Studio';
   }, [lang]);
+
+  useEffect(() => {
+    const onScroll = () => setShowBackTop(window.scrollY > 640);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -65,8 +78,13 @@ export function App() {
 
   return (
     <div className="esmora-noise relative min-h-screen bg-[#040208] text-[#fdf8fb]">
-      {/* Preload High-DPI Splash 3D E Logo */}
-      <link rel="preload" as="image" href="/esmora-e-splash.png" />
+      {/* Accessibility Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only fixed top-3 left-3 z-[120] rounded-full bg-[#ff2a7a] px-4 py-2 text-xs font-bold text-white focus:not-sr-only"
+      >
+        {lang === 'tr' ? 'İçeriğe Atla' : 'Skip to content'}
+      </a>
 
       {/* Interactive Ctrl+K Command Palette */}
       <CommandPalette
@@ -92,7 +110,7 @@ export function App() {
         className="fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left bg-gradient-to-r from-[#ff2a7a] via-[#c084fc] to-white shadow-[0_0_16px_#ff2a7a]"
       />
 
-      {/* Real-Time Three.js 3D Liquid-Metal Ferrofluid Gyroscope & Quantum Vortex */}
+      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core */}
       <Suspense fallback={null}>
         <QuantumReactorCanvas />
       </Suspense>
@@ -106,11 +124,11 @@ export function App() {
       />
 
       {/* Main Experience */}
-      <main>
+      <main id="main-content">
         <HeroSection hero={content.hero} stats={content.stats} lang={lang} />
-        <AboutSection about={content.about} />
+        <AboutSection about={content.about} lang={lang} />
         <CapabilitiesSection section={content.capabilitiesSection} />
-        <CompletedProjectsSection section={content.completedSection} />
+        <CompletedProjectsSection section={content.completedSection} lang={lang} />
         <UpcomingRoadmapSection section={content.upcomingSection} />
       </main>
 
@@ -123,6 +141,26 @@ export function App() {
         onToggleLang={setLang}
         onReplayIntro={handleReplayIntro}
       />
+
+      {/* Floating Back-to-Top Control */}
+      <AnimatePresence>
+        {showBackTop && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.85, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 12 }}
+            onClick={() => {
+              soundEngine.playClick();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-label={lang === 'tr' ? 'Yukarı Çık' : 'Back to Top'}
+            className="esmora-nav-blur fixed right-4 bottom-5 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_8px_28px_rgba(255,42,122,0.35)] transition-colors hover:border-[#ff2a7a] hover:text-[#ff75b5] sm:right-6 sm:bottom-6"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

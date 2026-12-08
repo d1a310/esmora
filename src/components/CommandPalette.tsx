@@ -12,6 +12,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { soundEngine } from '../utils/soundEngine';
 import type { Language } from '../data/esmoraData';
 
 interface CommandPaletteProps {
@@ -30,16 +31,7 @@ export function CommandPalette({
   onReplayIntro,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const actions =
     lang === 'tr'
@@ -61,7 +53,7 @@ export function CommandPalette({
             icon: ExternalLink,
             run: () => {
               window.open(
-                'https://chetrefyl-coffee-m93q.vercel.app/',
+                'https://chetrefyl-coffee2-we1u.vercel.app/',
                 '_blank',
                 'noopener,noreferrer'
               );
@@ -151,7 +143,7 @@ export function CommandPalette({
             icon: ExternalLink,
             run: () => {
               window.open(
-                'https://chetrefyl-coffee-m93q.vercel.app/',
+                'https://chetrefyl-coffee2-we1u.vercel.app/',
                 '_blank',
                 'noopener,noreferrer'
               );
@@ -228,6 +220,39 @@ export function CommandPalette({
     a.label.toLowerCase().includes(query.toLowerCase())
   );
 
+  useEffect(() => {
+    if (!open) {
+      setQuery('');
+      setActiveIndex(0);
+      return;
+    }
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex((prev) =>
+          filtered.length > 0 ? (prev + 1) % filtered.length : 0
+        );
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex((prev) =>
+          filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0
+        );
+      } else if (e.key === 'Enter' && filtered[activeIndex]) {
+        e.preventDefault();
+        soundEngine.playClick();
+        filtered[activeIndex].run();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose, filtered, activeIndex]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -236,34 +261,40 @@ export function CommandPalette({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[110] flex items-start justify-center bg-black/80 px-4 pt-24 backdrop-blur-md sm:pt-32"
+          className="fixed inset-0 z-[110] flex items-start justify-center bg-black/80 px-4 pt-20 backdrop-blur-md sm:pt-32"
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="ESMORA Command Palette"
             initial={{ opacity: 0, scale: 0.97, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden border border-white/15 bg-[#0a0a0e] shadow-2xl"
+            className="esmora-holo w-full max-w-xl overflow-hidden rounded-3xl shadow-2xl"
           >
-            <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-              <Search className="h-4 w-4 text-zinc-400" />
+            <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
+              <Search className="h-4 w-4 text-[#ff75b5]" />
               <input
                 type="text"
                 autoFocus
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 placeholder={
                   lang === 'tr'
                     ? 'Komut veya proje ara...'
                     : 'Search commands or projects...'
                 }
-                className="flex-1 bg-transparent font-mono text-xs text-white placeholder-zinc-500 outline-none sm:text-sm"
+                className="flex-1 bg-transparent font-mono text-xs text-white placeholder-white/40 outline-none sm:text-sm"
               />
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer border border-white/12 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400 hover:text-white"
+                className="hidden cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-white/60 hover:text-white sm:inline-block"
               >
                 ESC
               </button>
@@ -271,45 +302,67 @@ export function CommandPalette({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="cursor-pointer text-zinc-400 hover:text-white sm:hidden"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 text-white/70 hover:text-white sm:hidden"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="max-h-80 divide-y divide-white/[0.05] overflow-y-auto">
-              {filtered.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={item.run}
-                    className="group flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-white/[0.04]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="h-4 w-4 text-zinc-400 transition-colors group-hover:text-[#e598b8]" />
-                      <span className="text-xs font-medium text-zinc-200 group-hover:text-white sm:text-sm">
-                        {item.label}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="border border-white/10 bg-[#070709] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
-                        {item.tag}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
-                    </div>
-                  </button>
-                );
-              })}
+              {filtered.length === 0 ? (
+                <div className="px-5 py-10 text-center font-mono text-xs text-white/45">
+                  {lang === 'tr'
+                    ? 'Eşleşen komut veya proje bulunamadı.'
+                    : 'No matching commands or projects found.'}
+                </div>
+              ) : (
+                filtered.map((item, idx) => {
+                  const Icon = item.icon;
+                  const isHighlighted = idx === activeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        item.run();
+                      }}
+                      className={`group flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left transition-colors ${
+                        isHighlighted ? 'bg-[#ff2a7a]/15' : 'hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3 pr-3">
+                        <Icon
+                          className={`h-4 w-4 shrink-0 transition-colors ${
+                            isHighlighted
+                              ? 'text-[#ff2a7a]'
+                              : 'text-white/50 group-hover:text-[#ff75b5]'
+                          }`}
+                        />
+                        <span className="truncate text-xs font-medium text-white/90 sm:text-sm">
+                          {item.label}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="rounded-full border border-white/12 bg-black/50 px-2.5 py-0.5 font-mono text-[10px] text-white/60">
+                          {item.tag}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-white/45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                      </div>
+                    </button>
+                  );
+                })
+              )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/10 bg-[#070709] px-4 py-2 font-mono text-[10px] text-zinc-500">
+            <div className="flex items-center justify-between border-t border-white/10 bg-black/50 px-5 py-2.5 font-mono text-[10px] text-white/45">
               <span className="flex items-center gap-1.5">
-                <Command className="h-3 w-3 text-[#e598b8]" />
+                <Command className="h-3 w-3 text-[#ff2a7a]" />
                 <span>ESMORA QUICK INDEX</span>
               </span>
-              <span>⌘K / CTRL+K</span>
+              <span className="hidden sm:inline">↑↓ NAVIGATE • ↵ SELECT</span>
+              <span className="sm:hidden">⌘K / CTRL+K</span>
             </div>
           </motion.div>
         </motion.div>

@@ -49,9 +49,9 @@ export function QuantumReactorCanvas() {
 
     // Master 3D E-Logo Reactor Group
     const reactorGroup = new THREE.Group();
-    const initialScale = isMobile() ? 0.66 : isTablet() ? 0.84 : 1.0;
+    const initialScale = isMobile() ? 0.72 : isTablet() ? 0.86 : 1.0;
     reactorGroup.scale.setScalar(initialScale);
-    reactorGroup.position.set(isDesktop() ? 2.45 : 0, isDesktop() ? 0.2 : 0.8, 0);
+    reactorGroup.position.set(isDesktop() ? 2.45 : 0, isDesktop() ? 0.2 : -0.25, 0);
     scene.add(reactorGroup);
 
     // 1. CONTINUOUSLY SPINNING 360° VOLUMETRIC 3D "E" SCULPTURE (Zero CPU vertex cost!)
@@ -248,10 +248,10 @@ export function QuantumReactorCanvas() {
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      const dprCap = isMobile() ? 1.15 : isTablet() ? 1.35 : 1.5;
+      const dprCap = isMobile() ? 1.25 : isTablet() ? 1.4 : 1.5;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.setSize(window.innerWidth, window.innerHeight);
-      const s = isMobile() ? 0.66 : isTablet() ? 0.84 : 1.0;
+      const s = isMobile() ? 0.72 : isTablet() ? 0.86 : 1.0;
       reactorGroup.scale.setScalar(s);
     };
 
@@ -260,7 +260,7 @@ export function QuantumReactorCanvas() {
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('mousedown', triggerShockwave, { passive: true });
+    window.addEventListener('pointerdown', triggerShockwave, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('esmora-mode', onModeChange);
     window.addEventListener('resize', onResize, { passive: true });
@@ -298,11 +298,11 @@ export function QuantumReactorCanvas() {
 
       const targetX = isDesktop()
         ? Math.cos(scrollRatio * Math.PI * 2.1) * 2.5
-        : 0;
+        : Math.sin(scrollRatio * Math.PI * 2) * 0.45;
       const targetY = isDesktop()
         ? Math.sin(scrollRatio * Math.PI * 2.6) * 0.45 + 0.15
-        : 0.72 - scrollRatio * 0.85;
-      const targetZ = isDesktop() ? -Math.sin(scrollRatio * Math.PI) * 2.0 : -1.2;
+        : -0.25 + Math.sin(scrollRatio * Math.PI * 1.5) * 0.45;
+      const targetZ = isDesktop() ? -Math.sin(scrollRatio * Math.PI) * 2.0 : -0.9;
 
       reactorGroup.position.x += (targetX - reactorGroup.position.x) * 0.06;
       reactorGroup.position.y += (targetY - reactorGroup.position.y) * 0.06;
@@ -343,7 +343,7 @@ export function QuantumReactorCanvas() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', triggerShockwave);
+      window.removeEventListener('pointerdown', triggerShockwave);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('esmora-mode', onModeChange);
       window.removeEventListener('resize', onResize);

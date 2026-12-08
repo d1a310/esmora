@@ -328,7 +328,7 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
       eyebrow: '03 // SEÇKİN PROJELERİMİZ',
       title: 'Farklı Sektörler, Bambaşka Tasarım Dünyaları',
       subtitle:
-        'Her projemizde markanın kendi DNA’sına uygun bambaşka bir atmosfer kuruyoruz. Canlı yayındaki iki farklı sektör çalışmamızı karşılaştırın.',
+        'Her projemizde markanın kendi DNA’sına uygun bambaşka bir atmosfer kuruyoruz. Canlı yayındaki üç farklı sektör çalışmamızı karşılaştırın.',
       versatilityBanner:
         '3 Farklı Sektör, 3 Bambaşka Dünya: Neon E-Ticaret (TwinsLED) • Artizan Kahve (Chetrefyl) • Bulut SaaS Panel (Business System).',
       inspectBtn: 'Vaka Analizini Aç',
@@ -372,27 +372,27 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
         {
           id: 'proj-chetrefyl-coffee',
           index: '02',
-          categoryLabel: 'Gastronomi & Marka Deneyimi Web',
+          categoryLabel: 'Gastronomi & Kahve Kavurma Evi Web',
           designIdentityLabel: 'Sıcak Espresso, Krem & Artizan Editöryal Tipografi',
-          title: 'Chetrefyl Coffee — Nitelikli Kahve & Marka Deneyimi',
-          clientSector: 'chetrefyl-coffee // Kahve & Gastronomi',
-          year: 'CANLI ÖNİZLEME',
+          title: 'Chetrefyl Coffee — Kavurma Evi, Barista Akademisi & Pasta',
+          clientSector: 'chetrefyl© // Kahve Kavurma & Artizan Gastronomi',
+          year: 'CANLI YAYINDA',
           metricBadge: 'Vercel Live',
-          liveUrl: 'https://chetrefyl-coffee-m93q.vercel.app/',
-          liveLabel: 'chetrefyl-coffee',
+          liveUrl: 'https://chetrefyl-coffee2-we1u.vercel.app/',
+          liveLabel: 'chetrefyl-coffee2',
           visitBtnLabel: 'Chetrefyl Coffee’yi Ziyaret Et',
           summary:
-            'TwinsLED’in enerjik dünyasından tamamen farklı olarak; sıcak kavurma tonları, rafine tipografi ve sakinleştirici butik kafe atmosferiyle tasarlanan kahve markası sitesi.',
+            'TwinsLED’in enerjik dünyasından tamamen farklı olarak; GOLDEN tambur kavurma kültürü, 12 ülke single origin çekirdekleri, Barista Akademisi ve 38 çeşit Gastro Cake vitriniyle tasarlanan artizan gastronomi platformu.',
           challenge:
-            'Nitelikli kahve kültürünü ve mekanın sıcaklığını soğuk bir teknoloji şablonuna sıkıştırmadan, iştah açıcı ve prestijli bir hikâye anlatımıyla sunmak.',
+            'Nitelikli kahve kavurma kültürünü, Larante Coffee harmanlarını ve 38 çeşit artizan pastayı soğuk bir şablona sıkıştırmadan, iştah açıcı ve prestijli bir dijital deneyime dönüştürmek.',
           solution:
-            'Sıcak krem-kahve renk paleti, imza içecek koleksiyonlarını öne çıkaran akıcı menü vitrini ve her ekranda anında açılan modern ön yüz mimarisi kurgulandı.',
+            'Sıcak espresso-krem renk paleti, editöryal serif tipografi, 3D/motion destekli akıcı vitrin ve her mobil cihazda anında açılan modern Vercel ön yüz mimarisi geliştirildi.',
           impact: [
-            'Sektöre özel sıcak, davetkâr ve tamamen özgün görsel marka kimliği',
-            'İmza kahveleri ve kavurma profillerini öne çıkaran akıcı menü kurgusu',
-            'Mobil ziyaretçiler için sıfır bekleme süreli modern performans',
+            'GOLDEN tambur taze kavrum ve 12 ülke single origin çekirdekleri için özgün marka dünyası',
+            'Barista Akademisi ve 38 çeşit Gastro Cake koleksiyonunu öne çıkaran etkileşimli akış',
+            'Mobil ve masaüstünde yüksek hızda açılan modern gastronomi deneyimi',
           ],
-          stack: ['React', 'Editöryal UI/UX', 'Tailwind CSS', 'Akıcı Animasyon', 'Vercel'],
+          stack: ['React', 'Three.js & Motion', 'Editöryal UI/UX', 'Tailwind CSS', 'Vercel'],
           mockupType: 'chetrefyl-coffee',
         },
         {
@@ -687,7 +687,7 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
       eyebrow: '03 // SELECTED CASE STUDIES',
       title: 'Different Industries, Distinct Visual Worlds',
       subtitle:
-        'Every product we ship speaks its own brand language. Compare two live productions crafted with completely different atmospheres.',
+        'Every product we ship speaks its own brand language. Compare three live productions crafted with completely different atmospheres.',
       versatilityBanner:
         '3 Industries, 3 Distinct Worlds: Luminous E-Commerce (TwinsLED) • Artisan Coffee (Chetrefyl) • Cloud SaaS Suite (Business System).',
       inspectBtn: 'Read Case Study',
@@ -731,27 +731,27 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
         {
           id: 'proj-chetrefyl-coffee',
           index: '02',
-          categoryLabel: 'Hospitality & Brand Web Experience',
+          categoryLabel: 'Roastery & Artisan Gastronomy Web',
           designIdentityLabel: 'Warm Espresso, Cream & Editorial Gastronomy',
-          title: 'Chetrefyl Coffee — Specialty Coffee Brand Site',
-          clientSector: 'chetrefyl-coffee // Coffee & Hospitality',
-          year: 'LIVE PREVIEW',
+          title: 'Chetrefyl Coffee — Roastery, Barista Academy & Patisserie',
+          clientSector: 'chetrefyl© // Specialty Coffee & Artisan Pastry',
+          year: 'LIVE PRODUCTION',
           metricBadge: 'Vercel Live',
-          liveUrl: 'https://chetrefyl-coffee-m93q.vercel.app/',
-          liveLabel: 'chetrefyl-coffee',
+          liveUrl: 'https://chetrefyl-coffee2-we1u.vercel.app/',
+          liveLabel: 'chetrefyl-coffee2',
           visitBtnLabel: 'Visit Chetrefyl Coffee',
           summary:
-            'In deliberate contrast to TwinsLED’s luminous retail energy, Chetrefyl Coffee embraces warm roast tones, refined editorial typography, and artisan cafe storytelling.',
+            'In deliberate contrast to TwinsLED’s luminous retail energy, Chetrefyl Coffee showcases GOLDEN drum-roasted Larante blends, 12-country single origins, Barista Academy, and 38 Gastro Cake varieties.',
           challenge:
-            'Translating tactile specialty coffee culture and cafe warmth into a digital experience without feeling like a generic tech template.',
+            'Translating tactile coffee roasting craftsmanship, academy training, and artisan pastry artistry into an appetizing digital flagship without generic tech templates.',
           solution:
-            'Crafted a warm cream-and-espresso palette, curated signature brew showcases, and instant edge-hosted performance.',
+            'Crafted a warm espresso-and-cream palette, editorial typography, interactive motion & 3D accents, and instant Vercel Edge delivery across mobile and desktop.',
           impact: [
-            'Bespoke warm gastronomy aesthetic tailored to specialty coffee',
-            'Engaging signature menu and roast storytelling flow',
-            'Instant mobile and desktop load performance on Vercel Edge',
+            'Distinctive brand world for GOLDEN drum roasting & 12-country single origin beans',
+            'Interactive storytelling for Barista Academy & 38 Gastro Cake artisan varieties',
+            'Sub-second mobile and desktop performance hosted on Vercel Edge',
           ],
-          stack: ['React', 'Editorial UI/UX', 'Tailwind CSS', 'Motion', 'Vercel'],
+          stack: ['React', 'Three.js & Motion', 'Editorial UI/UX', 'Tailwind CSS', 'Vercel'],
           mockupType: 'chetrefyl-coffee',
         },
         {

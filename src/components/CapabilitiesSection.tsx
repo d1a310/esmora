@@ -78,10 +78,10 @@ function ExplodingHoloCard({
       <div
         ref={chassisRef}
         style={{ transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)' }}
-        className="preserve-3d esmora-holo group relative flex h-full flex-col justify-between rounded-3xl p-6 sm:p-8"
+        className="preserve-3d esmora-holo group relative flex h-full flex-col justify-between rounded-3xl p-5 transition-transform active:scale-[0.99] sm:p-8"
       >
-        {/* Rotating Conic Plasma Rim (Pure GPU CSS Transform) */}
-        <div className="pointer-events-none absolute -inset-[1px] overflow-hidden rounded-3xl opacity-35 transition-opacity duration-500 group-hover:opacity-100">
+        {/* Rotating Conic Plasma Rim (Pure GPU CSS Transform — Luminous on Mobile & Hover-Boosted on Desktop) */}
+        <div className="pointer-events-none absolute -inset-[1px] overflow-hidden rounded-3xl opacity-65 transition-opacity duration-500 lg:opacity-35 lg:group-hover:opacity-100">
           <div className="animate-conic absolute inset-[-120%] bg-[conic-gradient(from_0deg,transparent_0_255deg,#9333ea_300deg,#ff2a7a_345deg,#ffffff_357deg,transparent_360deg)]" />
           <div className="absolute inset-[1.5px] rounded-[22px] bg-[#0a0514]" />
         </div>

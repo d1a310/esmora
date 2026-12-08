@@ -53,11 +53,13 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
         ];
 
   return (
-    <section className="relative z-10 overflow-hidden pt-26 pb-14 sm:pt-36 lg:pt-44">
+    <section className="relative z-10 overflow-hidden pt-24 pb-14 sm:pt-36 lg:pt-44">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left 7 Columns */}
-          <div className="lg:col-span-7">
+          <div className="relative lg:col-span-7">
+            {/* Subtle mobile legibility backdrop so headline stays razor-sharp over WebGL */}
+            <div className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.82)_0%,rgba(4,2,8,0.45)_65%,transparent_100%)] lg:hidden" />
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -120,11 +122,12 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.32 }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
+              className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
             >
               <MagneticButton
                 href="#completed"
                 variant="primary"
+                className="w-full sm:w-auto"
                 onClick={() => soundEngine.playClick()}
               >
                 <span>{hero.primaryCta}</span>
@@ -134,6 +137,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
               <MagneticButton
                 href="#upcoming"
                 variant="glass"
+                className="w-full sm:w-auto"
                 onClick={() => soundEngine.playClick()}
               >
                 <Sparkles className="h-4 w-4 text-[#ff2a7a]" />
@@ -142,18 +146,28 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
             </motion.div>
           </div>
 
-          {/* Right 5 Columns: Framing the Real 3D E Logo WebGL Core */}
-          <div className="relative flex min-h-[290px] flex-col justify-between sm:min-h-[360px] lg:col-span-5 lg:min-h-[460px]">
-            <div className="pointer-events-none hidden items-center justify-between px-2 font-mono text-[10px] tracking-[0.2em] text-white/45 lg:flex">
-              <span ref={vecRef}>VEC [0.00, 0.00]</span>
+          {/* Right 5 Columns: Framing the Real 3D E Logo WebGL Core (Parity on Mobile, Tablet & Desktop!) */}
+          <div className="relative flex min-h-[340px] flex-col justify-between sm:min-h-[390px] lg:col-span-5 lg:min-h-[460px]">
+            <div className="pointer-events-none flex items-center justify-between px-2 font-mono text-[10px] tracking-[0.18em] text-white/50">
+              <span ref={vecRef} className="hidden lg:inline">
+                VEC [0.00, 0.00]
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-white/60 lg:hidden">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff2a7a]" />
+                3D CORE LIVE
+              </span>
               <span className="text-[#ff75b5]">
-                {lang === 'tr' ? 'TURBO DÖNÜŞ İÇİN TIKLA' : 'CLICK FOR TURBO SPIN'}
+                {lang === 'tr' ? 'TURBO DÖNÜŞ İÇİN DOKUN / TIKLA' : 'TAP / CLICK FOR TURBO SPIN'}
               </span>
             </div>
 
-            {/* Subtle Orbital Reticle Framing the Spinning 3D E Logo */}
-            <div className="pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex">
-              <div className="h-84 w-84 rounded-full border border-dashed border-white/[0.08]" />
+            {/* Orbital Reticle Framing the Spinning 3D E Logo on ALL Screens */}
+            <div className="pointer-events-none relative my-4 flex flex-1 items-center justify-center lg:absolute lg:inset-0 lg:my-0">
+              <div className="relative flex h-44 w-44 items-center justify-center sm:h-56 sm:w-56 lg:h-84 lg:w-84">
+                <div className="absolute inset-0 rounded-full border border-dashed border-white/[0.12]" />
+                <div className="absolute inset-4 rounded-full border border-[#ff2a7a]/15 lg:hidden" />
+                <div className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.12)_0%,transparent_68%)] lg:hidden" />
+              </div>
             </div>
 
             {/* Interactive 3-Mode Frequency Modulator Dock */}

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Layers,
   Mail,
   Play,
@@ -13,6 +15,7 @@ import {
 import { EsmoraLogo } from './EsmoraLogo';
 import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
+import { soundEngine } from '../utils/soundEngine';
 import type { Language, SiteContent } from '../data/esmoraData';
 
 interface ContactAndFooterProps {
@@ -37,10 +40,52 @@ export function ContactAndFooter({
   const [email, setEmail] = useState('');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedBrief, setCopiedBrief] = useState(false);
+
+  const selectedTypeLabel =
+    contact.form.types[selectedType] ?? contact.form.types[0];
+
+  const buildBriefText = () =>
+    [
+      `ESMORA ${lang === 'tr' ? 'Proje Talebi' : 'Project Brief'}`,
+      `------------------------`,
+      `${lang === 'tr' ? 'Ad / Marka' : 'Name / Brand'}: ${name}`,
+      `Email: ${email}`,
+      `${lang === 'tr' ? 'Proje Alanı' : 'Scope'}: ${selectedTypeLabel}`,
+      `${lang === 'tr' ? 'Detaylar' : 'Details'}: ${details}`,
+    ].join('\n');
+
+  const mailtoHref = `mailto:hello@esmora.tech?subject=${encodeURIComponent(
+    `[ESMORA] ${selectedTypeLabel} — ${name}`
+  )}&body=${encodeURIComponent(buildBriefText())}`;
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('hello@esmora.tech');
+      soundEngine.playClick();
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Clipboard API fallback ignored gracefully
+    }
+  };
+
+  const handleCopyBrief = async () => {
+    try {
+      await navigator.clipboard.writeText(buildBriefText());
+      soundEngine.playClick();
+      setCopiedBrief(true);
+      window.setTimeout(() => setCopiedBrief(false), 2000);
+    } catch {
+      // Clipboard API fallback ignored gracefully
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
+    soundEngine.playClick();
     setSubmitted(true);
   };
 
@@ -49,13 +94,14 @@ export function ContactAndFooter({
     setEmail('');
     setDetails('');
     setSubmitted(false);
+    setCopiedBrief(false);
   };
 
   return (
     <>
-      <section id="contact" className="relative z-10 py-24 sm:py-32">
+      <section id="contact" className="relative z-10 py-20 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-12">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Column */}
             <motion.div
               initial={{ opacity: 0, y: 22 }}
@@ -70,7 +116,7 @@ export function ContactAndFooter({
               <h2 className="esmora-chrome-text mt-5 font-display text-3xl leading-tight font-bold sm:text-4xl">
                 {contact.title}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-white/70">
+              <p className="mt-4 text-sm leading-relaxed text-white/70 sm:text-base">
                 {contact.subtitle}
               </p>
 
@@ -80,21 +126,45 @@ export function ContactAndFooter({
               </div>
 
               <div className="mt-8 space-y-4">
-                <div className="esmora-holo flex items-center gap-4 rounded-2xl p-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#ff2a7a]">
-                    <Mail className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[10px] text-white/50 uppercase">
-                      {contact.directEmailLabel}
+                <div className="esmora-holo flex items-center justify-between gap-3 rounded-2xl p-4">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#ff2a7a]">
+                      <Mail className="h-5 w-5" />
                     </div>
-                    <a
-                      href="mailto:hello@esmora.tech"
-                      className="font-display text-base font-semibold text-white hover:text-[#ff75b5]"
-                    >
-                      hello@esmora.tech
-                    </a>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-white/50 uppercase">
+                        {contact.directEmailLabel}
+                      </div>
+                      <a
+                        href="mailto:hello@esmora.tech"
+                        className="block truncate font-display text-base font-semibold text-white hover:text-[#ff75b5]"
+                      >
+                        hello@esmora.tech
+                      </a>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label={lang === 'tr' ? 'E-postayı kopyala' : 'Copy email'}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 font-mono text-[10px] text-white/80 transition-colors hover:border-[#ff2a7a] hover:text-white"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <span className="text-emerald-300">
+                          {lang === 'tr' ? 'Kopyalandı' : 'Copied'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">
+                          {lang === 'tr' ? 'Kopyala' : 'Copy'}
+                        </span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 <div className="esmora-holo flex items-center gap-4 rounded-2xl p-4">
@@ -135,22 +205,63 @@ export function ContactAndFooter({
               transition={{ duration: 0.65 }}
               className="lg:col-span-7"
             >
-              <div className="esmora-holo rounded-3xl p-6 sm:p-8">
+              <div className="esmora-holo rounded-3xl p-5 sm:p-8">
                 {submitted ? (
-                  <div className="flex flex-col items-center py-12 text-center">
+                  <div className="flex flex-col items-center py-8 text-center sm:py-10">
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
                       <CheckCircle2 className="h-8 w-8" />
                     </div>
-                    <h3 className="mt-6 font-display text-2xl font-bold text-white">
+                    <h3 className="mt-5 font-display text-2xl font-bold text-white">
                       {contact.form.successTitle}
                     </h3>
-                    <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70">
+                    <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/70">
                       {contact.form.successMessage}
                     </p>
+
+                    <div className="mt-6 w-full max-w-md rounded-2xl border border-white/10 bg-black/50 p-4 text-left font-mono text-xs text-white/75">
+                      <div className="text-[10px] tracking-wider text-[#ff75b5] uppercase">
+                        {selectedTypeLabel}
+                      </div>
+                      <div className="mt-1 font-semibold text-white">{name}</div>
+                      <div className="text-white/60">{email}</div>
+                    </div>
+
+                    <div className="mt-6 flex w-full max-w-md flex-col gap-2.5 sm:flex-row sm:justify-center">
+                      <a
+                        href={mailtoHref}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-2.5 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
+                      >
+                        <Mail className="h-4 w-4" />
+                        <span>
+                          {lang === 'tr' ? 'E-Posta ile Gönder' : 'Send via Email App'}
+                        </span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyBrief}
+                        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-5 py-2.5 text-xs font-semibold text-white hover:border-[#ff2a7a]"
+                      >
+                        {copiedBrief ? (
+                          <Check className="h-4 w-4 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                        <span>
+                          {copiedBrief
+                            ? lang === 'tr'
+                              ? 'Özet Kopyalandı'
+                              : 'Brief Copied'
+                            : lang === 'tr'
+                              ? 'Özeti Kopyala'
+                              : 'Copy Summary'}
+                        </span>
+                      </button>
+                    </div>
+
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="mt-8 cursor-pointer rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 text-xs font-semibold text-white hover:border-[#ff2a7a]"
+                      className="mt-5 cursor-pointer text-xs font-medium text-white/55 underline underline-offset-4 hover:text-white"
                     >
                       {contact.form.sendAnother}
                     </button>
@@ -159,12 +270,17 @@ export function ContactAndFooter({
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div>
-                        <label className="mb-2 block text-xs font-semibold text-white/80">
+                        <label
+                          htmlFor="esmora-name"
+                          className="mb-2 block text-xs font-semibold text-white/80"
+                        >
                           {contact.form.nameLabel}
                         </label>
                         <input
+                          id="esmora-name"
                           type="text"
                           required
+                          autoComplete="name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder={contact.form.namePlaceholder}
@@ -172,12 +288,17 @@ export function ContactAndFooter({
                         />
                       </div>
                       <div>
-                        <label className="mb-2 block text-xs font-semibold text-white/80">
+                        <label
+                          htmlFor="esmora-email"
+                          className="mb-2 block text-xs font-semibold text-white/80"
+                        >
                           {contact.form.emailLabel}
                         </label>
                         <input
+                          id="esmora-email"
                           type="email"
                           required
+                          autoComplete="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder={contact.form.emailPlaceholder}
@@ -187,18 +308,22 @@ export function ContactAndFooter({
                     </div>
 
                     <div>
-                      <label className="mb-2.5 block text-xs font-semibold text-white/80">
+                      <span className="mb-2.5 block text-xs font-semibold text-white/80">
                         {contact.form.typeLabel}
-                      </label>
-                      <div className="flex flex-wrap gap-2.5">
+                      </span>
+                      <div className="flex flex-wrap gap-2">
                         {contact.form.types.map((typeLabel, idx) => {
                           const isSelected = selectedType === idx;
                           return (
                             <button
                               key={typeLabel}
                               type="button"
-                              onClick={() => setSelectedType(idx)}
-                              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setSelectedType(idx);
+                              }}
+                              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                                 isSelected
                                   ? 'border border-white/30 bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] text-white shadow-[0_0_20px_rgba(255,42,122,0.45)]'
                                   : 'border border-white/12 bg-black/45 text-white/70 hover:border-white/30 hover:text-white'
@@ -212,10 +337,14 @@ export function ContactAndFooter({
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-xs font-semibold text-white/80">
+                      <label
+                        htmlFor="esmora-details"
+                        className="mb-2 block text-xs font-semibold text-white/80"
+                      >
                         {contact.form.detailsLabel}
                       </label>
                       <textarea
+                        id="esmora-details"
                         rows={4}
                         required
                         value={details}
@@ -244,8 +373,8 @@ export function ContactAndFooter({
         </div>
       </section>
 
-      {/* Monumental Footer */}
-      <footer className="relative z-10 overflow-hidden border-t border-white/10 bg-[#030106]/90 pt-16 pb-10 backdrop-blur-xl">
+      {/* Monumental Footer (Zero heavy backdrop-blur over WebGL) */}
+      <footer className="relative z-10 overflow-hidden border-t border-white/10 bg-[#040208]/95 pt-14 pb-10 sm:pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-10 md:flex-row md:items-start">
             <div className="max-w-md">
@@ -261,7 +390,7 @@ export function ContactAndFooter({
                 <button
                   type="button"
                   onClick={onReplayIntro}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1 font-mono text-[11px] text-white/80 transition-colors hover:border-[#ff2a7a] hover:text-white"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1 font-mono text-[11px] text-white/80 transition-colors hover:border-[#ff2a7a] hover:text-white"
                 >
                   <Play className="h-3 w-3 fill-current text-[#ff2a7a]" />
                   <span>{footer.replayIntro}</span>
@@ -269,7 +398,7 @@ export function ContactAndFooter({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-12">
+            <div className="flex flex-wrap gap-10 sm:gap-12">
               <div>
                 <div className="font-mono text-xs font-semibold tracking-wider text-[#ff75b5] uppercase">
                   {footer.quickLinks}
@@ -305,15 +434,18 @@ export function ContactAndFooter({
 
               <div>
                 <div className="font-mono text-xs font-semibold tracking-wider text-[#ff75b5] uppercase">
-                  DİL / LANGUAGE
+                  {lang === 'tr' ? 'DİL SEÇİMİ' : 'LANGUAGE'}
                 </div>
                 <div className="mt-4 flex gap-2">
                   {(['tr', 'en'] as const).map((code) => (
                     <button
                       key={code}
                       type="button"
-                      onClick={() => onToggleLang(code)}
-                      className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold uppercase transition-colors ${
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onToggleLang(code);
+                      }}
+                      className={`min-h-[36px] cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold uppercase transition-colors ${
                         lang === code
                           ? 'bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] text-white'
                           : 'border border-white/15 text-white/60 hover:text-white'
@@ -327,7 +459,7 @@ export function ContactAndFooter({
             </div>
           </div>
 
-          <div className="pointer-events-none mt-12 select-none overflow-hidden text-center">
+          <div className="pointer-events-none mt-10 select-none overflow-hidden text-center sm:mt-12">
             <span className="bg-gradient-to-b from-white/18 via-[#ff2a7a]/10 to-transparent bg-clip-text font-display text-[17vw] leading-none font-bold tracking-[0.14em] text-transparent sm:text-[13vw]">
               ESMORA
             </span>

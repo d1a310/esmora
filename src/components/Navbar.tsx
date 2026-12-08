@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Command, Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, Command, Menu, Search, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
 import { soundEngine } from '../utils/soundEngine';
 import type { Language, SiteContent } from '../data/esmoraData';
@@ -12,17 +12,41 @@ interface NavbarProps {
   onOpenCommand: () => void;
 }
 
+const SECTION_IDS = ['about', 'capabilities', 'completed', 'upcoming', 'contact'] as const;
+
 export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+      const scrollPos = window.scrollY + 180;
+      let current = '';
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = `#${id}`;
+        }
+      }
+      setActiveSection(current);
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   const links = [
     { href: '#about', label: nav.about },
@@ -37,18 +61,28 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
     setSoundOn(next);
   };
 
+  const soundTitle =
+    lang === 'tr'
+      ? soundOn
+        ? 'Arayüz Seslerini Kapat'
+        : 'Arayüz Seslerini Aç'
+      : soundOn
+        ? 'Mute UI Acoustics'
+        : 'Enable UI Acoustics';
+
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
       <div
         className={`pointer-events-auto mx-auto flex items-center justify-between rounded-full transition-all duration-300 ${
           scrolled
-            ? 'esmora-nav-blur max-w-5xl px-4 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5'
-            : 'max-w-7xl border border-white/[0.08] bg-black/50 px-4 py-3 sm:px-5 sm:py-3.5'
+            ? 'esmora-nav-blur max-w-5xl px-3.5 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5'
+            : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3.5 py-2.5 sm:px-5 sm:py-3.5'
         }`}
       >
         <a
           href="#"
           onMouseEnter={() => soundEngine.playHover()}
+          aria-label="ESMORA Ana Sayfa"
           className="group"
         >
           <EsmoraLogo size="sm" subtitle="QUANTUM STUDIO" />
@@ -56,45 +90,55 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
 
         {/* Floating Magnetic Hover Pill Nav */}
         <nav
+          aria-label={lang === 'tr' ? 'Ana Menü' : 'Main Navigation'}
           onMouseLeave={() => setHoveredIdx(null)}
           className="hidden items-center gap-1 lg:flex"
         >
-          {links.map((link, idx) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onMouseEnter={() => {
-                setHoveredIdx(idx);
-                soundEngine.playHover();
-              }}
-              onClick={() => soundEngine.playClick()}
-              className="relative rounded-full px-4 py-1.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
-            >
-              {hoveredIdx === idx && (
-                <motion.span
-                  layoutId="navHoverCapsule"
-                  transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                  className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-white/[0.08]"
-                />
-              )}
-              {link.label}
-            </a>
-          ))}
+          {links.map((link, idx) => {
+            const isActive = activeSection === link.href;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                onMouseEnter={() => {
+                  setHoveredIdx(idx);
+                  soundEngine.playHover();
+                }}
+                onClick={() => soundEngine.playClick()}
+                className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  isActive ? 'text-white' : 'text-white/70 hover:text-white'
+                }`}
+              >
+                {(hoveredIdx === idx || (hoveredIdx === null && isActive)) && (
+                  <motion.span
+                    layoutId="navHoverCapsule"
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    className={`absolute inset-0 -z-10 rounded-full border ${
+                      isActive
+                        ? 'border-[#ff2a7a]/45 bg-[#ff2a7a]/15'
+                        : 'border-white/15 bg-white/[0.08]'
+                    }`}
+                  />
+                )}
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Actions: Procedural Sound Equalizer + Command + TR/EN + CTA */}
+        {/* Desktop Actions: Sound Equalizer + Command + TR/EN + CTA */}
         <div className="hidden items-center gap-2 lg:flex">
-          {/* Live Equalizer Sound Toggle */}
           <button
             type="button"
             onClick={handleSoundToggle}
-            title={soundOn ? 'Mute UI Acoustics' : 'Enable UI Acoustics'}
+            title={soundTitle}
+            aria-label={soundTitle}
             className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 font-mono text-[10px] text-white/75 transition-colors hover:border-[#ff2a7a]/60 hover:text-white"
           >
             {soundOn ? (
               <>
                 <Volume2 className="h-3.5 w-3.5 text-[#ff2a7a]" />
-                <span className="flex items-end gap-[2px] h-3">
+                <span className="flex h-3 items-end gap-[2px]">
                   {[0.5, 1, 0.7, 0.9].map((scale, i) => (
                     <motion.span
                       key={i}
@@ -121,6 +165,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
               onOpenCommand();
             }}
             title="Ctrl + K"
+            aria-label={lang === 'tr' ? 'Hızlı Komut Menüsü' : 'Quick Command Menu'}
             className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 font-mono text-[11px] text-white/75 transition-colors hover:border-[#ff2a7a]/60 hover:text-white"
           >
             <Command className="h-3 w-3 text-[#ff2a7a]" />
@@ -166,56 +211,116 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
           </a>
         </div>
 
-        {/* Mobile Controls */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Mobile Controls (Full Parity: Command + Sound + Lang + Menu) */}
+        <div className="flex items-center gap-1.5 lg:hidden">
           <button
             type="button"
-            onClick={() => onToggleLang(lang === 'tr' ? 'en' : 'tr')}
-            className="rounded-full border border-white/15 bg-black/50 px-3 py-1 font-mono text-xs font-semibold text-white uppercase"
+            onClick={() => {
+              soundEngine.playClick();
+              onOpenCommand();
+            }}
+            aria-label={lang === 'tr' ? 'Hızlı Arama' : 'Quick Search'}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/80 transition-colors active:border-[#ff2a7a]"
+          >
+            <Search className="h-3.5 w-3.5 text-[#ff75b5]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSoundToggle}
+            aria-label={soundTitle}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/80 transition-colors active:border-[#ff2a7a]"
+          >
+            {soundOn ? (
+              <Volume2 className="h-3.5 w-3.5 text-[#ff2a7a]" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-white/45" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onToggleLang(lang === 'tr' ? 'en' : 'tr');
+            }}
+            aria-label={lang === 'tr' ? 'Switch to English' : 'Türkçeye Geç'}
+            className="flex h-9 cursor-pointer items-center rounded-full border border-white/15 bg-black/50 px-2.5 font-mono text-[11px] font-semibold text-white uppercase"
           >
             {lang}
           </button>
+
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle Menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white"
+            onClick={() => {
+              soundEngine.playClick();
+              setMobileOpen((prev) => !prev);
+            }}
+            aria-label={mobileOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
+            aria-expanded={mobileOpen}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#ff2a7a]/45 bg-[#ff2a7a]/15 text-white"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer + Tap-Outside Backdrop */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            className="esmora-holo pointer-events-auto mx-auto mt-2 max-w-md overflow-hidden rounded-3xl p-4 lg:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {links.map((link) => (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+              className="pointer-events-auto fixed inset-0 -z-10 bg-black/60 lg:hidden"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="esmora-holo pointer-events-auto mx-auto mt-2.5 max-w-md overflow-hidden rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] lg:hidden"
+            >
+              <div className="flex flex-col gap-1">
+                {links.map((link, idx) => {
+                  const isActive = activeSection === link.href;
+                  return (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setMobileOpen(false);
+                      }}
+                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'border border-[#ff2a7a]/35 bg-[#ff2a7a]/15 text-white'
+                          : 'text-white/85 hover:bg-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <span className="font-mono text-[10px] text-[#ff75b5]/80">
+                        0{idx + 1}
+                      </span>
+                    </a>
+                  );
+                })}
                 <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl px-4 py-3 text-sm font-medium text-white/85 hover:bg-white/[0.08] hover:text-white"
+                  href="#contact"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setMobileOpen(false);
+                  }}
+                  className="mt-2 flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
                 >
-                  {link.label}
+                  <span>{nav.cta}</span>
+                  <ArrowUpRight className="h-4 w-4" />
                 </a>
-              ))}
-              <a
-                href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-3 text-xs font-bold text-white"
-              >
-                <span>{nav.cta}</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </motion.div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

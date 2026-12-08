@@ -1,13 +1,14 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Award, Compass, ScanEye, Sparkles, Zap } from 'lucide-react';
 import { ScrambleText } from './ScrambleText';
 import { soundEngine } from '../utils/soundEngine';
-import type { SiteContent } from '../data/esmoraData';
+import type { Language, SiteContent } from '../data/esmoraData';
 
 interface AboutSectionProps {
   about: SiteContent['about'];
+  lang?: Language;
 }
 
 const XRAY_SCHEMATICS = [
@@ -17,9 +18,10 @@ const XRAY_SCHEMATICS = [
   'AUTOSCALE.monitor({ sla: "99.99%", failover: true })',
 ];
 
-export function AboutSection({ about }: AboutSectionProps) {
+export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const xrayOverlayRef = useRef<HTMLDivElement | null>(null);
+  const [mobileXray, setMobileXray] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -121,7 +123,9 @@ export function AboutSection({ about }: AboutSectionProps) {
                   ESM<span className="text-[#ff2a7a]">O</span>RA
                 </div>
                 <div className="mt-0.5 text-xs text-white/60">
-                  Web Sitesi • iOS &amp; Android • SaaS
+                  {lang === 'tr'
+                    ? 'Web Sitesi • iOS & Android • SaaS'
+                    : 'Websites • iOS & Android • SaaS'}
                 </div>
               </div>
             </div>
@@ -179,25 +183,83 @@ export function AboutSection({ about }: AboutSectionProps) {
               </h3>
             </div>
             <span className="hidden rounded-full border border-[#ff2a7a]/35 bg-[#ff2a7a]/10 px-3.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-pink-200 uppercase lg:inline-block">
-              X-RAY DEVRE TARAYICISI // FAREYİ GEZDİRİN
+              {lang === 'tr'
+                ? 'X-RAY DEVRE TARAYICISI // FAREYİ GEZDİRİN'
+                : 'X-RAY CIRCUIT SCANNER // HOVER TO SCAN'}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setMobileXray((prev) => !prev);
+              }}
+              aria-pressed={mobileXray}
+              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors lg:hidden ${
+                mobileXray
+                  ? 'border-[#ff2a7a] bg-[#ff2a7a]/25 text-white shadow-[0_0_16px_rgba(255,42,122,0.4)]'
+                  : 'border-[#ff2a7a]/40 bg-[#ff2a7a]/10 text-pink-200'
+              }`}
+            >
+              <ScanEye className="h-3.5 w-3.5" />
+              <span>
+                {mobileXray
+                  ? lang === 'tr'
+                    ? 'X-RAY AKTİF'
+                    : 'X-RAY ACTIVE'
+                  : lang === 'tr'
+                    ? 'X-RAY MODU'
+                    : 'X-RAY MODE'}
+              </span>
+            </button>
           </div>
 
           <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {about.processSteps.map((step) => (
+            {about.processSteps.map((step, i) => (
               <div
                 key={step.step}
-                className="relative rounded-2xl border border-white/10 bg-black/50 p-5"
+                className={`relative rounded-2xl border p-5 transition-colors duration-300 ${
+                  mobileXray
+                    ? 'border-[#ff2a7a]/75 bg-[#1c072b]/90 lg:border-white/10 lg:bg-black/50'
+                    : 'border-white/10 bg-black/50'
+                }`}
               >
-                <span className="esmora-plasma-text font-mono text-2xl font-bold">
-                  {step.step}
-                </span>
-                <h4 className="mt-3 font-display text-base font-bold text-white">
-                  {step.title}
-                </h4>
-                <p className="mt-2 text-xs leading-relaxed text-white/65 sm:text-sm">
-                  {step.desc}
-                </p>
+                {mobileXray ? (
+                  <>
+                    <div className="lg:hidden">
+                      <div className="flex items-center justify-between font-mono text-xs text-[#ff75b5]">
+                        <span>NODE_0{i + 1}</span>
+                        <span>[OK]</span>
+                      </div>
+                      <div className="mt-2 font-mono text-[11px] leading-relaxed font-semibold text-white">
+                        {XRAY_SCHEMATICS[i]}
+                      </div>
+                      <div className="mt-3 h-1 w-full rounded-full bg-[#ff2a7a]" />
+                    </div>
+                    <div className="hidden lg:block">
+                      <span className="esmora-plasma-text font-mono text-2xl font-bold">
+                        {step.step}
+                      </span>
+                      <h4 className="mt-3 font-display text-base font-bold text-white">
+                        {step.title}
+                      </h4>
+                      <p className="mt-2 text-xs leading-relaxed text-white/65 sm:text-sm">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="esmora-plasma-text font-mono text-2xl font-bold">
+                      {step.step}
+                    </span>
+                    <h4 className="mt-3 font-display text-base font-bold text-white">
+                      {step.title}
+                    </h4>
+                    <p className="mt-2 text-xs leading-relaxed text-white/65 sm:text-sm">
+                      {step.desc}
+                    </p>
+                  </>
+                )}
               </div>
             ))}
           </div>

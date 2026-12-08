@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -13,17 +13,20 @@ import { MagneticButton } from './MagneticButton';
 import { ProjectMockup } from './ProjectMockup';
 import { ScrambleText } from './ScrambleText';
 import { soundEngine } from '../utils/soundEngine';
-import type { CompletedProject, SiteContent } from '../data/esmoraData';
+import type { CompletedProject, Language, SiteContent } from '../data/esmoraData';
 
 interface CompletedProjectsSectionProps {
   section: SiteContent['completedSection'];
+  lang?: Language;
 }
 
 function PortalShowcase({
   project,
+  lang,
   onInspect,
 }: {
   project: CompletedProject;
+  lang: Language;
   onInspect: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -64,7 +67,7 @@ function PortalShowcase({
         className="preserve-3d esmora-holo group relative rounded-3xl p-3.5 sm:p-5"
       >
         {/* Rotating Conic Plasma Rim */}
-        <div className="pointer-events-none absolute -inset-[1px] overflow-hidden rounded-3xl opacity-45 transition-opacity duration-500 group-hover:opacity-100">
+        <div className="pointer-events-none absolute -inset-[1px] overflow-hidden rounded-3xl opacity-65 transition-opacity duration-500 lg:opacity-45 lg:group-hover:opacity-100">
           <div className="animate-conic absolute inset-[-120%] bg-[conic-gradient(from_0deg,transparent_0_265deg,#ff2a7a_320deg,#ffffff_355deg,transparent_360deg)]" />
           <div className="absolute inset-[1.5px] rounded-[22px] bg-[#080410]" />
         </div>
@@ -74,7 +77,7 @@ function PortalShowcase({
           style={{ transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)' }}
           className="relative z-10 overflow-hidden rounded-2xl shadow-[0_20px_45px_rgba(0,0,0,0.75)]"
         >
-          <ProjectMockup type={project.mockupType} />
+          <ProjectMockup type={project.mockupType} lang={lang} />
         </div>
 
         <div
@@ -91,10 +94,24 @@ function PortalShowcase({
 
 export function CompletedProjectsSection({
   section,
+  lang = 'tr',
 }: CompletedProjectsSectionProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedProject, setSelectedProject] =
     useState<CompletedProject | null>(null);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [selectedProject]);
 
   const activeProject = section.projects[activeIdx] || section.projects[0];
 
@@ -125,10 +142,11 @@ export function CompletedProjectsSection({
           </div>
         </motion.div>
 
-        {/* Fast, Responsive 3-Project Switcher Dock (Works Effortlessly on Phone, Tablet & Desktop!) */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        {/* Fast, Responsive 3-Project Switcher Dock (Single Balanced Segmented Bar on Mobile, Tablet & Desktop!) */}
+        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
           {section.projects.map((proj, idx) => {
             const active = activeIdx === idx;
+            const shortTitle = proj.title.split('—')[0].trim();
             return (
               <button
                 key={proj.id}
@@ -137,7 +155,7 @@ export function CompletedProjectsSection({
                   soundEngine.playClick();
                   setActiveIdx(idx);
                 }}
-                className={`relative flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full px-4 py-2.5 font-mono text-xs font-semibold transition-all sm:px-6 ${
+                className={`relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-2 font-mono text-[10.5px] font-semibold transition-all sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-6 sm:py-2.5 sm:text-xs ${
                   active
                     ? 'text-white shadow-[0_0_26px_rgba(255,42,122,0.45)]'
                     : 'border border-white/12 bg-black/50 text-white/65 hover:border-white/30 hover:text-white'
@@ -147,11 +165,11 @@ export function CompletedProjectsSection({
                   <motion.span
                     layoutId="activeProjectDock"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea]"
+                    className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] sm:rounded-full"
                   />
                 )}
-                <span className="opacity-75">{proj.index}</span>
-                <span>{proj.title.split('—')[0].trim()}</span>
+                <span className="text-[9px] opacity-75 sm:text-xs">{proj.index}</span>
+                <span className="truncate">{shortTitle}</span>
               </button>
             );
           })}
@@ -171,6 +189,7 @@ export function CompletedProjectsSection({
               <div className="lg:col-span-7">
                 <PortalShowcase
                   project={activeProject}
+                  lang={lang}
                   onInspect={() => setSelectedProject(activeProject)}
                 />
               </div>
@@ -214,13 +233,13 @@ export function CompletedProjectsSection({
                   ))}
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <MagneticButton
                     href={activeProject.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     variant="primary"
-                    className="px-6 py-3 text-xs sm:text-sm"
+                    className="w-full px-6 py-3 text-xs sm:w-auto sm:text-sm"
                     onClick={() => soundEngine.playClick()}
                   >
                     <span>{activeProject.visitBtnLabel}</span>
@@ -233,7 +252,7 @@ export function CompletedProjectsSection({
                       soundEngine.playClick();
                       setSelectedProject(activeProject);
                     }}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white/85 transition-colors hover:border-[#ff2a7a]/60 hover:text-white sm:text-sm"
+                    className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white/85 transition-colors hover:border-[#ff2a7a]/60 hover:text-white sm:w-auto sm:text-sm"
                   >
                     <span>{section.inspectBtn}</span>
                     <ArrowUpRight className="h-4 w-4" />
@@ -256,6 +275,9 @@ export function CompletedProjectsSection({
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4 backdrop-blur-md"
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedProject.title}
               initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
