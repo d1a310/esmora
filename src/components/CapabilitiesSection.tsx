@@ -169,7 +169,7 @@ function ExplodingHoloCard({
 
 export function CapabilitiesSection({ section }: CapabilitiesSectionProps) {
   return (
-    <section id="capabilities" className="relative z-10 py-20 sm:py-28">
+    <section id="capabilities" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

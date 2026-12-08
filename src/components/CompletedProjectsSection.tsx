@@ -116,7 +116,7 @@ export function CompletedProjectsSection({
   const activeProject = section.projects[activeIdx] || section.projects[0];
 
   return (
-    <section id="completed" className="relative z-10 py-20 sm:py-28">
+    <section id="completed" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -143,7 +143,7 @@ export function CompletedProjectsSection({
         </motion.div>
 
         {/* Fast, Responsive 3-Project Switcher Dock (Single Balanced Segmented Bar on Mobile, Tablet & Desktop!) */}
-        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
+        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-1.5 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
           {section.projects.map((proj, idx) => {
             const active = activeIdx === idx;
             const shortTitle = proj.title.split('—')[0].trim();
@@ -155,7 +155,7 @@ export function CompletedProjectsSection({
                   soundEngine.playClick();
                   setActiveIdx(idx);
                 }}
-                className={`relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-2 font-mono text-[10.5px] font-semibold transition-all sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-6 sm:py-2.5 sm:text-xs ${
+                className={`relative flex min-h-[44px] w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 overflow-hidden rounded-2xl px-2 py-2 font-mono text-[10px] font-semibold transition-all sm:w-auto sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-6 sm:py-2.5 sm:text-xs ${
                   active
                     ? 'text-white shadow-[0_0_26px_rgba(255,42,122,0.45)]'
                     : 'border border-white/12 bg-black/50 text-white/65 hover:border-white/30 hover:text-white'
@@ -169,7 +169,7 @@ export function CompletedProjectsSection({
                   />
                 )}
                 <span className="text-[9px] opacity-75 sm:text-xs">{proj.index}</span>
-                <span className="truncate">{shortTitle}</span>
+                <span className="w-full truncate text-center sm:w-auto">{shortTitle}</span>
               </button>
             );
           })}
@@ -186,7 +186,7 @@ export function CompletedProjectsSection({
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
             >
-              <div className="lg:col-span-7">
+              <div className="min-w-0 lg:col-span-7">
                 <PortalShowcase
                   project={activeProject}
                   lang={lang}
@@ -194,7 +194,7 @@ export function CompletedProjectsSection({
                 />
               </div>
 
-              <div className="lg:col-span-5">
+              <div className="min-w-0 lg:col-span-5">
                 <div className="flex items-center gap-3 font-mono text-xs">
                   <span className="esmora-plasma-text text-xl font-bold">
                     {activeProject.index}

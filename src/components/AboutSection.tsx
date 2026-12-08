@@ -230,7 +230,7 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
                         <span>NODE_0{i + 1}</span>
                         <span>[OK]</span>
                       </div>
-                      <div className="mt-2 font-mono text-[11px] leading-relaxed font-semibold text-white">
+                      <div className="mt-2 break-words font-mono text-[11px] leading-relaxed font-semibold text-white">
                         {XRAY_SCHEMATICS[i]}
                       </div>
                       <div className="mt-3 h-1 w-full rounded-full bg-[#ff2a7a]" />

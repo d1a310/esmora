@@ -211,8 +211,8 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
           </a>
         </div>
 
-        {/* Mobile Controls (Full Parity: Command + Sound + Lang + Menu) */}
-        <div className="flex items-center gap-1.5 lg:hidden">
+        {/* Mobile Controls (Compact & Overflow-Safe on 320px–430px Phones) */}
+        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
           <button
             type="button"
             onClick={() => {
@@ -220,7 +220,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
               onOpenCommand();
             }}
             aria-label={lang === 'tr' ? 'Hızlı Arama' : 'Quick Search'}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/80 transition-colors active:border-[#ff2a7a]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/80 transition-colors active:border-[#ff2a7a] sm:h-9 sm:w-9"
           >
             <Search className="h-3.5 w-3.5 text-[#ff75b5]" />
           </button>
@@ -229,7 +229,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
             type="button"
             onClick={handleSoundToggle}
             aria-label={soundTitle}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/80 transition-colors active:border-[#ff2a7a]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/80 transition-colors active:border-[#ff2a7a] sm:h-9 sm:w-9"
           >
             {soundOn ? (
               <Volume2 className="h-3.5 w-3.5 text-[#ff2a7a]" />
@@ -245,7 +245,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
               onToggleLang(lang === 'tr' ? 'en' : 'tr');
             }}
             aria-label={lang === 'tr' ? 'Switch to English' : 'Türkçeye Geç'}
-            className="flex h-9 cursor-pointer items-center rounded-full border border-white/15 bg-black/50 px-2.5 font-mono text-[11px] font-semibold text-white uppercase"
+            className="flex h-8 min-w-[36px] cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/50 px-2 font-mono text-[10.5px] font-semibold text-white uppercase sm:h-9 sm:px-2.5 sm:text-[11px]"
           >
             {lang}
           </button>
@@ -258,7 +258,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
             }}
             aria-label={mobileOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#ff2a7a]/45 bg-[#ff2a7a]/15 text-white"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#ff2a7a]/45 bg-[#ff2a7a]/15 text-white sm:h-9 sm:w-9"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

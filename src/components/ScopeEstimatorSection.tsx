@@ -167,7 +167,7 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
   };
 
   return (
-    <section id="estimator" className="relative z-10 py-20 sm:py-28">
+    <section id="estimator" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -200,7 +200,7 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
 
         <div className="mt-10 grid gap-6 lg:mt-14 lg:grid-cols-12 lg:gap-8">
           {/* Left Interactive Configurator */}
-          <div className="esmora-holo rounded-3xl p-5 sm:p-7 lg:col-span-7">
+          <div className="esmora-holo min-w-0 rounded-3xl p-5 sm:p-7 lg:col-span-7">
             {/* Step 1: Core Discipline */}
             <div>
               <div className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#ff75b5] uppercase">
@@ -278,7 +278,7 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
           </div>
 
           {/* Right Live Blueprint Output */}
-          <div className="esmora-holo relative flex flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-7 lg:col-span-5">
+          <div className="esmora-holo relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-7 lg:col-span-5">
             <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#ff2a7a]/18 blur-3xl" />
 
             <div className="relative z-10">
@@ -329,16 +329,16 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
               <MagneticButton
                 type="button"
                 variant="primary"
-                className="w-full py-3.5 text-xs sm:text-sm"
+                className="w-full px-4 py-3.5 text-center text-xs sm:px-6 sm:text-sm"
                 onClick={handleApplyToBrief}
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4 shrink-0" />
                 <span>
                   {lang === 'tr'
-                    ? 'Bu Kapsamla Proje Talebini Doldur'
-                    : 'Pre-Fill Project Brief With This Scope'}
+                    ? 'Bu Kapsamla Formu Doldur'
+                    : 'Pre-Fill Brief With This Scope'}
                 </span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </MagneticButton>
             </div>
           </div>

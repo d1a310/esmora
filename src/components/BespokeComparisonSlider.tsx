@@ -114,7 +114,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
         };
 
   return (
-    <section className="relative z-10 py-16 sm:py-24">
+    <section className="relative z-10 overflow-x-clip py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -149,7 +149,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="esmora-holo relative h-[430px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none sm:h-[420px]"
+            className="esmora-holo relative h-[455px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none sm:h-[420px]"
           >
             {/* BASE LAYER (RIGHT SIDE): ESMORA BESPOKE ARCHITECTURE */}
             <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_75%_25%,rgba(255,42,122,0.22),rgba(10,5,20,0.96)_62%)] p-5 sm:p-9">
@@ -175,7 +175,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
                   <div className="font-mono text-[10px] tracking-[0.2em] text-[#ff75b5] uppercase">
                     0% TEMPLATE // 100% BESPOKE
                   </div>
-                  <h3 className="esmora-chrome-text mt-2 font-display text-2xl font-bold sm:text-3xl">
+                  <h3 className="esmora-chrome-text mt-2 font-display text-xl font-bold sm:text-3xl">
                     {copy.rightTitle}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-white/75 sm:text-sm">
@@ -254,7 +254,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
                   <div className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase">
                     WORDPRESS / READY THEME
                   </div>
-                  <h3 className="mt-2 font-sans text-2xl font-bold text-zinc-300 sm:text-3xl">
+                  <h3 className="mt-2 font-sans text-xl font-bold text-zinc-300 sm:text-3xl">
                     {copy.leftTitle}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-zinc-500 sm:text-sm">

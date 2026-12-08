@@ -81,7 +81,7 @@ export function App() {
   const content = ESMORA_CONTENT[lang];
 
   return (
-    <div className="esmora-noise relative min-h-screen bg-[#040208] text-[#fdf8fb]">
+    <div className="esmora-noise relative min-h-screen w-full overflow-x-clip bg-[#040208] text-[#fdf8fb]">
       {/* Accessibility Skip Link */}
       <a
         href="#main-content"
@@ -128,7 +128,7 @@ export function App() {
       />
 
       {/* Main Experience */}
-      <main id="main-content">
+      <main id="main-content" className="w-full overflow-x-clip">
         <HeroSection hero={content.hero} stats={content.stats} lang={lang} />
         <AboutSection about={content.about} lang={lang} />
         <BespokeComparisonSlider lang={lang} />

@@ -57,14 +57,14 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left 7 Columns */}
-          <div className="relative lg:col-span-7">
+          <div className="relative min-w-0 lg:col-span-7">
             {/* Subtle mobile legibility backdrop so headline stays razor-sharp over WebGL */}
             <div className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.82)_0%,rgba(4,2,8,0.45)_65%,transparent_100%)] lg:hidden" />
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="esmora-holo mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full px-3.5 py-1.5"
+              className="esmora-holo mb-6 inline-flex max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-full px-3.5 py-1.5"
             >
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff2a7a] opacity-75" />
@@ -72,7 +72,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
               </span>
               <ScrambleText
                 text={hero.badge}
-                className="truncate font-mono text-[10px] font-medium tracking-[0.16em] text-pink-100/90 sm:text-[11px]"
+                className="min-w-0 truncate font-mono text-[9.5px] font-medium tracking-[0.12em] text-pink-100/90 sm:text-[11px] sm:tracking-[0.16em]"
               />
             </motion.div>
 
@@ -147,17 +147,17 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
           </div>
 
           {/* Right 5 Columns: Framing the Real 3D E Logo WebGL Core (Parity on Mobile, Tablet & Desktop!) */}
-          <div className="relative flex min-h-[340px] flex-col justify-between sm:min-h-[390px] lg:col-span-5 lg:min-h-[460px]">
-            <div className="pointer-events-none flex items-center justify-between px-2 font-mono text-[10px] tracking-[0.18em] text-white/50">
+          <div className="relative flex min-h-[340px] min-w-0 flex-col justify-between sm:min-h-[390px] lg:col-span-5 lg:min-h-[460px]">
+            <div className="pointer-events-none flex items-center justify-between gap-2 px-1 font-mono text-[9.5px] tracking-[0.12em] text-white/50 sm:px-2 sm:text-[10px] sm:tracking-[0.18em]">
               <span ref={vecRef} className="hidden lg:inline">
                 VEC [0.00, 0.00]
               </span>
-              <span className="inline-flex items-center gap-1.5 text-white/60 lg:hidden">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-white/60 lg:hidden">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#ff2a7a]" />
-                3D CORE LIVE
+                3D CORE
               </span>
-              <span className="text-[#ff75b5]">
-                {lang === 'tr' ? 'TURBO DÖNÜŞ İÇİN DOKUN / TIKLA' : 'TAP / CLICK FOR TURBO SPIN'}
+              <span className="truncate text-right text-[#ff75b5]">
+                {lang === 'tr' ? 'TURBO İÇİN DOKUN' : 'TAP FOR TURBO SPIN'}
               </span>
             </div>
 
@@ -198,7 +198,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
                       key={m.key}
                       type="button"
                       onClick={() => triggerMode(m.key)}
-                      className={`relative flex min-h-[68px] cursor-pointer flex-col items-start rounded-2xl p-2.5 text-left transition-colors sm:p-3 ${
+                      className={`relative flex min-h-[68px] min-w-0 cursor-pointer flex-col items-start overflow-hidden rounded-2xl p-2 text-left transition-colors sm:p-3 ${
                         active
                           ? 'border border-[#ff2a7a]/70 bg-gradient-to-br from-[#ff2a7a]/28 to-[#9333ea]/25 text-white'
                           : 'border border-white/[0.08] bg-black/45 text-white/65 hover:border-white/25 hover:text-white'
@@ -206,7 +206,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
                     >
                       <div className="flex w-full items-center justify-between">
                         <Icon
-                          className={`h-4 w-4 ${
+                          className={`h-4 w-4 shrink-0 ${
                             active ? 'text-[#ff2a7a]' : 'text-white/55'
                           }`}
                         />
@@ -214,10 +214,10 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
                           {m.hz}
                         </span>
                       </div>
-                      <span className="mt-2 font-mono text-[9.5px] font-bold tracking-wider sm:text-[10px]">
+                      <span className="mt-2 w-full truncate font-mono text-[9px] font-bold tracking-wide sm:text-[10px] sm:tracking-wider">
                         {m.title}
                       </span>
-                      <span className="mt-0.5 font-mono text-[8.5px] text-white/50 sm:text-[9px]">
+                      <span className="mt-0.5 w-full truncate font-mono text-[8px] text-white/50 sm:text-[9px]">
                         {m.sub}
                       </span>
                     </button>

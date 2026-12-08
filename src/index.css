@@ -13,10 +13,14 @@
     color: #fdf8fb;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
-  body {
+  body,
+  #root {
     overflow-x: clip;
+    max-width: 100%;
     background-color: #040208;
   }
 

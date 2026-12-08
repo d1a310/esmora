@@ -143,7 +143,7 @@ export function ContactAndFooter({
 
   return (
     <>
-      <section id="contact" className="relative z-10 py-20 sm:py-32">
+      <section id="contact" className="relative z-10 overflow-x-clip py-20 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Column */}
@@ -152,7 +152,7 @@ export function ContactAndFooter({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6 }}
-              className="lg:col-span-5"
+              className="min-w-0 lg:col-span-5"
             >
               <span className="esmora-holo inline-block rounded-full px-4 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#ff75b5]">
                 <ScrambleText text={contact.eyebrow} />
@@ -247,7 +247,7 @@ export function ContactAndFooter({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.65 }}
-              className="lg:col-span-7"
+              className="min-w-0 lg:col-span-7"
             >
               <div className="esmora-holo rounded-3xl p-5 sm:p-8">
                 {submitted ? (
@@ -546,7 +546,7 @@ export function ContactAndFooter({
           <div className="pointer-events-none relative mt-10 select-none overflow-hidden py-4 text-center sm:mt-12 sm:py-6">
             {/* Ambient Cyber-Rose Neon Backlight */}
             <div className="absolute inset-x-0 top-1/2 mx-auto h-24 w-4/5 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,42,122,0.28)_0%,rgba(147,51,234,0.14)_48%,transparent_75%)] blur-2xl sm:h-36" />
-            <span className="esmora-footer-neon relative z-10 inline-block font-display text-[15.5vw] leading-none font-bold tracking-[0.14em] sm:text-[12.5vw]">
+            <span className="esmora-footer-neon relative z-10 inline-block font-display text-[13.5vw] leading-none font-bold tracking-[0.1em] sm:text-[12.5vw] sm:tracking-[0.14em]">
               ESM<span className="esmora-neon-flicker">O</span>RA
             </span>
           </div>

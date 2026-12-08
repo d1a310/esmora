@@ -32,7 +32,7 @@ export function UpcomingRoadmapSection({
   });
 
   return (
-    <section id="upcoming" className="relative z-10 py-24 sm:py-32">
+    <section id="upcoming" className="relative z-10 overflow-x-clip py-20 sm:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -90,7 +90,7 @@ export function UpcomingRoadmapSection({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                    className={`esmora-holo rounded-3xl p-5 sm:p-8 lg:col-span-5 ${
+                    className={`esmora-holo min-w-0 rounded-3xl p-5 sm:p-8 lg:col-span-5 ${
                       isRight ? 'lg:col-start-8' : 'lg:col-start-1'
                     }`}
                   >

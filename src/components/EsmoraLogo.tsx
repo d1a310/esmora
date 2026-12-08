@@ -44,12 +44,16 @@ export function EsmoraLogo({
 
       {/* Crisp Architectural Wordmark (No Neon Drop-Shadow!) */}
       {showWordmark && (
-        <div className="flex flex-col">
-          <span className="font-display text-lg font-bold tracking-[0.2em] text-white sm:text-xl">
+        <div className="flex min-w-0 flex-col">
+          <span className="font-display text-base font-bold tracking-[0.18em] text-white sm:text-xl sm:tracking-[0.2em]">
             ESM<span className="text-[#e598b8]">O</span>RA
           </span>
           {subtitle && (
-            <span className="font-mono text-[9px] font-medium tracking-[0.24em] text-zinc-500 uppercase">
+            <span
+              className={`font-mono text-[8.5px] font-medium tracking-[0.2em] text-zinc-400 uppercase sm:text-[9px] sm:tracking-[0.24em] ${
+                size === 'sm' ? 'hidden sm:block' : 'block'
+              }`}
+            >
               {subtitle}
             </span>
           )}
