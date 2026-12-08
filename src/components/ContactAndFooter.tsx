@@ -44,6 +44,25 @@ export function ContactAndFooter({
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [studioTime, setStudioTime] = useState('');
+  const [prefilledNotice, setPrefilledNotice] = useState(false);
+
+  // Listen for Scope Estimator 1-click brief pre-fill
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{ typeIdx: number; timelineIdx: number; details: string }>
+      ).detail;
+      if (!detail) return;
+      setSelectedType(detail.typeIdx);
+      setSelectedTimeline(detail.timelineIdx);
+      setDetails(detail.details);
+      setSubmitted(false);
+      setPrefilledNotice(true);
+      window.setTimeout(() => setPrefilledNotice(false), 4000);
+    };
+    window.addEventListener('esmora-prefill-brief', onPrefill);
+    return () => window.removeEventListener('esmora-prefill-brief', onPrefill);
+  }, []);
 
   useEffect(() => {
     const updateClock = () => {
@@ -294,6 +313,16 @@ export function ContactAndFooter({
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
+                    {prefilledNotice && (
+                      <div className="flex items-center gap-2 rounded-2xl border border-[#ff2a7a]/45 bg-[#ff2a7a]/15 px-4 py-2.5 font-mono text-xs text-pink-100">
+                        <Sparkles className="h-4 w-4 shrink-0 text-[#ff2a7a]" />
+                        <span>
+                          {lang === 'tr'
+                            ? 'Kapsam hesaplayıcı seçimleriniz forma aktarıldı!'
+                            : 'Your scope estimator blueprint has been loaded into the form!'}
+                        </span>
+                      </div>
+                    )}
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div>
                         <label

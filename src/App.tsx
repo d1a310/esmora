@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { AboutSection } from './components/AboutSection';
+import { BespokeComparisonSlider } from './components/BespokeComparisonSlider';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { CommandPalette } from './components/CommandPalette';
 import { CompletedProjectsSection } from './components/CompletedProjectsSection';
@@ -10,6 +11,8 @@ import { FaqSection } from './components/FaqSection';
 import { HeroSection } from './components/HeroSection';
 import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
+import { ScopeEstimatorSection } from './components/ScopeEstimatorSection';
+import { TelemetryHud } from './components/TelemetryHud';
 import { UpcomingRoadmapSection } from './components/UpcomingRoadmapSection';
 import { ESMORA_CONTENT } from './data/esmoraData';
 import { soundEngine } from './utils/soundEngine';
@@ -128,9 +131,11 @@ export function App() {
       <main id="main-content">
         <HeroSection hero={content.hero} stats={content.stats} lang={lang} />
         <AboutSection about={content.about} lang={lang} />
+        <BespokeComparisonSlider lang={lang} />
         <CapabilitiesSection section={content.capabilitiesSection} />
         <CompletedProjectsSection section={content.completedSection} lang={lang} />
         <UpcomingRoadmapSection section={content.upcomingSection} />
+        <ScopeEstimatorSection lang={lang} />
         <FaqSection section={content.faqSection} />
       </main>
 
@@ -143,6 +148,9 @@ export function App() {
         onToggleLang={setLang}
         onReplayIntro={handleReplayIntro}
       />
+
+      {/* Live Engineering Telemetry HUD (Bottom-Left) */}
+      <TelemetryHud lang={lang} />
 
       {/* Floating Back-to-Top Control */}
       <AnimatePresence>
