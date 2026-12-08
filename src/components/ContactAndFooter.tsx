@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -36,15 +36,39 @@ export function ContactAndFooter({
   onReplayIntro,
 }: ContactAndFooterProps) {
   const [selectedType, setSelectedType] = useState<number>(0);
+  const [selectedTimeline, setSelectedTimeline] = useState<number>(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [studioTime, setStudioTime] = useState('');
 
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const now = new Intl.DateTimeFormat('tr-TR', {
+          timeZone: 'Europe/Istanbul',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        setStudioTime(now);
+      } catch {
+        setStudioTime('');
+      }
+    };
+    updateClock();
+    const id = window.setInterval(updateClock, 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const STUDIO_EMAIL = 'isaa.aslannn@gmail.com';
   const selectedTypeLabel =
     contact.form.types[selectedType] ?? contact.form.types[0];
+  const selectedTimelineLabel =
+    contact.form.timelines[selectedTimeline] ?? contact.form.timelines[0];
 
   const buildBriefText = () =>
     [
@@ -53,16 +77,17 @@ export function ContactAndFooter({
       `${lang === 'tr' ? 'Ad / Marka' : 'Name / Brand'}: ${name}`,
       `Email: ${email}`,
       `${lang === 'tr' ? 'Proje Alanı' : 'Scope'}: ${selectedTypeLabel}`,
+      `${lang === 'tr' ? 'Hedef Süre' : 'Timeline'}: ${selectedTimelineLabel}`,
       `${lang === 'tr' ? 'Detaylar' : 'Details'}: ${details}`,
     ].join('\n');
 
-  const mailtoHref = `mailto:hello@esmora.tech?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(
     `[ESMORA] ${selectedTypeLabel} — ${name}`
   )}&body=${encodeURIComponent(buildBriefText())}`;
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('hello@esmora.tech');
+      await navigator.clipboard.writeText(STUDIO_EMAIL);
       soundEngine.playClick();
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2000);
@@ -136,10 +161,10 @@ export function ContactAndFooter({
                         {contact.directEmailLabel}
                       </div>
                       <a
-                        href="mailto:hello@esmora.tech"
-                        className="block truncate font-display text-base font-semibold text-white hover:text-[#ff75b5]"
+                        href="mailto:isaa.aslannn@gmail.com"
+                        className="block truncate font-display text-sm font-semibold text-white hover:text-[#ff75b5] sm:text-base"
                       >
-                        hello@esmora.tech
+                        isaa.aslannn@gmail.com
                       </a>
                     </div>
                   </div>
@@ -219,10 +244,11 @@ export function ContactAndFooter({
                     </p>
 
                     <div className="mt-6 w-full max-w-md rounded-2xl border border-white/10 bg-black/50 p-4 text-left font-mono text-xs text-white/75">
-                      <div className="text-[10px] tracking-wider text-[#ff75b5] uppercase">
-                        {selectedTypeLabel}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] tracking-wider text-[#ff75b5] uppercase">
+                        <span>{selectedTypeLabel}</span>
+                        <span className="text-white/55">{selectedTimelineLabel}</span>
                       </div>
-                      <div className="mt-1 font-semibold text-white">{name}</div>
+                      <div className="mt-1.5 font-semibold text-white">{name}</div>
                       <div className="text-white/60">{email}</div>
                     </div>
 
@@ -330,6 +356,35 @@ export function ContactAndFooter({
                               }`}
                             >
                               {typeLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="mb-2.5 block text-xs font-semibold text-white/80">
+                        {contact.form.timelineLabel}
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {contact.form.timelines.map((tl, idx) => {
+                          const isSelected = selectedTimeline === idx;
+                          return (
+                            <button
+                              key={tl}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setSelectedTimeline(idx);
+                              }}
+                              className={`min-h-[38px] cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium transition-all sm:text-xs ${
+                                isSelected
+                                  ? 'border border-[#ff2a7a]/70 bg-[#ff2a7a]/20 text-white'
+                                  : 'border border-white/12 bg-black/45 text-white/65 hover:border-white/30 hover:text-white'
+                              }`}
+                            >
+                              {tl}
                             </button>
                           );
                         })}
@@ -467,7 +522,15 @@ export function ContactAndFooter({
 
           <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
             <span>{footer.rights}</span>
-            <span className="font-mono">3D WEBGL ENGINE // ESMORA</span>
+            <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-[11px]">
+              {studioTime && (
+                <span className="inline-flex items-center gap-1.5 text-white/65">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span>TR // {studioTime} TRT</span>
+                </span>
+              )}
+              <span>3D WEBGL ENGINE // ESMORA</span>
+            </div>
           </div>
         </div>
       </footer>

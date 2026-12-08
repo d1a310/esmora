@@ -3,8 +3,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Command,
+  Copy,
   ExternalLink,
   Globe,
+  HelpCircle,
   Layers,
   Play,
   Search,
@@ -95,6 +97,26 @@ export function CommandPalette({
             },
           },
           {
+            id: 'sec-faq',
+            label: 'Sıkça Sorulan Sorular (Süreç & Mülkiyet)',
+            tag: 'BÖLÜM 05',
+            icon: HelpCircle,
+            run: () => {
+              window.location.hash = '#faq';
+              onClose();
+            },
+          },
+          {
+            id: 'copy-email',
+            label: 'Stüdyo E-Postasını Kopyala (isaa.aslannn@gmail.com)',
+            tag: 'KOPYALA',
+            icon: Copy,
+            run: () => {
+              navigator.clipboard?.writeText('isaa.aslannn@gmail.com').catch(() => {});
+              onClose();
+            },
+          },
+          {
             id: 'sec-contact',
             label: 'Yeni Proje Başlat / İletişim',
             tag: 'AKSİYON',
@@ -181,6 +203,26 @@ export function CommandPalette({
             icon: Globe,
             run: () => {
               window.location.hash = '#upcoming';
+              onClose();
+            },
+          },
+          {
+            id: 'sec-faq',
+            label: 'Frequently Asked Questions (Process & Ownership)',
+            tag: 'SEC 05',
+            icon: HelpCircle,
+            run: () => {
+              window.location.hash = '#faq';
+              onClose();
+            },
+          },
+          {
+            id: 'copy-email',
+            label: 'Copy Studio Email (isaa.aslannn@gmail.com)',
+            tag: 'COPY',
+            icon: Copy,
+            run: () => {
+              navigator.clipboard?.writeText('isaa.aslannn@gmail.com').catch(() => {});
               onClose();
             },
           },

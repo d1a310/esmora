@@ -6,6 +6,7 @@ import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { CommandPalette } from './components/CommandPalette';
 import { CompletedProjectsSection } from './components/CompletedProjectsSection';
 import { ContactAndFooter } from './components/ContactAndFooter';
+import { FaqSection } from './components/FaqSection';
 import { HeroSection } from './components/HeroSection';
 import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
@@ -130,6 +131,7 @@ export function App() {
         <CapabilitiesSection section={content.capabilitiesSection} />
         <CompletedProjectsSection section={content.completedSection} lang={lang} />
         <UpcomingRoadmapSection section={content.upcomingSection} />
+        <FaqSection section={content.faqSection} />
       </main>
 
       {/* Holographic Contact & Monumental Footer */}

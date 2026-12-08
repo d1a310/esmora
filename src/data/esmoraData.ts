@@ -122,6 +122,16 @@ export interface SiteContent {
     labBannerCta: string;
     items: UpcomingProject[];
   };
+  faqSection: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: {
+      code: string;
+      question: string;
+      answer: string;
+    }[];
+  };
   contactSection: {
     eyebrow: string;
     title: string;
@@ -139,6 +149,8 @@ export interface SiteContent {
       emailPlaceholder: string;
       typeLabel: string;
       types: string[];
+      timelineLabel: string;
+      timelines: string[];
       detailsLabel: string;
       detailsPlaceholder: string;
       submitBtn: string;
@@ -487,8 +499,46 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
         },
       ],
     },
+    faqSection: {
+      eyebrow: '05 // SIKÇA SORULAN SORULAR',
+      title: 'Süreç, Mülkiyet ve Mühendislik Standartlarımız',
+      subtitle:
+        'Bir projeye başlamadan önce markaların ve girişimcilerin en sık sorduğu teknik ve operasyonel soruların net yanıtları.',
+      items: [
+        {
+          code: 'Q_01',
+          question: 'Hazır tema veya birbirine benzeyen şablonlar kullanıyor musunuz?',
+          answer:
+            'Hayır. Esmora’da her proje sıfırdan başlar. TwinsLED’in canlı neon vitrini, Chetrefyl’in sıcak kavurma atmosferi ve Business System’in kurumsal SaaS paneli tamamen markalarının kendi DNA’sına özel tasarlanmış ve kodlanmıştır.',
+        },
+        {
+          code: 'Q_02',
+          question: 'Web, Mobil Uygulama veya SaaS projeleri ne kadar sürede teslim edilir?',
+          answer:
+            'Kapsama bağlı olarak özel marka web siteleri ortalama 2–4 hafta, e-ticaret & özel konfigüratörler 4–6 hafta, iOS & Android mobil uygulamalar ve çok kiracılı SaaS sistemleri ise 6–12 hafta içinde fazlı canlı testlerle teslim edilir.',
+        },
+        {
+          code: 'Q_03',
+          question: 'Kaynak kodları, domain ve sunucu mülkiyeti kime ait oluyor?',
+          answer:
+            '%100 size ait olur. Proje tamamlandığında tüm temiz Git kaynak kodları, tasarım varlıkları, veritabanı ve bulut/domain erişimleri eksiksiz olarak markanızın kendi hesaplarına devredilir.',
+        },
+        {
+          code: 'Q_04',
+          question: 'App Store (iOS) ve Google Play (Android) yayın süreçlerini siz mi yönetiyorsunuz?',
+          answer:
+            'Evet. Mobil uygulamaların geliştirilmesinden mağaza görsellerinin hazırlanmasına, Apple & Google inceleme süreçlerinden canlı yayına alınmasına kadar tüm teknik adımları uçtan uca yönetiyoruz.',
+        },
+        {
+          code: 'Q_05',
+          question: 'Proje canlıya alındıktan sonra teknik destek ve geliştirme devam ediyor mu?',
+          answer:
+            'Kesinlikle. Yayın sonrası performans izleme, güvenlik güncellemeleri, yeni modül/özellik ekleme ve ölçekleme süreçlerinde uzun vadeli teknoloji partneriniz olarak yanınızdayız.',
+        },
+      ],
+    },
     contactSection: {
-      eyebrow: '05 // İLETİŞİM & PROJE BAŞLATMA',
+      eyebrow: '06 // İLETİŞİM & PROJE BAŞLATMA',
       title: 'Markanıza Özel Dijital Mimarinizi Konuşalım',
       subtitle:
         'Web sitesi, iOS & Android mobil uygulama veya SaaS sistemi projeniz için bize yazın; markanıza en uygun özgün çözümü birlikte planlayalım.',
@@ -509,6 +559,8 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           'iOS & Android Mobil Uygulama',
           'SaaS Sistemi Geliştirme',
         ],
+        timelineLabel: 'Hedef Zaman Çizelgesi',
+        timelines: ['Hızlı Başlangıç (2–4 Hafta)', 'Standart (1–2 Ay)', 'Kapsamlı Ürün (3+ Ay)'],
         detailsLabel: 'Proje Hedefleriniz',
         detailsPlaceholder:
           'Markanızdan, nasıl bir hissiyat aradığınızdan ve proje hedeflerinizden kısaca bahsedin...',
@@ -846,8 +898,46 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
         },
       ],
     },
+    faqSection: {
+      eyebrow: '05 // FREQUENTLY ASKED QUESTIONS',
+      title: 'Process, Ownership & Engineering Standards',
+      subtitle:
+        'Clear, direct answers to the technical and operational questions founders and brands ask before kicking off a build.',
+      items: [
+        {
+          code: 'Q_01',
+          question: 'Do you use pre-made themes or recycled agency templates?',
+          answer:
+            'Never. Every Esmora engagement starts from a blank canvas—just as TwinsLED’s luminous storefront, Chetrefyl’s warm roastery flagship, and Business System’s enterprise SaaS dashboard each have their own distinct architecture.',
+        },
+        {
+          code: 'Q_02',
+          question: 'What is the typical delivery timeline for Web, Mobile, or SaaS builds?',
+          answer:
+            'Bespoke brand websites typically ship in 2–4 weeks, custom e-commerce & configurators in 4–6 weeks, and iOS & Android mobile apps or multi-tenant SaaS platforms in 6–12 weeks with live milestone previews.',
+        },
+        {
+          code: 'Q_03',
+          question: 'Who owns the source code, domain, and cloud infrastructure?',
+          answer:
+            'You retain 100% ownership. Upon completion, all clean Git repositories, design assets, databases, and cloud/domain accounts are handed over directly to your organization.',
+        },
+        {
+          code: 'Q_04',
+          question: 'Do you handle App Store (iOS) and Google Play (Android) publishing?',
+          answer:
+            'Yes. We manage the entire mobile release pipeline—from engineering and store review compliance to production rollout on both Apple App Store and Google Play.',
+        },
+        {
+          code: 'Q_05',
+          question: 'Do you provide post-launch support and feature scaling?',
+          answer:
+            'Absolutely. We stay on as your long-term engineering partner for performance monitoring, security updates, new modules, and infrastructure scaling as your product grows.',
+        },
+      ],
+    },
     contactSection: {
-      eyebrow: '05 // INITIATE A PROJECT',
+      eyebrow: '06 // INITIATE A PROJECT',
       title: 'Let’s Architect Your Brand’s Next Flagship Product',
       subtitle:
         'Reach out for a bespoke website, iOS & Android mobile app, or SaaS platform—crafted exclusively around your brand.',
@@ -868,6 +958,8 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           'iOS & Android Mobile App',
           'SaaS System Engineering',
         ],
+        timelineLabel: 'Target Timeline',
+        timelines: ['Fast Track (2–4 Weeks)', 'Standard (1–2 Months)', 'Full Product (3+ Months)'],
         detailsLabel: 'Project Goals & Brand Vibe',
         detailsPlaceholder:
           'Tell us about your brand, the atmosphere you envision, and your target goals...',
