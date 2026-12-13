@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
+  Bot,
   Command,
   Copy,
   ExternalLink,
@@ -23,6 +24,7 @@ interface CommandPaletteProps {
   lang: Language;
   onToggleLang: (lang: Language) => void;
   onReplayIntro: () => void;
+  onOpenAi?: () => void;
 }
 
 export function CommandPalette({
@@ -31,6 +33,7 @@ export function CommandPalette({
   lang,
   onToggleLang,
   onReplayIntro,
+  onOpenAi,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -38,6 +41,16 @@ export function CommandPalette({
   const actions =
     lang === 'tr'
       ? [
+          {
+            id: 'open-ai',
+            label: 'ESMORA AI Canlı Asistanı Aç',
+            tag: 'AI CHAT',
+            icon: Bot,
+            run: () => {
+              onClose();
+              onOpenAi?.();
+            },
+          },
           {
             id: 'proj-twins',
             label: 'TwinsLED Canlı Siteyi Ziyaret Et (twinsled.com.tr)',
@@ -148,6 +161,16 @@ export function CommandPalette({
           },
         ]
       : [
+          {
+            id: 'open-ai',
+            label: 'Open ESMORA AI Live Assistant',
+            tag: 'AI CHAT',
+            icon: Bot,
+            run: () => {
+              onClose();
+              onOpenAi?.();
+            },
+          },
           {
             id: 'proj-twins',
             label: 'Visit TwinsLED Live Website (twinsled.com.tr)',

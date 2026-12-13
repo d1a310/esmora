@@ -7,6 +7,7 @@ import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { CommandPalette } from './components/CommandPalette';
 import { CompletedProjectsSection } from './components/CompletedProjectsSection';
 import { ContactAndFooter } from './components/ContactAndFooter';
+import { EsmoraAiWidget } from './components/EsmoraAiWidget';
 import { FaqSection } from './components/FaqSection';
 import { HeroSection } from './components/HeroSection';
 import { IntroSplash } from './components/IntroSplash';
@@ -33,6 +34,7 @@ export function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [splashKey, setSplashKey] = useState(0);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [aiOpenRequest, setAiOpenRequest] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
 
   useEffect(() => {
@@ -97,6 +99,7 @@ export function App() {
         lang={lang}
         onToggleLang={setLang}
         onReplayIntro={handleReplayIntro}
+        onOpenAi={() => setAiOpenRequest(true)}
       />
 
       {/* Hyperspace Warp Starfield & Diagonal Cyber-Vault Blade Intro */}
@@ -152,7 +155,14 @@ export function App() {
       {/* Live Engineering Telemetry HUD (Bottom-Left) */}
       <TelemetryHud lang={lang} />
 
-      {/* Floating Back-to-Top Control */}
+      {/* ESMORA AI Live Chat Assistant (Bottom-Right) */}
+      <EsmoraAiWidget
+        lang={lang}
+        externalOpen={aiOpenRequest}
+        onExternalOpenHandled={() => setAiOpenRequest(false)}
+      />
+
+      {/* Floating Back-to-Top Control (Positioned Cleanly Above AI Button) */}
       <AnimatePresence>
         {showBackTop && (
           <motion.button
@@ -165,7 +175,7 @@ export function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             aria-label={lang === 'tr' ? 'Yukarı Çık' : 'Back to Top'}
-            className="esmora-nav-blur fixed right-4 bottom-5 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_8px_28px_rgba(255,42,122,0.35)] transition-colors hover:border-[#ff2a7a] hover:text-[#ff75b5] sm:right-6 sm:bottom-6"
+            className="esmora-nav-blur fixed right-4 bottom-20 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_8px_28px_rgba(255,42,122,0.35)] transition-colors hover:border-[#ff2a7a] hover:text-[#ff75b5] sm:right-6 sm:bottom-22 sm:h-11 sm:w-11"
           >
             <ArrowUp className="h-4 w-4" />
           </motion.button>
