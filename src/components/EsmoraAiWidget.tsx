@@ -13,9 +13,7 @@ import {
 import { soundEngine } from '../utils/soundEngine';
 import type { Language } from '../data/esmoraData';
 
-const AI_CHAT_URL =
-  import.meta.env.VITE_AI_CHAT_URL ||
-  'https://gibson-patient-luther-featured.trycloudflare.com/chat';
+const AI_CHAT_URL = import.meta.env.VITE_AI_CHAT_URL || '/api/chat';
 
 interface ChatMessage {
   id: string;
@@ -152,7 +150,7 @@ export function EsmoraAiWidget({
       const res = await fetch(AI_CHAT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({ messages: apiMessages, lang }),
         signal: controller.signal,
       });
 
