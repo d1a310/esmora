@@ -1,5 +1,46 @@
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
+const GROQ_MODELS_URL = 'https://api.groq.com/openai/v1/models';
+
+const PREFERRED_MODELS = [
+  'llama-3.1-8b-instant',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'openai/gpt-oss-20b',
+  'openai/gpt-oss-120b',
+  'qwen/qwen3-32b',
+  'llama-3.3-70b-versatile',
+];
+
+let cachedWorkingModel = null;
+
+async function callGroq(apiKey, model, messages) {
+  return fetch(GROQ_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.6,
+      max_tokens: 512,
+      messages,
+    }),
+  });
+}
+
+async function discoverActiveModel(apiKey) {
+  const res = await fetch(GROQ_MODELS_URL, {
+    headers: { Authorization: `Bearer ${apiKey}` },
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const list = Array.isArray(data?.data) ? data.data : [];
+  const blocked = /whisper|tts|guard|embed|safeguard|prompt-guard|orpheus|playai/i;
+  const chatModels = list
+    .map((m) => m?.id)
+    .filter((id) => typeof id === 'string' && !blocked.test(id));
+  return chatModels[0] || null;
+}
 
 const SYSTEM_PROMPT = `Sen ESMORA'nın resmi yapay zeka asistanı ESMORA AI'sın.
 ESMORA; hazır şablonları reddeden, her markaya özel Web Siteleri & E-Ticaret, iOS & Android Mobil Uygulamalar ve Ölçeklenebilir Bulut SaaS Sistemleri geliştiren bağımsız bir yazılım mimarisi ve ürün stüdyosudur.
@@ -66,29 +107,50 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'messages array is required' });
     }
 
-    const groqRes = await fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || DEFAULT_MODEL,
-        temperature: 0.6,
-        max_tokens: 512,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          ...sanitized,
-        ],
-      }),
-    });
+    const fullMessages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      ...sanitized,
+    ];
 
-    if (!groqRes.ok) {
-      const errText = await groqRes.text();
+    const candidates = [
+      ...(process.env.GROQ_MODEL ? [process.env.GROQ_MODEL] : []),
+      ...(cachedWorkingModel ? [cachedWorkingModel] : []),
+      ...PREFERRED_MODELS,
+    ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+    let groqRes = null;
+    let lastErrText = '';
+
+    for (const model of candidates) {
+      groqRes = await callGroq(apiKey, model, fullMessages);
+      if (groqRes.ok) {
+        cachedWorkingModel = model;
+        break;
+      }
+      lastErrText = await groqRes.text();
+      if (groqRes.status !== 404 && groqRes.status !== 400) {
+        break;
+      }
+    }
+
+    // Self-healing fallback: query Groq's live model catalog if all presets changed
+    if (!groqRes || !groqRes.ok) {
+      const discovered = await discoverActiveModel(apiKey);
+      if (discovered && !candidates.includes(discovered)) {
+        groqRes = await callGroq(apiKey, discovered, fullMessages);
+        if (groqRes.ok) {
+          cachedWorkingModel = discovered;
+        } else {
+          lastErrText = await groqRes.text();
+        }
+      }
+    }
+
+    if (!groqRes || !groqRes.ok) {
       return res.status(502).json({
         error: 'Groq API request failed',
-        status: groqRes.status,
-        detail: errText.slice(0, 300),
+        status: groqRes ? groqRes.status : 502,
+        detail: lastErrText.slice(0, 300),
       });
     }
 
@@ -99,7 +161,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'Empty response from Groq' });
     }
 
-    return res.status(200).json({ reply });
+    return res.status(200).json({ reply, model: cachedWorkingModel });
   } catch (err) {
     return res.status(500).json({
       error: 'Internal server error',
