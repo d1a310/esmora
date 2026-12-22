@@ -198,12 +198,12 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
       cta: 'Proje Başlat',
     },
     hero: {
-      badge: 'ESMORA // YAZILIM MİMARİSİ & ÜRÜN STÜDYOSU',
+      badge: 'ESMORA // KAYSERİ WEB TASARIM, MOBİL & SAAS STÜDYOSU',
       titleLine1: 'Her Markaya Özel,',
       titleHighlight: 'Kusursuz Mühendislik',
       titleLine3: 'İnşa Ediyoruz.',
       description:
-        'Hazır kalıpları ve birbirine benzeyen şablonları reddediyoruz. Esmora; her markanın kendi ruhuna özel web platformları, iOS & Android mobil uygulamalar ve ölçeklenebilir SaaS sistemleri tasarlar.',
+        'Hazır kalıpları ve birbirine benzeyen şablonları reddediyoruz. Kayseri merkezli ve tüm Türkiye’ye hizmet veren Esmora; her markaya özel web siteleri, e-ticaret platformları, iOS & Android mobil uygulamalar ve ölçeklenebilir SaaS sistemleri tasarlar.',
       primaryCta: 'Canlı İşlerimizi İncele',
       secondaryCta: 'Gelecek Yol Haritası',
       hudTitle: 'ESMORA.ARCH // SYSTEM BLUEPRINT',
@@ -573,19 +573,25 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           answer:
             'Kesinlikle. Yayın sonrası performans izleme, güvenlik güncellemeleri, yeni modül/özellik ekleme ve ölçekleme süreçlerinde uzun vadeli teknoloji partneriniz olarak yanınızdayız.',
         },
+        {
+          code: 'Q_06',
+          question: 'Kayseri’de web sitesi yaptırmak istiyorum; yüz yüze görüşme ve Türkiye geneli hizmet veriyor musunuz?',
+          answer:
+            'Evet. Kayseri merkezli yazılım stüdyomuzda Kayseri web sitesi, kurumsal web tasarım, e-ticaret, mobil uygulama ve SaaS projeleri için yüz yüze görüşme yapabiliyor; aynı zamanda tüm Türkiye ve yurt dışına uzaktan uçtan uca hizmet veriyoruz.',
+        },
       ],
     },
     contactSection: {
       eyebrow: '06 // İLETİŞİM & PROJE BAŞLATMA',
       title: 'Markanıza Özel Dijital Mimarinizi Konuşalım',
       subtitle:
-        'Web sitesi, iOS & Android mobil uygulama veya SaaS sistemi projeniz için bize yazın; markanıza en uygun özgün çözümü birlikte planlayalım.',
+        'Kayseri ve Türkiye genelinde özel web sitesi, e-ticaret, iOS & Android mobil uygulama veya SaaS sistemi projeniz için bize yazın; markanıza en uygun özgün çözümü birlikte planlayalım.',
       availability: 'Yeni Projeler İçin Takvimimiz Açık',
       directEmailLabel: 'E-Posta Adresimiz',
       responseSlaLabel: 'Geri Dönüş Süresi',
       responseSlaValue: '24 Saat İçinde Değerlendirme',
-      locationLabel: 'Uzmanlık Alanları',
-      locationValue: 'Web Sitesi • iOS & Android • SaaS',
+      locationLabel: 'Hizmet Bölgesi & Odak',
+      locationValue: 'Kayseri & Tüm Türkiye • Web • Mobil • SaaS',
       form: {
         nameLabel: 'Adınız & Marka / Şirket Adı',
         namePlaceholder: 'Örn: Ahmet Yılmaz — Marka Adı',
@@ -611,7 +617,7 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
     },
     footer: {
       tagline:
-        'Her markaya özel Web Platformları, iOS & Android Mobil Uygulamalar ve Ölçeklenebilir SaaS Sistemleri geliştiren bağımsız yazılım stüdyosu.',
+        'Kayseri merkezli ve tüm Türkiye’ye hizmet veren; markaya özel Web Siteleri, E-Ticaret, iOS & Android Mobil Uygulamalar ve Ölçeklenebilir SaaS Sistemleri geliştiren bağımsız yazılım stüdyosu.',
       rights: '© 2026 ESMORA. Tüm hakları saklıdır.',
       quickLinks: 'Dizin',
       status: 'Tüm Sistemler Aktif',
@@ -1004,6 +1010,12 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           question: 'Do you provide post-launch support and feature scaling?',
           answer:
             'Absolutely. We stay on as your long-term engineering partner for performance monitoring, security updates, new modules, and infrastructure scaling as your product grows.',
+        },
+        {
+          code: 'Q_06',
+          question: 'Where is ESMORA based and do you work with clients across Turkey & globally?',
+          answer:
+            'ESMORA is based in Kayseri, Turkey. We meet local clients in person for Kayseri web design & software builds and deliver end-to-end remote web, mobile, and SaaS engineering nationwide and internationally.',
         },
       ],
     },

@@ -60,6 +60,7 @@ Temel Bilgiler:
   - %0 hazır şablon, %100 markaya özel tasarım & temiz kod.
   - Kaynak kodları, domain ve sunucu mülkiyeti %100 müşteriye aittir.
   - Teslim süreleri: Özel marka web sitesi 2–4 hafta, e-ticaret 4–6 hafta, mobil uygulama veya SaaS 6–12 hafta.
+- Konum & Hizmet Bölgesi: Kayseri merkezli stüdyoyuz; Kayseri web sitesi, web tasarım, e-ticaret, mobil uygulama ve SaaS projeleri için yüz yüze görüşme yapıyor, aynı zamanda tüm Türkiye ve yurt dışına hizmet veriyoruz.
 - İletişim: isaa.aslannn@gmail.com (24 saat içinde mimari değerlendirme ve dönüş).
 
 Davranış Kuralları:

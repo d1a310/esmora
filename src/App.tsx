@@ -42,8 +42,8 @@ export function App() {
     document.documentElement.lang = lang;
     document.title =
       lang === 'tr'
-        ? 'ESMORA | Web, Mobil & SaaS Teknoloji Stüdyosu'
-        : 'ESMORA | Web, Mobile & SaaS Technology Studio';
+        ? 'ESMORA | Kayseri Web Tasarım, Web Sitesi, Mobil Uygulama & SaaS Yazılım'
+        : 'ESMORA | Kayseri & Turkey Web Design, Mobile Apps & SaaS Studio';
   }, [lang]);
 
   useEffect(() => {

@@ -557,12 +557,18 @@ export function ContactAndFooter({
               {studioTime && (
                 <span className="inline-flex items-center gap-1.5 text-white/65">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>TR // {studioTime} TRT</span>
+                  <span>KAYSERİ / TR // {studioTime} TRT</span>
                 </span>
               )}
               <span>3D WEBGL ENGINE // ESMORA</span>
             </div>
           </div>
+
+          <p className="mt-4 text-center font-mono text-[10px] leading-relaxed tracking-wider text-white/30">
+            {lang === 'tr'
+              ? 'Kayseri Web Tasarım • Kayseri Web Sitesi • Kayseri Yazılım Firması • E-Ticaret Sitesi • iOS & Android Mobil Uygulama • Bulut SaaS Sistemleri • Kayseri & Tüm Türkiye'
+              : 'Kayseri Web Design • Custom Websites & E-Commerce • iOS & Android Mobile App Development • Cloud SaaS Systems • Kayseri, Turkey & Global'}
+          </p>
         </div>
       </footer>
     </>
