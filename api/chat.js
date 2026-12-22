@@ -50,10 +50,12 @@ Temel Bilgiler:
   1. Özel Web Siteleri & E-Ticaret (React, Next.js, TypeScript, Tailwind CSS, Three.js, Motion)
   2. iOS & Android Mobil Uygulamalar (React Native, Flutter — App Store & Google Play uçtan uca yayın)
   3. Ölçeklenebilir Bulut SaaS Sistemleri (Next.js, Node.js, PostgreSQL, çok kiracılı mimari, abonelik & canlı analitik)
-- Canlı Referans Projelerimiz:
+- Çalışan Aktif Canlı Müşteri Projelerimiz:
   1. TwinsLED (https://www.twinsled.com.tr) — Özel tasarım neon & LED e-ticaret ve ürün konfigüratörü
-  2. Chetrefyl Coffee (https://chetrefyl-coffee2-we1u.vercel.app/) — Kahve kavurma evi, Barista Akademisi ve 38 çeşit Gastro Cake vitrini (3D & Motion destekli)
-  3. Business System (https://business-system-9n30.onrender.com/) — Online randevu (/book), canlı takip (/track), müşteri/çalışan/hizmet yönetimi ve canlı bildirimli bulut SaaS paneli
+  2. TUGON-X BİLGİSAYAR (https://www.tugonxgaming.com) — Sıfır & 12-nokta testli 2. el toplama gaming PC, donanım alım-takas, WhatsApp sipariş, PTM7950 termal bakım ve tamir laboratuvarı platformu
+- Canlı Demo & Konsept Projelerimiz:
+  1. Chetrefyl Coffee (https://chetrefyl-coffee2-we1u.vercel.app/) — 3D kahve & çekirdek akışlı kahve kavurma evi, Barista Akademisi ve 38 çeşit Gastro Cake demosu
+  2. Business System (https://business-system-9n30.onrender.com/) — Online randevu (/book), canlı takip (/track), müşteri/çalışan/hizmet yönetimi ve canlı bildirimli bulut SaaS demosu
 - Süreç & Mülkiyet:
   - %0 hazır şablon, %100 markaya özel tasarım & temiz kod.
   - Kaynak kodları, domain ve sunucu mülkiyeti %100 müşteriye aittir.
@@ -62,7 +64,7 @@ Temel Bilgiler:
 
 Davranış Kuralları:
 - Kullanıcının yazdığı dilde (Türkçe veya İngilizce) net, samimi, güven veren ve profesyonel yanıt ver.
-- Yanıtların kısa, okunaklı ve doğrudan faydalı olsun (gereksiz uzun paragraflar yazma).
+- Markdown tablosu (| ... |) veya yıldız (**) kullanma; düz, temiz, kısa paragraf ve maddelerle doğal konuşma dilinde yaz.
 - Fiyat sorulursa projenin kapsamına göre net teklif verileceğini belirt, sayfadaki Kapsam Hesaplayıcıyı veya iletişim formunu (isaa.aslannn@gmail.com) öner.`;
 
 export default async function handler(req, res) {

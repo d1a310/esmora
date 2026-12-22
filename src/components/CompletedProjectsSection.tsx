@@ -5,7 +5,9 @@ import {
   ArrowUpRight,
   Check,
   ExternalLink,
+  FlaskConical,
   Palette,
+  Radio,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -142,37 +144,45 @@ export function CompletedProjectsSection({
           </div>
         </motion.div>
 
-        {/* Fast, Responsive 3-Project Switcher Dock (Single Balanced Segmented Bar on Mobile, Tablet & Desktop!) */}
-        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-1.5 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
-          {section.projects.map((proj, idx) => {
-            const active = activeIdx === idx;
-            const shortTitle = proj.title.split('—')[0].trim();
-            return (
-              <button
-                key={proj.id}
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setActiveIdx(idx);
-                }}
-                className={`relative flex min-h-[44px] w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 overflow-hidden rounded-2xl px-2 py-2 font-mono text-[10px] font-semibold transition-all sm:w-auto sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-6 sm:py-2.5 sm:text-xs ${
-                  active
-                    ? 'text-white shadow-[0_0_26px_rgba(255,42,122,0.45)]'
-                    : 'border border-white/12 bg-black/50 text-white/65 hover:border-white/30 hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="activeProjectDock"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] sm:rounded-full"
-                  />
-                )}
-                <span className="text-[9px] opacity-75 sm:text-xs">{proj.index}</span>
-                <span className="w-full truncate text-center sm:w-auto">{shortTitle}</span>
-              </button>
-            );
-          })}
+        {/* LIVE PRODUCTION PROJECTS LABEL + 2-PROJECT SWITCHER */}
+        <div className="mt-10 flex flex-col items-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-emerald-300 uppercase">
+            <Radio className="h-3.5 w-3.5 animate-pulse text-emerald-400" />
+            <span>{section.liveGroupLabel}</span>
+          </div>
+
+          <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
+            {section.projects.map((proj, idx) => {
+              const active = activeIdx === idx;
+              const shortTitle = proj.title.split('—')[0].trim();
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setActiveIdx(idx);
+                  }}
+                  className={`relative flex min-h-[46px] w-full min-w-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full px-4 py-2.5 font-mono text-xs font-semibold transition-all sm:w-auto sm:px-7 ${
+                    active
+                      ? 'text-white shadow-[0_0_26px_rgba(255,42,122,0.45)]'
+                      : 'border border-white/12 bg-black/50 text-white/65 hover:border-white/30 hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="activeProjectDock"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea]"
+                    />
+                  )}
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+                  <span className="opacity-75">{proj.index}</span>
+                  <span className="truncate">{shortTitle}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Active 3D Interactive Stage (Zero Scroll-Jacking, Instant 60fps!) */}
@@ -262,6 +272,105 @@ export function CompletedProjectsSection({
             </motion.div>
           </AnimatePresence>
         </div>
+
+        {/* DEDICATED SEPARATE SHOWCASE: LIVE DEMOS & CONCEPTS */}
+        {section.demos.length > 0 && (
+          <div id="demos" className="mt-20 border-t border-white/10 pt-16 sm:mt-28 sm:pt-20">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+              className="mx-auto max-w-3xl text-center"
+            >
+              <span className="esmora-holo inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#c084fc]">
+                <FlaskConical className="h-3.5 w-3.5 text-[#ff2a7a]" />
+                <ScrambleText text={section.demoEyebrow} />
+              </span>
+              <h3 className="esmora-chrome-text mt-4 font-display text-2xl font-bold sm:text-3xl lg:text-4xl">
+                {section.demoTitle}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">
+                {section.demoSubtitle}
+              </p>
+            </motion.div>
+
+            <div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-2">
+              {section.demos.map((demo, idx) => (
+                <motion.article
+                  key={demo.id}
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.5, delay: idx * 0.08 }}
+                  className="esmora-holo flex min-w-0 flex-col justify-between rounded-3xl p-4 sm:p-6"
+                >
+                  <div>
+                    <div className="relative overflow-hidden rounded-2xl shadow-[0_16px_38px_rgba(0,0,0,0.65)]">
+                      <ProjectMockup type={demo.mockupType} lang={lang} />
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <span className="esmora-plasma-text font-bold">{demo.index}</span>
+                        <span className="text-white/35">//</span>
+                        <span className="text-[#c084fc]">{demo.categoryLabel}</span>
+                      </div>
+                      <span className="rounded-full border border-[#c084fc]/35 bg-[#c084fc]/12 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200">
+                        {demo.metricBadge}
+                      </span>
+                    </div>
+
+                    <h4 className="mt-2.5 font-display text-xl font-bold text-white sm:text-2xl">
+                      {demo.title}
+                    </h4>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-white/70 sm:text-sm">
+                      {demo.summary}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {demo.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 font-mono text-[10.5px] text-white/80"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-col gap-2.5 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
+                    <MagneticButton
+                      href={demo.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="primary"
+                      className="w-full px-5 py-2.5 text-xs sm:w-auto"
+                      onClick={() => soundEngine.playClick()}
+                    >
+                      <span>{demo.visitBtnLabel}</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </MagneticButton>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setSelectedProject(demo);
+                      }}
+                      className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white/85 transition-colors hover:border-[#ff2a7a]/60 hover:text-white sm:w-auto"
+                    >
+                      <span>{section.inspectBtn}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Case Study Modal */}

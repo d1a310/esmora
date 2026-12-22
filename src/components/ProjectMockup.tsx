@@ -53,6 +53,71 @@ const COFFEE_BREWS: Record<
   ],
 };
 
+const TUGONX_MODES: Record<
+  Language,
+  {
+    key: string;
+    badge: string;
+    headline: string;
+    metricA: string;
+    metricB: string;
+    spec: string;
+  }[]
+> = {
+  tr: [
+    {
+      key: 'TOPLAMA PC',
+      badge: 'OBSIDIAN ENGINE // RTX SERİSİ',
+      headline: 'TUGON-X CUSTOM RIG',
+      metricA: '12-Nokta Testli',
+      metricB: '81 İle Kargo',
+      spec: 'Sıfır & 2. El Gaming / İş İstasyonu • WhatsApp Sipariş',
+    },
+    {
+      key: '12-NOKTA TEST',
+      badge: 'STRES TESTİ // OCCT & FURMARK',
+      headline: 'FULL LAB VERIFIED',
+      metricA: '%100 Yük Testi',
+      metricB: '0 Hata Raporu',
+      spec: 'GPU, CPU, VRAM, SSD & PSU Voltaj Kararlılık Onayı',
+    },
+    {
+      key: 'PTM7950 BAKIM',
+      badge: 'TERMAL LAB // KART TAMİRİ',
+      headline: 'PTM7950 & TAMİR LAB',
+      metricA: '-14°C Sıcaklık',
+      metricB: 'Kart Seviyesi',
+      spec: 'Faz Değişimli Termal Ped, Temizlik & Profesyonel Onarım',
+    },
+  ],
+  en: [
+    {
+      key: 'CUSTOM RIGS',
+      badge: 'OBSIDIAN ENGINE // RTX SERIES',
+      headline: 'TUGON-X CUSTOM RIG',
+      metricA: '12-Point Tested',
+      metricB: 'Nationwide Ship',
+      spec: 'New & Certified Pre-Owned Gaming PCs • WhatsApp Order',
+    },
+    {
+      key: '12-PT STRESS',
+      badge: 'LAB BENCHMARK // OCCT & FURMARK',
+      headline: 'FULL LAB VERIFIED',
+      metricA: '100% Load Pass',
+      metricB: '0 Error Report',
+      spec: 'GPU, CPU, VRAM, SSD & PSU Thermal Stability Checked',
+    },
+    {
+      key: 'PTM7950 LAB',
+      badge: 'THERMAL CARE // BOARD REPAIR',
+      headline: 'PTM7950 & REPAIR LAB',
+      metricA: '-14°C Thermal',
+      metricB: 'Board-Level',
+      spec: 'Phase-Change Thermal Pads, Deep Service & Micro-Repair',
+    },
+  ],
+};
+
 const SAAS_TABS: Record<
   Language,
   {
@@ -124,10 +189,13 @@ const SAAS_TABS: Record<
 
 export function ProjectMockup({ type, lang = 'tr' }: ProjectMockupProps) {
   const [neonIdx, setNeonIdx] = useState(0);
+  const [tugonIdx, setTugonIdx] = useState(0);
   const [brewIdx, setBrewIdx] = useState(0);
   const [saasIdx, setSaasIdx] = useState(0);
 
   const activeNeon = NEON_THEMES[neonIdx];
+  const tugonModes = TUGONX_MODES[lang];
+  const activeTugon = tugonModes[tugonIdx] || tugonModes[0];
   const brews = COFFEE_BREWS[lang];
   const activeBrew = brews[brewIdx] || brews[0];
   const saasTabs = SAAS_TABS[lang];
@@ -209,7 +277,86 @@ export function ProjectMockup({ type, lang = 'tr' }: ProjectMockupProps) {
     );
   }
 
-  // WORLD 02: CHETREFYL COFFEE (Warm Cream & Artisan Espresso Roastery & Patisserie)
+  // WORLD 02: TUGON-X GAMING (Obsidian Carbon #050507 & Blaze Orange #FF4500 Hardware Lab)
+  if (type === 'tugonx') {
+    return (
+      <div className="flex min-h-[280px] w-full flex-col justify-between border border-[#FF4500]/25 bg-[#050507] p-4 text-[#F4F2EC] sm:min-h-[320px] sm:p-6">
+        <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FF4500]" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-zinc-700" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-zinc-700" />
+            <span className="ml-2 truncate rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-zinc-200">
+              www.tugonxgaming.com
+            </span>
+          </div>
+          <span className="hidden shrink-0 font-mono text-[10px] font-semibold text-[#FF4500] sm:inline">
+            HARDWARE LAB UI
+          </span>
+        </div>
+
+        <div className="my-3.5 flex flex-1 flex-col justify-between rounded-lg border border-[#FF4500]/20 bg-[radial-gradient(circle_at_top_right,rgba(255,69,0,0.18),rgba(9,9,12,0.96)_62%)] p-4">
+          <div>
+            <div className="font-mono text-[9px] font-semibold tracking-[0.2em] text-[#FF6B2C] uppercase">
+              {activeTugon.badge}
+            </div>
+            <div className="mt-1 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+              {activeTugon.headline}
+            </div>
+            <p className="mt-1 text-[11px] text-zinc-400 sm:text-xs">
+              {activeTugon.spec}
+            </p>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="rounded-lg border border-white/10 bg-black/60 px-3 py-2">
+              <div className="font-mono text-[8.5px] text-zinc-500 uppercase">
+                {lang === 'tr' ? 'KALİTE' : 'STANDARD'}
+              </div>
+              <div className="mt-0.5 font-display text-xs font-bold text-[#FF6B2C] sm:text-sm">
+                {activeTugon.metricA}
+              </div>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-black/60 px-3 py-2">
+              <div className="font-mono text-[8.5px] text-zinc-500 uppercase">
+                {lang === 'tr' ? 'GARANTİ' : 'DELIVERY'}
+              </div>
+              <div className="mt-0.5 font-display text-xs font-bold text-white sm:text-sm">
+                {activeTugon.metricB}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="flex flex-wrap items-center justify-between gap-2 pt-1"
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {tugonModes.map((m, idx) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => setTugonIdx(idx)}
+                className={`cursor-pointer rounded px-2.5 py-1.5 font-mono text-[9px] font-semibold transition-colors sm:text-[9.5px] ${
+                  tugonIdx === idx
+                    ? 'bg-[#FF4500] text-white'
+                    : 'border border-white/12 bg-white/[0.04] text-zinc-300 hover:text-white'
+                }`}
+              >
+                {m.key}
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-[10px] font-semibold text-emerald-400">
+            {lang === 'tr' ? 'CANLI YAYINDA' : 'LIVE SITE'}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // WORLD 03: CHETREFYL COFFEE (Warm Cream & Artisan Espresso Roastery & Patisserie)
   if (type === 'chetrefyl-coffee') {
     return (
       <div className="flex min-h-[280px] w-full flex-col justify-between border border-[#d8cbb8]/30 bg-[#f4efe6] p-4 text-[#1f1612] sm:min-h-[320px] sm:p-6">

@@ -54,7 +54,7 @@ export function CommandPalette({
           {
             id: 'proj-twins',
             label: 'TwinsLED Canlı Siteyi Ziyaret Et (twinsled.com.tr)',
-            tag: '01 / WEB',
+            tag: '01 / CANLI',
             icon: ExternalLink,
             run: () => {
               window.open('https://www.twinsled.com.tr', '_blank', 'noopener,noreferrer');
@@ -62,9 +62,19 @@ export function CommandPalette({
             },
           },
           {
+            id: 'proj-tugonx',
+            label: 'TUGON-X Gaming Canlı Siteyi Ziyaret Et (tugonxgaming.com)',
+            tag: '02 / CANLI',
+            icon: ExternalLink,
+            run: () => {
+              window.open('https://www.tugonxgaming.com/', '_blank', 'noopener,noreferrer');
+              onClose();
+            },
+          },
+          {
             id: 'proj-coffee',
-            label: 'Chetrefyl Coffee Canlı Siteyi Ziyaret Et',
-            tag: '02 / WEB',
+            label: 'Chetrefyl Coffee Canlı Demosunu Aç',
+            tag: 'D-01 / DEMO',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -77,8 +87,8 @@ export function CommandPalette({
           },
           {
             id: 'proj-business',
-            label: 'Business System Bulut SaaS Panelini Aç',
-            tag: '03 / SAAS',
+            label: 'Business System Bulut SaaS Demosunu Aç',
+            tag: 'D-02 / DEMO',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -174,7 +184,7 @@ export function CommandPalette({
           {
             id: 'proj-twins',
             label: 'Visit TwinsLED Live Website (twinsled.com.tr)',
-            tag: '01 / WEB',
+            tag: '01 / LIVE',
             icon: ExternalLink,
             run: () => {
               window.open('https://www.twinsled.com.tr', '_blank', 'noopener,noreferrer');
@@ -182,9 +192,19 @@ export function CommandPalette({
             },
           },
           {
+            id: 'proj-tugonx',
+            label: 'Visit TUGON-X Gaming Live Website (tugonxgaming.com)',
+            tag: '02 / LIVE',
+            icon: ExternalLink,
+            run: () => {
+              window.open('https://www.tugonxgaming.com/', '_blank', 'noopener,noreferrer');
+              onClose();
+            },
+          },
+          {
             id: 'proj-coffee',
-            label: 'Visit Chetrefyl Coffee Live Website',
-            tag: '02 / WEB',
+            label: 'Open Chetrefyl Coffee Live Demo',
+            tag: 'D-01 / DEMO',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -197,8 +217,8 @@ export function CommandPalette({
           },
           {
             id: 'proj-business',
-            label: 'Open Business System Cloud SaaS Platform',
-            tag: '03 / SAAS',
+            label: 'Open Business System Cloud SaaS Demo',
+            tag: 'D-02 / DEMO',
             icon: ExternalLink,
             run: () => {
               window.open(

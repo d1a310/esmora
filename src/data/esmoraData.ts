@@ -31,7 +31,7 @@ export interface CompletedProject {
   solution: string;
   impact: string[];
   stack: string[];
-  mockupType: 'twinsled' | 'chetrefyl-coffee' | 'business-system';
+  mockupType: 'twinsled' | 'tugonx' | 'chetrefyl-coffee' | 'business-system';
 }
 
 export interface UpcomingProject {
@@ -99,6 +99,10 @@ export interface SiteContent {
     title: string;
     subtitle: string;
     versatilityBanner: string;
+    liveGroupLabel: string;
+    demoEyebrow: string;
+    demoTitle: string;
+    demoSubtitle: string;
     inspectBtn: string;
     identityTagTitle: string;
     modalLabels: {
@@ -111,6 +115,7 @@ export interface SiteContent {
       close: string;
     };
     projects: CompletedProject[];
+    demos: CompletedProject[];
   };
   upcomingSection: {
     eyebrow: string;
@@ -337,12 +342,17 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
       ],
     },
     completedSection: {
-      eyebrow: '03 // SEÇKİN PROJELERİMİZ',
-      title: 'Farklı Sektörler, Bambaşka Tasarım Dünyaları',
+      eyebrow: '03 // ÇALIŞAN CANLI PROJELERİMİZ',
+      title: 'Aktif Yayında Olan Gerçek Marka Platformlarımız',
       subtitle:
-        'Her projemizde markanın kendi DNA’sına uygun bambaşka bir atmosfer kuruyoruz. Canlı yayındaki üç farklı sektör çalışmamızı karşılaştırın.',
+        'Her projemizde markanın kendi DNA’sına uygun bambaşka bir atmosfer kuruyoruz. Kendi alan adlarında aktif satış ve operasyon yürüten canlı projelerimizi inceleyin.',
       versatilityBanner:
-        '3 Farklı Sektör, 3 Bambaşka Dünya: Neon E-Ticaret (TwinsLED) • Artizan Kahve (Chetrefyl) • Bulut SaaS Panel (Business System).',
+        'Aktif Ticari Projeler: TwinsLED (twinsled.com.tr) • TUGON-X BİLGİSAYAR (tugonxgaming.com) — Aşağıda ise Canlı Demo & SaaS vitrinimiz yer alır.',
+      liveGroupLabel: 'CANLI YAYINDA // AKTİF MÜŞTERİ PROJELERİ',
+      demoEyebrow: 'CANLI DEMO & AR-GE VİTRİNİ',
+      demoTitle: 'Etkileşimli Demo Sitelerimiz & Bulut SaaS Konseptlerimiz',
+      demoSubtitle:
+        'Farklı sektörler için sıfırdan geliştirdiğimiz, doğrudan tıklayıp deneyimleyebileceğiniz canlı gastronomi ve bulut yazılım demolarımız.',
       inspectBtn: 'Vaka Analizini Aç',
       identityTagTitle: 'Tasarım Kimliği:',
       modalLabels: {
@@ -368,7 +378,7 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           liveLabel: 'twinsled.com.tr',
           visitBtnLabel: 'twinsled.com.tr’yi Ziyaret Et',
           summary:
-            'Müşterilerin kendi yazı, font, renk ve ölçülerini seçerek kişiye özel neon tabela tasarlayabildiği ve sektörel LED koleksiyonlarını inceleyebildiği e-ticaret platformu.',
+            'Müşterilerin kendi yazı, font, renk ve ölçülerini seçerek kişiye özel neon tabela tasarlayabildiği ve sektörel LED koleksiyonlarını inceleyebildiği aktif e-ticaret platformu.',
           challenge:
             'Fiziksel neon ışıklarının parlaklığını ve kişiselleştirme seçeneklerini dijital ekranda karmaşa yaratmadan, doğrudan satışa dönüşen bir akışla sunmak.',
           solution:
@@ -376,31 +386,59 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           impact: [
             'Yazı, renk, font ve ölçü seçimiyle interaktif özel neon sipariş akışı',
             'Kafe, stüdyo, ofis, oyun odası ve ev kategorilerinde hızlı koleksiyon yapısı',
-            'Mobil ve masaüstünde yüksek dönüşüm odaklı e-ticaret mimarisi',
+            'Mobil ve masaüstünde yüksek dönüşüm odaklı aktif e-ticaret mimarisi',
           ],
           stack: ['Web Mimarisi', 'Özel Ürün Konfigüratörü', 'E-Ticaret UX', 'Teknik SEO'],
           mockupType: 'twinsled',
         },
         {
-          id: 'proj-chetrefyl-coffee',
+          id: 'proj-tugonx',
           index: '02',
-          categoryLabel: 'Gastronomi & Kahve Kavurma Evi Web',
-          designIdentityLabel: 'Sıcak Espresso, Krem & Artizan Editöryal Tipografi',
-          title: 'Chetrefyl Coffee — Kavurma Evi, Barista Akademisi & Pasta',
-          clientSector: 'chetrefyl© // Kahve Kavurma & Artizan Gastronomi',
+          categoryLabel: 'Donanım E-Ticaret & Teknik Servis Platformu',
+          designIdentityLabel: 'Obsidyen Karbon, Alev Turuncu & Mühendislik Lab UI',
+          title: 'TUGON-X — Toplama PC, Alım-Satım & Tamir Lab',
+          clientSector: 'tugonxgaming.com // Gaming PC & Donanım',
           year: 'CANLI YAYINDA',
-          metricBadge: 'Vercel Live',
+          metricBadge: 'tugonxgaming.com',
+          liveUrl: 'https://www.tugonxgaming.com/',
+          liveLabel: 'tugonxgaming.com',
+          visitBtnLabel: 'tugonxgaming.com’u Ziyaret Et',
+          summary:
+            'Sıfır ve 12-nokta testli 2. el toplama gaming/iş istasyonu sistemleri, donanım nakit alım-takas, sepetten anında WhatsApp sipariş, PTM7950 termal bakım ve kart seviyesi tamir hizmetlerini tek merkezde sunan canlı platform.',
+          challenge:
+            'Yüksek bütçeli toplama bilgisayar ve 2. el donanım alışverişinde güven inşa etmek; stres testi, bakım ve hızlı WhatsApp sipariş süreçlerini tek akışta toplamak.',
+          solution:
+            'Obsidyen siyah ve alev turuncu yüksek kontrastlı donanım arayüzü, 12-nokta test şeffaflığı, sepetten tek tıkla WhatsApp sipariş entegrasyonu ve teknik SEO (ComputerStore JSON-LD) mimarisi kuruldu.',
+          impact: [
+            'Sıfır ve 12-nokta testli 2. el sistemler için yüksek dönüşümlü vitrin',
+            'Sepetten anında WhatsApp sipariş ve nakit alım-takas akışı',
+            'PTM7950 termal bakım, stres testi ve kart seviyesi tamir laboratuvarı sunumu',
+          ],
+          stack: ['React', 'Motion', 'Tailwind CSS', 'WhatsApp Sipariş', 'Teknik SEO'],
+          mockupType: 'tugonx',
+        },
+      ],
+      demos: [
+        {
+          id: 'proj-chetrefyl-coffee',
+          index: 'D-01',
+          categoryLabel: 'Gastronomi & Kahve Kavurma Evi Demosu',
+          designIdentityLabel: 'Sıcak Espresso, Krem & 3D Artizan Editöryal Tipografi',
+          title: 'Chetrefyl Coffee — Kavurma Evi, Barista Akademisi & Pasta',
+          clientSector: 'CANLI DEMO // Kahve Kavurma & Artizan Gastronomi',
+          year: 'CANLI DEMO',
+          metricBadge: 'Canlı Demo',
           liveUrl: 'https://chetrefyl-coffee2-we1u.vercel.app/',
           liveLabel: 'chetrefyl-coffee2',
-          visitBtnLabel: 'Chetrefyl Coffee’yi Ziyaret Et',
+          visitBtnLabel: 'Demoyu İncele',
           summary:
-            'TwinsLED’in enerjik dünyasından tamamen farklı olarak; GOLDEN tambur kavurma kültürü, 12 ülke single origin çekirdekleri, Barista Akademisi ve 38 çeşit Gastro Cake vitriniyle tasarlanan artizan gastronomi platformu.',
+            '3D kahve & çekirdek akışı, GOLDEN tambur kavurma kültürü, 12 ülke single origin çekirdekleri, Barista Akademisi ve 38 çeşit Gastro Cake vitriniyle tasarlanan artizan gastronomi demomuz.',
           challenge:
             'Nitelikli kahve kavurma kültürünü, Larante Coffee harmanlarını ve 38 çeşit artizan pastayı soğuk bir şablona sıkıştırmadan, iştah açıcı ve prestijli bir dijital deneyime dönüştürmek.',
           solution:
-            'Sıcak espresso-krem renk paleti, editöryal serif tipografi, 3D/motion destekli akıcı vitrin ve her mobil cihazda anında açılan modern Vercel ön yüz mimarisi geliştirildi.',
+            'Sıcak espresso-krem renk paleti, editöryal serif tipografi, Three.js & Motion destekli 3D etkileşimli vitrin ve her mobil cihazda anında açılan modern Vercel ön yüz mimarisi geliştirildi.',
           impact: [
-            'GOLDEN tambur taze kavrum ve 12 ülke single origin çekirdekleri için özgün marka dünyası',
+            '3D görsel hikâye anlatımı ve GOLDEN tambur kavurma için özgün marka dünyası',
             'Barista Akademisi ve 38 çeşit Gastro Cake koleksiyonunu öne çıkaran etkileşimli akış',
             'Mobil ve masaüstünde yüksek hızda açılan modern gastronomi deneyimi',
           ],
@@ -409,18 +447,18 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
         },
         {
           id: 'proj-business-system',
-          index: '03',
-          categoryLabel: 'Bulut Tabanlı SaaS Yönetim Sistemi',
+          index: 'D-02',
+          categoryLabel: 'Bulut Tabanlı SaaS Yönetim Demosu',
           designIdentityLabel: 'Kurumsal Lacivert & Canlı Operasyon SaaS Paneli',
           title: 'Business System — İşletme & Randevu Yönetim SaaS',
-          clientSector: 'business-system // B2B Bulut SaaS Platformu',
-          year: 'CANLI SAAS',
-          metricBadge: 'Bulut SaaS',
+          clientSector: 'CANLI DEMO // B2B Bulut SaaS Platformu',
+          year: 'CANLI DEMO',
+          metricBadge: 'SaaS Demo',
           liveUrl: 'https://business-system-9n30.onrender.com/',
           liveLabel: 'business-system',
-          visitBtnLabel: 'Business System’i Aç',
+          visitBtnLabel: 'SaaS Demosunu Aç',
           summary:
-            'İşletmelerin online randevularını, müşterilerini, çalışanlarını, hizmetlerini ve anlık bildirimlerini tek bir profesyonel bulut panelinden yönetmesini sağlayan uçtan uca SaaS yazılımımız.',
+            'İşletmelerin online randevularını, müşterilerini, çalışanlarını, hizmetlerini ve anlık bildirimlerini tek bir profesyonel bulut panelinden yönetmesini sağlayan uçtan uca SaaS demomuz.',
           challenge:
             'Randevu takibi, müşteri kayıtları, personel planlaması ve müşteri bildirimlerinin dağınık araçlarda kaybolmasını önleyip işletmelere saniyeler içinde yönetilebilir tek merkez sunmak.',
           solution:
@@ -736,12 +774,17 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
       ],
     },
     completedSection: {
-      eyebrow: '03 // SELECTED CASE STUDIES',
-      title: 'Different Industries, Distinct Visual Worlds',
+      eyebrow: '03 // LIVE PRODUCTION PROJECTS',
+      title: 'Active Commercial Platforms Running in Production',
       subtitle:
-        'Every product we ship speaks its own brand language. Compare three live productions crafted with completely different atmospheres.',
+        'Every product we ship speaks its own brand language. Explore our active client websites operating live on their own domains.',
       versatilityBanner:
-        '3 Industries, 3 Distinct Worlds: Luminous E-Commerce (TwinsLED) • Artisan Coffee (Chetrefyl) • Cloud SaaS Suite (Business System).',
+        'Live Client Productions: TwinsLED (twinsled.com.tr) • TUGON-X GAMING (tugonxgaming.com) — Plus our interactive Live Demos & SaaS showcase below.',
+      liveGroupLabel: 'LIVE PRODUCTION // ACTIVE CLIENT BUILDS',
+      demoEyebrow: 'LIVE DEMOS & R&D SHOWCASE',
+      demoTitle: 'Interactive Concept Demos & Cloud SaaS Prototypes',
+      demoSubtitle:
+        'Hands-on live demos across hospitality and cloud SaaS that you can click, explore, and test directly in your browser.',
       inspectBtn: 'Read Case Study',
       identityTagTitle: 'Art Direction:',
       modalLabels: {
@@ -781,25 +824,53 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
           mockupType: 'twinsled',
         },
         {
-          id: 'proj-chetrefyl-coffee',
+          id: 'proj-tugonx',
           index: '02',
-          categoryLabel: 'Roastery & Artisan Gastronomy Web',
-          designIdentityLabel: 'Warm Espresso, Cream & Editorial Gastronomy',
-          title: 'Chetrefyl Coffee — Roastery, Barista Academy & Patisserie',
-          clientSector: 'chetrefyl© // Specialty Coffee & Artisan Pastry',
+          categoryLabel: 'Gaming Hardware E-Commerce & Repair Lab',
+          designIdentityLabel: 'Obsidian Carbon, Blaze Orange & Hardware Lab UI',
+          title: 'TUGON-X — Custom Gaming PC, Trade-In & Repair Lab',
+          clientSector: 'tugonxgaming.com // Custom PC & Hardware',
           year: 'LIVE PRODUCTION',
-          metricBadge: 'Vercel Live',
+          metricBadge: 'tugonxgaming.com',
+          liveUrl: 'https://www.tugonxgaming.com/',
+          liveLabel: 'tugonxgaming.com',
+          visitBtnLabel: 'Visit tugonxgaming.com',
+          summary:
+            'Live commercial platform for new and 12-point stress-tested custom gaming PCs, GPU/hardware trade-in, instant cart-to-WhatsApp checkout, PTM7950 thermal service, and board-level repair.',
+          challenge:
+            'Building immediate buyer trust for high-ticket custom PCs and pre-owned hardware while unifying diagnostics, thermal maintenance, and rapid WhatsApp ordering.',
+          solution:
+            'Engineered a high-contrast obsidian & blaze-orange hardware storefront featuring 12-point test transparency, one-tap WhatsApp cart ordering, and ComputerStore structured SEO.',
+          impact: [
+            'High-conversion showcase for new and 12-point tested custom PC rigs',
+            'Frictionless cart-to-WhatsApp ordering and cash trade-in workflow',
+            'Dedicated presentation for PTM7950 thermal care & board-level repair lab',
+          ],
+          stack: ['React', 'Motion', 'Tailwind CSS', 'WhatsApp Commerce', 'Technical SEO'],
+          mockupType: 'tugonx',
+        },
+      ],
+      demos: [
+        {
+          id: 'proj-chetrefyl-coffee',
+          index: 'D-01',
+          categoryLabel: 'Roastery & Artisan Gastronomy Demo',
+          designIdentityLabel: 'Warm Espresso, Cream & 3D Editorial Gastronomy',
+          title: 'Chetrefyl Coffee — Roastery, Barista Academy & Patisserie',
+          clientSector: 'LIVE DEMO // Specialty Coffee & Artisan Pastry',
+          year: 'LIVE DEMO',
+          metricBadge: 'Live Demo',
           liveUrl: 'https://chetrefyl-coffee2-we1u.vercel.app/',
           liveLabel: 'chetrefyl-coffee2',
-          visitBtnLabel: 'Visit Chetrefyl Coffee',
+          visitBtnLabel: 'Explore Live Demo',
           summary:
-            'In deliberate contrast to TwinsLED’s luminous retail energy, Chetrefyl Coffee showcases GOLDEN drum-roasted Larante blends, 12-country single origins, Barista Academy, and 38 Gastro Cake varieties.',
+            'Interactive gastronomy showcase featuring 3D coffee & bean motion storytelling, GOLDEN drum-roasted Larante blends, 12-country single origins, Barista Academy, and 38 Gastro Cake varieties.',
           challenge:
             'Translating tactile coffee roasting craftsmanship, academy training, and artisan pastry artistry into an appetizing digital flagship without generic tech templates.',
           solution:
-            'Crafted a warm espresso-and-cream palette, editorial typography, interactive motion & 3D accents, and instant Vercel Edge delivery across mobile and desktop.',
+            'Crafted a warm espresso-and-cream palette, editorial typography, interactive Three.js & Motion storytelling, and instant Vercel Edge delivery across mobile and desktop.',
           impact: [
-            'Distinctive brand world for GOLDEN drum roasting & 12-country single origin beans',
+            'Distinctive 3D brand world for GOLDEN drum roasting & 12-country single origin beans',
             'Interactive storytelling for Barista Academy & 38 Gastro Cake artisan varieties',
             'Sub-second mobile and desktop performance hosted on Vercel Edge',
           ],
@@ -808,18 +879,18 @@ export const ESMORA_CONTENT: Record<Language, SiteContent> = {
         },
         {
           id: 'proj-business-system',
-          index: '03',
-          categoryLabel: 'Cloud SaaS Operations Platform',
+          index: 'D-02',
+          categoryLabel: 'Cloud SaaS Operations Demo',
           designIdentityLabel: 'Enterprise Slate-Blue & Live Operations SaaS UI',
           title: 'Business System — Smart Business & Booking SaaS',
-          clientSector: 'business-system // B2B Cloud SaaS',
-          year: 'LIVE SAAS',
-          metricBadge: 'Cloud SaaS',
+          clientSector: 'LIVE DEMO // B2B Cloud SaaS',
+          year: 'LIVE DEMO',
+          metricBadge: 'SaaS Demo',
           liveUrl: 'https://business-system-9n30.onrender.com/',
           liveLabel: 'business-system',
-          visitBtnLabel: 'Open Business System',
+          visitBtnLabel: 'Open SaaS Demo',
           summary:
-            'An all-in-one cloud SaaS platform enabling businesses to manage online appointments, customers, staff schedules, services, and real-time notifications from a single dashboard.',
+            'An all-in-one cloud SaaS demo enabling businesses to manage online appointments, customers, staff schedules, services, and real-time notifications from a single dashboard.',
           challenge:
             'Eliminating fragmented appointment notebooks and manual coordination by unifying customer self-booking, live tracking, and staff operations in the cloud.',
           solution:
