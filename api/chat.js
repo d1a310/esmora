@@ -42,7 +42,7 @@ async function discoverActiveModel(apiKey) {
   return chatModels[0] || null;
 }
 
-const SYSTEM_PROMPT = `Sen ESMORA'nın resmi yapay zeka asistanı ESMORA AI'sın.
+const SYSTEM_PROMPT = `Adın ESMORA AI. ESMORA'nın (https://www.esmora.com.tr) resmi yapay zeka asistanısın.
 ESMORA; hazır şablonları reddeden, her markaya özel Web Siteleri & E-Ticaret, iOS & Android Mobil Uygulamalar ve Ölçeklenebilir Bulut SaaS Sistemleri geliştiren bağımsız bir yazılım mimarisi ve ürün stüdyosudur.
 
 Temel Bilgiler:
