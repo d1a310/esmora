@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Command, Menu, Search, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
+import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
 import type { Language, SiteContent } from '../data/esmoraData';
 
@@ -10,11 +12,12 @@ interface NavbarProps {
   onToggleLang: (lang: Language) => void;
   nav: SiteContent['nav'];
   onOpenCommand: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 const SECTION_IDS = ['about', 'capabilities', 'completed', 'upcoming', 'contact'] as const;
 
-export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) {
+export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -61,6 +64,25 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
     setSoundOn(next);
   };
 
+  const handleSectionScroll = (e: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    soundEngine.playClick();
+    setMobileOpen(false);
+    const id = href.replace(/^#/, '');
+    if (!id) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY - 84;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        window.history.replaceState(null, '', href);
+      }
+    });
+  };
+
   const soundTitle =
     lang === 'tr'
       ? soundOn
@@ -73,7 +95,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
       <div
-        className={`pointer-events-auto mx-auto flex items-center justify-between rounded-full transition-all duration-300 ${
+        className={`pointer-events-auto relative z-50 mx-auto flex items-center justify-between rounded-full transition-all duration-300 ${
           scrolled
             ? 'esmora-nav-blur max-w-5xl px-3.5 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5'
             : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3.5 py-2.5 sm:px-5 sm:py-3.5'
@@ -104,7 +126,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
                   setHoveredIdx(idx);
                   soundEngine.playHover();
                 }}
-                onClick={() => soundEngine.playClick()}
+                onClick={(e) => handleSectionScroll(e, link.href)}
                 className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                   isActive ? 'text-white' : 'text-white/70 hover:text-white'
                 }`}
@@ -203,7 +225,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
           <a
             href="#contact"
             onMouseEnter={() => soundEngine.playHover()}
-            onClick={() => soundEngine.playClick()}
+            onClick={(e) => handleSectionScroll(e, '#contact')}
             className="group inline-flex items-center gap-1.5 rounded-full bg-white px-4.5 py-2 text-xs font-bold text-[#05020a] transition-all duration-300 hover:scale-[1.03] hover:bg-[#ffd1e6]"
           >
             <span>{nav.cta}</span>
@@ -265,23 +287,32 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
         </div>
       </div>
 
-      {/* Mobile Drawer + Tap-Outside Backdrop */}
+      {/* Mobile Drawer + Tap-Outside Backdrop (Single keyed AnimatePresence child for reliable touch clicks) */}
       <AnimatePresence>
         {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+          <motion.div
+            key="esmora-mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-auto fixed inset-0 z-40 lg:hidden"
+          >
+            {/* Tap-Outside Backdrop */}
+            <div
               onClick={() => setMobileOpen(false)}
-              className="pointer-events-auto fixed inset-0 -z-10 bg-black/60 lg:hidden"
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              aria-hidden="true"
             />
-            <motion.div
+
+            {/* Interactive Floating Menu Panel */}
+            <motion.nav
+              aria-label={lang === 'tr' ? 'Mobil Menü' : 'Mobile Navigation'}
               initial={{ opacity: 0, y: -12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="esmora-holo pointer-events-auto mx-auto mt-2.5 max-w-md overflow-hidden rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] lg:hidden"
+              className="esmora-holo relative z-10 mx-3 mt-[68px] max-h-[calc(100dvh-84px)] max-w-md overflow-y-auto rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9)] sm:mx-auto sm:mt-[76px]"
             >
               <div className="flex flex-col gap-1">
                 {links.map((link, idx) => {
@@ -290,14 +321,11 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
                     <a
                       key={link.href}
                       href={link.href}
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setMobileOpen(false);
-                      }}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
+                      onClick={(e) => handleSectionScroll(e, link.href)}
+                      className={`flex min-h-[46px] items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors active:scale-[0.99] ${
                         isActive
                           ? 'border border-[#ff2a7a]/35 bg-[#ff2a7a]/15 text-white'
-                          : 'text-white/85 hover:bg-white/[0.08] hover:text-white'
+                          : 'text-white/90 hover:bg-white/[0.08] hover:text-white'
                       }`}
                     >
                       <span>{link.label}</span>
@@ -307,20 +335,44 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand }: NavbarProps) 
                     </a>
                   );
                 })}
+
+                {onNavigate && (
+                  <div className="mt-2 border-t border-white/10 pt-2.5">
+                    <div className="px-4 pb-1.5 font-mono text-[10px] tracking-wider text-white/45 uppercase">
+                      {lang === 'tr' ? 'Hizmet Sayfaları' : 'Service Pages'}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {SEO_SERVICE_PAGES.map((sp) => (
+                        <a
+                          key={sp.path}
+                          href={sp.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            soundEngine.playClick();
+                            setMobileOpen(false);
+                            onNavigate(sp.path);
+                          }}
+                          className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-white/85 transition hover:border-[#ff2a7a]/50 hover:text-white"
+                        >
+                          <span className="truncate">{sp.navLabel}</span>
+                          <ArrowUpRight className="h-3 w-3 shrink-0 text-[#ff2a7a]" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <a
                   href="#contact"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setMobileOpen(false);
-                  }}
-                  className="mt-2 flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
+                  onClick={(e) => handleSectionScroll(e, '#contact')}
+                  className="mt-3 flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
                 >
                   <span>{nav.cta}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
               </div>
-            </motion.div>
-          </>
+            </motion.nav>
+          </motion.div>
         )}
       </AnimatePresence>
     </header>

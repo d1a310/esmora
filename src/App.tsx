@@ -178,6 +178,7 @@ export function App() {
         onToggleLang={setLang}
         nav={content.nav}
         onOpenCommand={() => setCmdOpen(true)}
+        onNavigate={navigateTo}
       />
 
       {/* Main Experience */}
