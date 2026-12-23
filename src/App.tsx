@@ -128,10 +128,6 @@ export function App() {
 
   const content = ESMORA_CONTENT[lang];
 
-  if (activeServicePage) {
-    return <ServiceLandingPage page={activeServicePage} onNavigate={navigateTo} />;
-  }
-
   return (
     <div className="esmora-noise relative min-h-screen w-full overflow-x-clip bg-[#040208] text-[#fdf8fb]">
       {/* Accessibility Skip Link */}
@@ -152,8 +148,8 @@ export function App() {
         onOpenAi={() => setAiOpenRequest(true)}
       />
 
-      {/* Hyperspace Warp Starfield & Diagonal Cyber-Vault Blade Intro */}
-      {showSplash && (
+      {/* Hyperspace Warp Starfield & Diagonal Cyber-Vault Blade Intro (Home Only) */}
+      {!activeServicePage && showSplash && (
         <IntroSplash
           key={splashKey}
           onComplete={handleSplashComplete}
@@ -167,33 +163,43 @@ export function App() {
         className="fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left bg-gradient-to-r from-[#ff2a7a] via-[#c084fc] to-white shadow-[0_0_16px_#ff2a7a]"
       />
 
-      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core */}
+      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core (Live Across Home & All Service Pages!) */}
       <Suspense fallback={null}>
         <QuantumReactorCanvas />
       </Suspense>
 
-      {/* Floating Capsule Navigation */}
-      <Navbar
-        lang={lang}
-        onToggleLang={setLang}
-        nav={content.nav}
-        onOpenCommand={() => setCmdOpen(true)}
-        onNavigate={navigateTo}
-      />
+      {activeServicePage ? (
+        <ServiceLandingPage
+          page={activeServicePage}
+          onNavigate={navigateTo}
+          onOpenCommand={() => setCmdOpen(true)}
+        />
+      ) : (
+        <>
+          {/* Floating Capsule Navigation */}
+          <Navbar
+            lang={lang}
+            onToggleLang={setLang}
+            nav={content.nav}
+            onOpenCommand={() => setCmdOpen(true)}
+            onNavigate={navigateTo}
+          />
 
-      {/* Main Experience */}
-      <main id="main-content" className="w-full overflow-x-clip">
-        <HeroSection hero={content.hero} stats={content.stats} lang={lang} />
-        <AboutSection about={content.about} lang={lang} />
-        <BespokeComparisonSlider lang={lang} />
-        <CapabilitiesSection section={content.capabilitiesSection} />
-        <CompletedProjectsSection section={content.completedSection} lang={lang} />
-        <UpcomingRoadmapSection section={content.upcomingSection} />
-        <ScopeEstimatorSection lang={lang} />
-        <FaqSection section={content.faqSection} />
-      </main>
+          {/* Main Experience */}
+          <main id="main-content" className="w-full overflow-x-clip">
+            <HeroSection hero={content.hero} stats={content.stats} lang={lang} />
+            <AboutSection about={content.about} lang={lang} />
+            <BespokeComparisonSlider lang={lang} />
+            <CapabilitiesSection section={content.capabilitiesSection} />
+            <CompletedProjectsSection section={content.completedSection} lang={lang} />
+            <UpcomingRoadmapSection section={content.upcomingSection} />
+            <ScopeEstimatorSection lang={lang} />
+            <FaqSection section={content.faqSection} />
+          </main>
+        </>
+      )}
 
-      {/* Holographic Contact & Monumental Footer */}
+      {/* Holographic Contact & Monumental Flickering Neon Footer */}
       <ContactAndFooter
         contact={content.contactSection}
         footer={content.footer}
