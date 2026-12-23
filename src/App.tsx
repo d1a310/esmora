@@ -13,9 +13,11 @@ import { HeroSection } from './components/HeroSection';
 import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
 import { ScopeEstimatorSection } from './components/ScopeEstimatorSection';
+import { ServiceLandingPage } from './components/ServiceLandingPage';
 import { TelemetryHud } from './components/TelemetryHud';
 import { UpcomingRoadmapSection } from './components/UpcomingRoadmapSection';
 import { ESMORA_CONTENT } from './data/esmoraData';
+import { findSeoServicePage } from './data/seoPages';
 import { soundEngine } from './utils/soundEngine';
 import type { Language } from './data/esmoraData';
 
@@ -31,20 +33,64 @@ export function App() {
     return saved === 'en' || saved === 'tr' ? saved : 'tr';
   });
 
-  const [showSplash, setShowSplash] = useState(true);
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const activeServicePage = findSeoServicePage(pathname);
+
+  const [showSplash, setShowSplash] = useState<boolean>(() => !activeServicePage);
   const [splashKey, setSplashKey] = useState(0);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [aiOpenRequest, setAiOpenRequest] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
 
+  const navigateTo = useCallback((nextPath: string) => {
+    const normalized = nextPath.startsWith('/') ? nextPath : `/${nextPath}`;
+    if (window.location.pathname !== normalized) {
+      window.history.pushState({}, '', normalized);
+    }
+    setPathname(normalized);
+    if (findSeoServicePage(normalized)) {
+      setShowSplash(false);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = window.location.pathname;
+      setPathname(next);
+      if (findSeoServicePage(next)) {
+        setShowSplash(false);
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   useEffect(() => {
     window.localStorage.setItem('esmora-lang', lang);
     document.documentElement.lang = lang;
-    document.title =
-      lang === 'tr'
+
+    const svc = findSeoServicePage(pathname);
+    document.title = svc
+      ? svc.title
+      : lang === 'tr'
         ? 'ESMORA | Kayseri Web Tasarım, Web Sitesi, Mobil Uygulama & SaaS Yazılım'
         : 'ESMORA | Kayseri & Turkey Web Design, Mobile Apps & SaaS Studio';
-  }, [lang]);
+
+    const canonicalHref = svc
+      ? `https://www.esmora.com.tr${svc.path}`
+      : 'https://www.esmora.com.tr/';
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.href = canonicalHref;
+
+    if (svc) {
+      const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      if (descEl) descEl.content = svc.description;
+    }
+  }, [lang, pathname]);
 
   useEffect(() => {
     const onScroll = () => setShowBackTop(window.scrollY > 640);
@@ -81,6 +127,10 @@ export function App() {
   });
 
   const content = ESMORA_CONTENT[lang];
+
+  if (activeServicePage) {
+    return <ServiceLandingPage page={activeServicePage} onNavigate={navigateTo} />;
+  }
 
   return (
     <div className="esmora-noise relative min-h-screen w-full overflow-x-clip bg-[#040208] text-[#fdf8fb]">
@@ -150,6 +200,7 @@ export function App() {
         lang={lang}
         onToggleLang={setLang}
         onReplayIntro={handleReplayIntro}
+        onNavigate={navigateTo}
       />
 
       {/* Live Engineering Telemetry HUD (Bottom-Left) */}

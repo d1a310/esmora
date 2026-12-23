@@ -38,6 +38,7 @@ import { EsmoraLogo } from './EsmoraLogo';
 import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
 import { soundEngine } from '../utils/soundEngine';
+import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import type { Language, SiteContent } from '../data/esmoraData';
 
 interface ContactAndFooterProps {
@@ -47,6 +48,7 @@ interface ContactAndFooterProps {
   lang: Language;
   onToggleLang: (lang: Language) => void;
   onReplayIntro: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 export function ContactAndFooter({
@@ -56,6 +58,7 @@ export function ContactAndFooter({
   lang,
   onToggleLang,
   onReplayIntro,
+  onNavigate,
 }: ContactAndFooterProps) {
   const [selectedType, setSelectedType] = useState<number>(0);
   const [selectedTimeline, setSelectedTimeline] = useState<number>(0);
@@ -610,6 +613,30 @@ export function ContactAndFooter({
                       {nav.contact}
                     </a>
                   </li>
+                </ul>
+              </div>
+
+              <div>
+                <div className="font-mono text-xs font-semibold tracking-wider text-[#ff75b5] uppercase">
+                  {lang === 'tr' ? 'HİZMETLERİMİZ' : 'SERVICES'}
+                </div>
+                <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+                  {SEO_SERVICE_PAGES.map((sp) => (
+                    <li key={sp.path}>
+                      <a
+                        href={sp.path}
+                        onClick={(e) => {
+                          if (onNavigate) {
+                            e.preventDefault();
+                            onNavigate(sp.path);
+                          }
+                        }}
+                        className="hover:text-white"
+                      >
+                        {sp.navLabel}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
 

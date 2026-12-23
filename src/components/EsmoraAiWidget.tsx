@@ -252,7 +252,7 @@ export function EsmoraAiWidget({
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[#ff2a7a]/50 bg-gradient-to-br from-[#ff2a7a]/30 to-[#9333ea]/30">
                   <img
-                    src="/esmora-e-sm.png"
+                    src="/esmora-e-sm.webp"
                     alt="ESMORA AI"
                     className="h-5 w-5 object-contain"
                   />

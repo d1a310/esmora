@@ -108,8 +108,8 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
               >
                 <div className="pointer-events-none absolute inset-2 rounded-full bg-[#ff2a7a]/25 blur-lg" />
                 <img
-                  src="/esmora-e-splash.png"
-                  srcSet="/esmora-e-sm.png 256w, /esmora-e-splash.png 560w, /esmora-e-3d.png 960w"
+                  src="/esmora-e-splash.webp"
+                  srcSet="/esmora-e-sm.webp 256w, /esmora-e-splash.webp 560w, /esmora-e-3d.webp 960w"
                   sizes="80px"
                   alt="ESMORA 3D E"
                   className="relative z-10 h-full w-full object-contain"

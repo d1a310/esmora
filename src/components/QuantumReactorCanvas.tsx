@@ -59,7 +59,7 @@ export function QuantumReactorCanvas() {
     reactorGroup.add(logoGroup);
 
     const texLoader = new THREE.TextureLoader();
-    const logoTex = texLoader.load('/esmora-e-3d.png');
+    const logoTex = texLoader.load('/esmora-e-3d.webp');
     logoTex.colorSpace = THREE.SRGBColorSpace;
     logoTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 

@@ -29,8 +29,8 @@ export function EsmoraLogo({
           <div className="pointer-events-none absolute inset-8 rounded-full bg-[#e598b8]/14 blur-2xl" />
         )}
         <img
-          src={isSplash ? '/esmora-e-splash.png' : '/esmora-e-sm.png'}
-          srcSet="/esmora-e-sm.png 256w, /esmora-e-splash.png 560w, /esmora-e-3d.png 960w"
+          src={isSplash ? '/esmora-e-splash.webp' : '/esmora-e-sm.webp'}
+          srcSet="/esmora-e-sm.webp 256w, /esmora-e-splash.webp 560w, /esmora-e-3d.webp 960w"
           sizes={cfg.sizes}
           alt="ESMORA 3D E Logo"
           decoding="sync"
