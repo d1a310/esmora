@@ -2,16 +2,38 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Clock,
   Copy,
   Layers,
   Mail,
+  MessageCircle,
+  Phone,
   Play,
   Send,
   Sparkles,
 } from 'lucide-react';
+
+function InstagramGlyph({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
 import { EsmoraLogo } from './EsmoraLogo';
 import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
@@ -84,6 +106,10 @@ export function ContactAndFooter({
   }, []);
 
   const STUDIO_EMAIL = 'isaa.aslannn@gmail.com';
+  const STUDIO_PHONE_DISPLAY = '0553 369 45 17';
+  const STUDIO_PHONE_HREF = 'tel:+905533694517';
+  const STUDIO_WHATSAPP_BASE = 'https://wa.me/905533694517';
+  const STUDIO_INSTAGRAM_URL = 'https://www.instagram.com/esmora.tech/';
   const selectedTypeLabel =
     contact.form.types[selectedType] ?? contact.form.types[0];
   const selectedTimelineLabel =
@@ -91,7 +117,7 @@ export function ContactAndFooter({
 
   const buildBriefText = () =>
     [
-      `ESMORA ${lang === 'tr' ? 'Proje Talebi' : 'Project Brief'}`,
+      `ESMORA Yazılım — ${lang === 'tr' ? 'Proje Talebi' : 'Project Brief'}`,
       `------------------------`,
       `${lang === 'tr' ? 'Ad / Marka' : 'Name / Brand'}: ${name}`,
       `Email: ${email}`,
@@ -103,6 +129,16 @@ export function ContactAndFooter({
   const mailtoHref = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(
     `[ESMORA] ${selectedTypeLabel} — ${name}`
   )}&body=${encodeURIComponent(buildBriefText())}`;
+
+  const whatsappBriefHref = `${STUDIO_WHATSAPP_BASE}?text=${encodeURIComponent(
+    buildBriefText()
+  )}`;
+
+  const whatsappDirectHref = `${STUDIO_WHATSAPP_BASE}?text=${encodeURIComponent(
+    lang === 'tr'
+      ? 'Merhaba ESMORA Yazılım, yeni bir proje hakkında görüşmek istiyorum.'
+      : 'Hello ESMORA, I would like to discuss a new project.'
+  )}`;
 
   const handleCopyEmail = async () => {
     try {
@@ -170,6 +206,56 @@ export function ContactAndFooter({
               </div>
 
               <div className="mt-8 space-y-4">
+                <div className="esmora-holo flex items-center justify-between gap-3 rounded-2xl p-4">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#ff2a7a]">
+                      <Phone className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-white/50 uppercase">
+                        {lang === 'tr' ? 'TELEFON & WHATSAPP' : 'PHONE & WHATSAPP'}
+                      </div>
+                      <a
+                        href={STUDIO_PHONE_HREF}
+                        className="block truncate font-display text-sm font-semibold text-white hover:text-[#ff75b5] sm:text-base"
+                      >
+                        {STUDIO_PHONE_DISPLAY}
+                      </a>
+                    </div>
+                  </div>
+                  <a
+                    href={whatsappDirectHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3 py-1.5 font-mono text-[10px] font-semibold text-emerald-300 transition-colors hover:border-emerald-400 hover:bg-emerald-500/20 hover:text-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+
+                <a
+                  href={STUDIO_INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="esmora-holo group flex items-center justify-between gap-3 rounded-2xl p-4 transition-colors hover:border-[#ff2a7a]/50"
+                >
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#ff2a7a]">
+                      <InstagramGlyph className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-white/50 uppercase">
+                        INSTAGRAM
+                      </div>
+                      <div className="truncate font-display text-sm font-semibold text-white transition-colors group-hover:text-[#ff75b5] sm:text-base">
+                        @esmora.tech
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ff2a7a]" />
+                </a>
+
                 <div className="esmora-holo flex items-center justify-between gap-3 rounded-2xl p-4">
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#ff2a7a]">
@@ -271,7 +357,18 @@ export function ContactAndFooter({
                       <div className="text-white/60">{email}</div>
                     </div>
 
-                    <div className="mt-6 flex w-full max-w-md flex-col gap-2.5 sm:flex-row sm:justify-center">
+                    <div className="mt-6 flex w-full max-w-md flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
+                      <a
+                        href={whatsappBriefHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-xs font-bold text-[#04180C] shadow-[0_8px_24px_rgba(16,185,129,0.35)] transition hover:bg-emerald-400"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        <span>
+                          {lang === 'tr' ? 'WhatsApp ile Gönder' : 'Send via WhatsApp'}
+                        </span>
+                      </a>
                       <a
                         href={mailtoHref}
                         className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-2.5 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
@@ -511,6 +608,45 @@ export function ContactAndFooter({
                   <li>
                     <a href="#contact" className="hover:text-white">
                       {nav.contact}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div className="font-mono text-xs font-semibold tracking-wider text-[#ff75b5] uppercase">
+                  {lang === 'tr' ? 'DİREKT HAT' : 'DIRECT LINE'}
+                </div>
+                <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+                  <li>
+                    <a
+                      href={STUDIO_PHONE_HREF}
+                      className="inline-flex items-center gap-2 hover:text-white"
+                    >
+                      <Phone className="h-3.5 w-3.5 text-[#ff2a7a]" />
+                      <span>{STUDIO_PHONE_DISPLAY}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={whatsappDirectHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 hover:text-emerald-300"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={STUDIO_INSTAGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 hover:text-[#ff75b5]"
+                    >
+                      <InstagramGlyph className="h-3.5 w-3.5 text-[#ff2a7a]" />
+                      <span>@esmora.tech</span>
                     </a>
                   </li>
                 </ul>
