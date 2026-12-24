@@ -1,0 +1,24 @@
+# ESMORA — Kayseri Web Tasarım, Mobil Uygulama & SaaS Yazılım Stüdyosu
+
+> ESMORA (https://www.esmora.com.tr/) is an independent software architecture and product studio based in Kayseri, Turkey, serving Kayseri and clients nationwide across Turkey and globally. We reject generic themes and templates, engineering bespoke high-speed Websites & E-Commerce, iOS & Android Mobile Applications, and Scalable Cloud SaaS Systems with 100% source-code ownership.
+
+## Core Pages & Services
+- [Ana Sayfa — ESMORA Yazılım Stüdyosu](https://www.esmora.com.tr/): Kayseri merkezli özel web sitesi, mobil uygulama ve bulut SaaS mühendisliği.
+- [Kayseri Web Tasarım & Kurumsal Web Sitesi](https://www.esmora.com.tr/kayseri-web-tasarim): Sıfır hazır şablon, yüksek hız (<0.5s) ve Google SEO odaklı özel kurumsal web siteleri.
+- [Kayseri E-Ticaret Sitesi & Özel Mağaza Yazılımı](https://www.esmora.com.tr/e-ticaret-yazilimi): İnteraktif ürün konfigüratörleri, hızlı mobil alışveriş ve ödeme entegrasyonlu e-ticaret sistemleri.
+- [iOS & Android Mobil Uygulama Geliştirme](https://www.esmora.com.tr/mobil-uygulama): App Store ve Google Play için uçtan uca 60 FPS akıcı çapraz platform mobil uygulamalar.
+- [Ölçeklenebilir Bulut SaaS & Yönetim Panelleri](https://www.esmora.com.tr/saas-yazilim): Çok kiracılı (multi-tenant) SaaS ürünleri, abonelik sistemleri, CRM ve canlı operasyon panelleri.
+
+## Live Production Client Projects
+- **TwinsLED** (https://www.twinsled.com.tr): Özel tasarım neon & LED e-ticaret ve interaktif ürün konfigüratörü.
+- **TUGON-X BİLGİSAYAR** (https://www.tugonxgaming.com/): Kayseri sıfır & 12-nokta testli 2. el toplama gaming PC, donanım alım-takas, WhatsApp sipariş ve PTM7950 tamir laboratuvarı platformu.
+
+## Interactive Live Demos
+- **Chetrefyl Coffee** (https://chetrefyl-coffee2-we1u.vercel.app/): 3D & Motion destekli kahve kavurma evi, Barista Akademisi ve 38 çeşit Gastro Cake demosu.
+- **Business System** (https://business-system-9n30.onrender.com/): Online randevu (/book), canlı takip (/track) ve çok modüllü bulut SaaS yönetim paneli demosu.
+
+## Contact & Location
+- **Location:** Kayseri, Türkiye (In-person meetings in Kayseri + remote delivery across Turkey & worldwide)
+- **Email:** isaa.aslannn@gmail.com
+- **Website:** https://www.esmora.com.tr/
+- **Sitemap:** https://www.esmora.com.tr/sitemap.xml
