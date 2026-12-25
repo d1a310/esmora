@@ -62,6 +62,7 @@ export function MagneticButton({
   const inner = (
     <motion.div
       ref={ref}
+      data-brand-solid={variant === 'primary' ? '' : undefined}
       style={{ x, y }}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}

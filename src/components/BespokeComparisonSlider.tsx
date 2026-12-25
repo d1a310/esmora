@@ -314,7 +314,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
               style={{ left: `${percent}%` }}
               className="pointer-events-none absolute inset-y-0 z-20 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#ff2a7a] via-white to-[#9333ea] shadow-[0_0_24px_#ff2a7a]"
             >
-              <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-gradient-to-br from-[#ff2a7a] to-[#9333ea] text-white shadow-[0_0_28px_rgba(255,42,122,0.8)]">
+              <div data-brand-solid className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-gradient-to-br from-[#ff2a7a] to-[#9333ea] text-white shadow-[0_0_28px_rgba(255,42,122,0.8)]">
                 <MoveHorizontal className="h-5 w-5" />
               </div>
             </div>

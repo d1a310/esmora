@@ -262,6 +262,7 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
                     >
                       <span>{lang === 'tr' ? mod.labelTr : mod.labelEn}</span>
                       <span
+                        data-brand-solid={checked ? '' : undefined}
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                           checked
                             ? 'border-[#ff2a7a] bg-[#ff2a7a] text-white'

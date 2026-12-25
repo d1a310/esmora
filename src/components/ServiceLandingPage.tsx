@@ -284,6 +284,7 @@ export function ServiceLandingPage({
 
                   <button
                     type="button"
+                    data-brand-solid
                     onClick={scrollToContact}
                     className="mt-2.5 flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
                   >

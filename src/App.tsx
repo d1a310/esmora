@@ -290,6 +290,7 @@ export function App() {
               <div className="mt-7 flex flex-wrap justify-center gap-2.5">
                 <a
                   href="/"
+                  data-brand-solid
                   onClick={(e) => {
                     e.preventDefault();
                     navigateTo('/');

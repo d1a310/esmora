@@ -27,7 +27,7 @@ export function applyThemeToDom(theme: ThemeMode, persist = true): void {
 
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.content = theme === 'light' ? '#FAF7FC' : '#040208';
+    themeColorMeta.content = theme === 'light' ? '#EFEAF6' : '#040208';
   }
 
   if (persist) {
@@ -41,54 +41,12 @@ export function applyThemeToDom(theme: ThemeMode, persist = true): void {
   window.dispatchEvent(new CustomEvent<ThemeMode>('esmora-theme', { detail: theme }));
 }
 
+// Instant zero-stall theme switch (avoids full-viewport WebGL ViewTransition bitmap freeze)
 export function transitionTheme(
   nextTheme: ThemeMode,
   onApplyState: (t: ThemeMode) => void,
-  origin?: { x: number; y: number }
+  _origin?: { x: number; y: number }
 ): void {
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-  };
-
-  if (!doc.startViewTransition || reducedMotion) {
-    applyThemeToDom(nextTheme, true);
-    onApplyState(nextTheme);
-    return;
-  }
-
-  const x = origin?.x ?? window.innerWidth / 2;
-  const y = origin?.y ?? 32;
-  const endRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  );
-
-  const transition = doc.startViewTransition(() => {
-    applyThemeToDom(nextTheme, true);
-    onApplyState(nextTheme);
-  });
-
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 520,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        }
-      );
-    })
-    .catch(() => {
-      // Fallback already applied
-    });
+  applyThemeToDom(nextTheme, true);
+  onApplyState(nextTheme);
 }

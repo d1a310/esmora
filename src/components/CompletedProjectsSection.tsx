@@ -95,6 +95,7 @@ function PortalShowcase({
 
         <div
           ref={badgeRef}
+          data-brand-solid
           style={{ transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)' }}
           className="pointer-events-none absolute -top-3 right-5 z-20 rounded-full border border-white/25 bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-3.5 py-1 font-mono text-[10px] font-bold tracking-wider text-white shadow-[0_8px_22px_rgba(255,42,122,0.5)]"
         >
@@ -508,6 +509,7 @@ export function CompletedProjectsSection({
 
                 <a
                   href="#contact"
+                  data-brand-solid
                   onClick={() => setSelectedProject(null)}
                   className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-6 py-2.5 text-xs font-bold text-white"
                 >

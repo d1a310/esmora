@@ -309,6 +309,7 @@ export function EsmoraAiWidget({
                     className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
+                      data-brand-solid={isUser ? '' : undefined}
                       className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap break-words sm:text-[13px] ${
                         isUser
                           ? 'rounded-br-md bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] font-medium text-white shadow-[0_8px_22px_rgba(255,42,122,0.3)]'
@@ -412,6 +413,7 @@ export function EsmoraAiWidget({
                 />
                 <button
                   type="submit"
+                  data-brand-solid
                   disabled={loading || !input.trim()}
                   aria-label={lang === 'tr' ? 'Gönder' : 'Send'}
                   className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] text-white shadow-[0_6px_18px_rgba(255,42,122,0.45)] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
@@ -427,6 +429,7 @@ export function EsmoraAiWidget({
       {/* Floating Launcher Pill (Bottom-Right) */}
       <motion.button
         type="button"
+        data-brand-solid
         whileTap={{ scale: 0.95 }}
         onClick={() => {
           soundEngine.playClick();

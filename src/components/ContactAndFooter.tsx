@@ -445,6 +445,7 @@ export function ContactAndFooter({
                       </a>
                       <a
                         href={mailtoHref}
+                        data-brand-solid
                         className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-5 py-2.5 text-xs font-bold text-white shadow-[0_8px_24px_rgba(255,42,122,0.4)]"
                       >
                         <Mail className="h-4 w-4" />
@@ -555,6 +556,7 @@ export function ContactAndFooter({
                             <button
                               key={typeLabel}
                               type="button"
+                              data-brand-solid={isSelected ? '' : undefined}
                               aria-pressed={isSelected}
                               onClick={() => {
                                 soundEngine.playClick();
