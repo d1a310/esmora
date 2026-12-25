@@ -160,11 +160,11 @@ export function CommandPalette({
           },
           {
             id: 'copy-email',
-            label: 'Stüdyo E-Postasını Kopyala (isaa.aslannn@gmail.com)',
+            label: 'Stüdyo E-Postasını Kopyala (esmorayazilim@gmail.com)',
             tag: 'KOPYALA',
             icon: Copy,
             run: () => {
-              navigator.clipboard?.writeText('isaa.aslannn@gmail.com').catch(() => {});
+              navigator.clipboard?.writeText('esmorayazilim@gmail.com').catch(() => {});
               onClose();
             },
           },
@@ -278,11 +278,11 @@ export function CommandPalette({
           },
           {
             id: 'copy-email',
-            label: 'Copy Studio Email (isaa.aslannn@gmail.com)',
+            label: 'Copy Studio Email (esmorayazilim@gmail.com)',
             tag: 'COPY',
             icon: Copy,
             run: () => {
-              navigator.clipboard?.writeText('isaa.aslannn@gmail.com').catch(() => {});
+              navigator.clipboard?.writeText('esmorayazilim@gmail.com').catch(() => {});
               onClose();
             },
           },

@@ -125,7 +125,7 @@ export default async function handler(req, res) {
   // Channel 1: Resend Transactional Email
   if (process.env.RESEND_API_KEY) {
     try {
-      const toEmail = process.env.CONTACT_TO_EMAIL || 'isaa.aslannn@gmail.com';
+      const toEmail = process.env.CONTACT_TO_EMAIL || 'esmorayazilim@gmail.com';
       const fromEmail = process.env.CONTACT_FROM_EMAIL || 'ESMORA Web <onboarding@resend.dev>';
       const emailRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',

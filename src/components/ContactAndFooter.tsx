@@ -125,7 +125,7 @@ export function ContactAndFooter({
     return () => window.clearInterval(id);
   }, []);
 
-  const STUDIO_EMAIL = 'isaa.aslannn@gmail.com';
+  const STUDIO_EMAIL = 'esmorayazilim@gmail.com';
   const STUDIO_PHONE_DISPLAY = '0553 369 45 17';
   const STUDIO_PHONE_HREF = 'tel:+905533694517';
   const STUDIO_WHATSAPP_BASE = 'https://wa.me/905533694517';
@@ -323,10 +323,10 @@ export function ContactAndFooter({
                         {contact.directEmailLabel}
                       </div>
                       <a
-                        href="mailto:isaa.aslannn@gmail.com"
+                        href="mailto:esmorayazilim@gmail.com"
                         className="block truncate font-display text-sm font-semibold text-white hover:text-[#ff75b5] sm:text-base"
                       >
-                        isaa.aslannn@gmail.com
+                        esmorayazilim@gmail.com
                       </a>
                     </div>
                   </div>
@@ -885,8 +885,8 @@ export function ContactAndFooter({
               <div className="mt-4 space-y-3 text-xs leading-relaxed text-white/80 sm:text-sm">
                 <p>
                   <strong>Veri Sorumlusu:</strong> ESMORA Yazılım (Kayseri, Türkiye —{' '}
-                  <a href="mailto:isaa.aslannn@gmail.com" className="text-[#ff8ec0] underline">
-                    isaa.aslannn@gmail.com
+                  <a href="mailto:esmorayazilim@gmail.com" className="text-[#ff8ec0] underline">
+                    esmorayazilim@gmail.com
                   </a>{' '}
                   / 0553 369 45 17).
                 </p>
@@ -904,8 +904,8 @@ export function ContactAndFooter({
                 <p>
                   <strong>KVKK Madde 11 Haklarınız:</strong> Kişisel verilerinizin işlenip işlenmediğini
                   öğrenme, düzeltilmesini veya silinmesini talep etme haklarınızı dilediğiniz zaman{' '}
-                  <a href="mailto:isaa.aslannn@gmail.com" className="text-[#ff8ec0] underline">
-                    isaa.aslannn@gmail.com
+                  <a href="mailto:esmorayazilim@gmail.com" className="text-[#ff8ec0] underline">
+                    esmorayazilim@gmail.com
                   </a>{' '}
                   üzerinden kullanabilirsiniz.
                 </p>

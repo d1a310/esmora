@@ -171,7 +171,7 @@ function buildHomeStaticMarkup() {
           </section>
         </main>
         <footer>
-          <p>Kayseri, Türkiye • Telefon &amp; WhatsApp: <a href="tel:+905533694517">0553 369 45 17</a> • E-posta: <a href="mailto:isaa.aslannn@gmail.com">isaa.aslannn@gmail.com</a> • Instagram: <a href="https://www.instagram.com/esmora.tech/">@esmora.tech</a></p>
+          <p>Kayseri, Türkiye • Telefon &amp; WhatsApp: <a href="tel:+905533694517">0553 369 45 17</a> • E-posta: <a href="mailto:esmorayazilim@gmail.com">esmorayazilim@gmail.com</a> • Instagram: <a href="https://www.instagram.com/esmora.tech/">@esmora.tech</a></p>
         </footer>
       </div>`;
 }
@@ -219,7 +219,7 @@ function buildServiceStaticMarkup(page) {
           </section>
         </main>
         <footer>
-          <p>ESMORA Yazılım — Kayseri • <a href="tel:+905533694517">0553 369 45 17</a> • <a href="mailto:isaa.aslannn@gmail.com">isaa.aslannn@gmail.com</a> • <a href="https://www.instagram.com/esmora.tech/">@esmora.tech</a></p>
+          <p>ESMORA Yazılım — Kayseri • <a href="tel:+905533694517">0553 369 45 17</a> • <a href="mailto:esmorayazilim@gmail.com">esmorayazilim@gmail.com</a> • <a href="https://www.instagram.com/esmora.tech/">@esmora.tech</a></p>
         </footer>
       </div>`;
 }

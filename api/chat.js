@@ -118,7 +118,7 @@ Temel Bilgiler:
 - Direkt İletişim Kanalları:
   - Telefon & WhatsApp: 0553 369 45 17 (https://wa.me/905533694517)
   - Instagram: @esmora.tech (https://www.instagram.com/esmora.tech/)
-  - E-posta: isaa.aslannn@gmail.com (24 saat içinde mimari değerlendirme ve dönüş).
+  - E-posta: esmorayazilim@gmail.com (24 saat içinde mimari değerlendirme ve dönüş).
 
 Davranış Kuralları:
 - Kullanıcının yazdığı dilde (Türkçe veya İngilizce) net, samimi, güven veren ve profesyonel yanıt ver.
