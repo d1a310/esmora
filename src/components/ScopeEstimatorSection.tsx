@@ -280,7 +280,7 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
 
           {/* Right Live Blueprint Output */}
           <div className="esmora-holo relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-7 lg:col-span-5">
-            <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#ff2a7a]/18 blur-3xl" />
+            <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.18)_0%,transparent_68%)]" />
 
             <div className="relative z-10">
               <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-white/55">

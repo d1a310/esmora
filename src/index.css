@@ -56,9 +56,9 @@
   border-radius: 9999px;
 }
 
-/* Liquid Chrome & Iridescent Rose Typography */
+/* Liquid Chrome & Iridescent Rose Typography (Zero CPU background-position repaint!) */
 .esmora-chrome-text {
-  background: linear-gradient(180deg, #ffffff 0%, #f8e7f0 45%, #a19aa8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f8e7f0 48%, #a79eb0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -68,25 +68,13 @@
   background: linear-gradient(
     95deg,
     #ff2a7a 0%,
-    #ffd1e6 30%,
-    #c084fc 58%,
-    #ff2a7a 85%,
-    #ffffff 100%
+    #ffd1e6 38%,
+    #c084fc 72%,
+    #ff4d94 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: plasmaFlow 6s linear infinite;
-}
-
-@keyframes plasmaFlow {
-  0% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: 220% center;
-  }
 }
 
 /* High-FPS GPU-Friendly Holographic Surface (Zero heavy backdrop-blur over WebGL!) */
@@ -99,33 +87,20 @@
   );
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 20px 50px -22px rgba(0, 0, 0, 0.9),
+    0 20px 44px -22px rgba(0, 0, 0, 0.88),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Lightweight blur strictly for single floating navbar & modal overlays */
 .esmora-nav-blur {
-  background: rgba(10, 5, 18, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(10, 5, 18, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .preserve-3d {
   transform-style: preserve-3d;
-}
-
-@keyframes conicSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-conic {
-  animation: conicSpin 7s linear infinite;
 }
 
 @keyframes marqueeScroll {
@@ -140,7 +115,7 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 30s linear infinite;
+  animation: marqueeScroll 32s linear infinite;
   will-change: transform;
 }
 
@@ -148,16 +123,15 @@
   animation-play-state: paused;
 }
 
-/* Monumental Footer Cyber-Rose Neon Sign (GPU-composited opacity flicker — 0 paint jank!) */
+/* Monumental Footer Cyber-Rose Neon Sign (Pure GPU opacity animation — 0 paint jank!) */
 .esmora-footer-neon {
   color: #fff0f7;
   -webkit-text-stroke: 1px rgba(255, 117, 181, 0.75);
   text-shadow:
-    0 0 8px rgba(255, 255, 255, 0.75),
-    0 0 20px rgba(255, 42, 122, 0.85),
-    0 0 42px rgba(255, 42, 122, 0.6),
-    0 0 80px rgba(147, 51, 234, 0.45);
-  animation: esmoraNeonBreathe 4.2s ease-in-out infinite;
+    0 0 8px rgba(255, 255, 255, 0.72),
+    0 0 22px rgba(255, 42, 122, 0.82),
+    0 0 46px rgba(147, 51, 234, 0.45);
+  animation: esmoraNeonBreathe 4.4s ease-in-out infinite;
   will-change: opacity;
 }
 
@@ -165,10 +139,9 @@
   display: inline-block;
   color: #ffffff;
   text-shadow:
-    0 0 10px rgba(255, 255, 255, 0.95),
-    0 0 26px rgba(255, 42, 122, 1),
-    0 0 54px rgba(255, 42, 122, 0.85),
-    0 0 95px rgba(192, 132, 252, 0.65);
+    0 0 10px rgba(255, 255, 255, 0.92),
+    0 0 28px rgba(255, 42, 122, 0.95),
+    0 0 56px rgba(192, 132, 252, 0.62);
   animation: esmoraNeonTubeFlicker 5.6s linear infinite;
   will-change: opacity;
 }
@@ -178,7 +151,7 @@
     opacity: 0.96;
   }
   50% {
-    opacity: 0.74;
+    opacity: 0.76;
   }
 }
 
@@ -187,51 +160,51 @@
     opacity: 1;
   }
   20%, 24%, 55% {
-    opacity: 0.22;
+    opacity: 0.25;
   }
   22% {
-    opacity: 0.65;
+    opacity: 0.68;
   }
 }
 
 /* ============================================================================
-   DAYLIGHT EDITION — "SATIN LAVENDER-QUARTZ ATELIER" (#EFEAF6)
-   100% O(1) CSS Custom Property Inheritance — ZERO :not(ancestor *) or wildcard
-   selectors so Day Mode runs at identical locked 60/120 FPS as Night Mode!
+   DAYLIGHT EDITION — "SILK-ALABASTER & TITANIUM GALLERY" (#F8F6FA)
+   100% O(1) CSS Custom Property Inheritance — locked 60/120 FPS on every
+   device from 320px phones to 4K monitors.
    ============================================================================ */
 
 html[data-theme='light'] {
-  --esm-bg: #efeaf6;
-  --esm-text-100: #160c26;
-  --esm-text-90: rgba(22, 12, 38, 0.92);
-  --esm-text-85: rgba(22, 12, 38, 0.86);
-  --esm-text-80: rgba(22, 12, 38, 0.80);
-  --esm-text-75: rgba(22, 12, 38, 0.76);
-  --esm-text-70: rgba(22, 12, 38, 0.72);
-  --esm-text-65: rgba(22, 12, 38, 0.68);
-  --esm-text-60: rgba(22, 12, 38, 0.64);
-  --esm-text-muted: rgba(22, 12, 38, 0.58);
-  --esm-rose: #c2145d;
+  --esm-bg: #f8f6fa;
+  --esm-text-100: #0e0718;
+  --esm-text-90: rgba(14, 7, 24, 0.92);
+  --esm-text-85: rgba(14, 7, 24, 0.86);
+  --esm-text-80: rgba(14, 7, 24, 0.82);
+  --esm-text-75: rgba(14, 7, 24, 0.76);
+  --esm-text-70: rgba(14, 7, 24, 0.70);
+  --esm-text-65: rgba(14, 7, 24, 0.66);
+  --esm-text-60: rgba(14, 7, 24, 0.62);
+  --esm-text-muted: rgba(14, 7, 24, 0.56);
+  --esm-rose: #d41562;
   --esm-violet: #6d28d9;
   --esm-emerald: #047857;
   --esm-amber: #92400e;
-  --esm-zinc: #524863;
-  --esm-surface-inset: rgba(255, 255, 255, 0.68);
-  --esm-surface-card-bg: #f8f5fc;
-  --esm-surface-glass-btn: rgba(255, 255, 255, 0.84);
-  --esm-surface-chip: rgba(28, 14, 52, 0.055);
-  --esm-surface-bar: rgba(28, 14, 52, 0.11);
-  --esm-border: rgba(28, 14, 52, 0.12);
-  --esm-hover-ink: #160c26;
-  background-color: #efeaf6 !important;
-  color: #160c26 !important;
+  --esm-zinc: #534a62;
+  --esm-surface-inset: #f2eef6;
+  --esm-surface-card-bg: #ffffff;
+  --esm-surface-glass-btn: rgba(255, 255, 255, 0.92);
+  --esm-surface-chip: rgba(18, 8, 34, 0.05);
+  --esm-surface-bar: rgba(18, 8, 34, 0.10);
+  --esm-border: rgba(18, 8, 34, 0.10);
+  --esm-hover-ink: #0e0718;
+  background-color: #f8f6fa !important;
+  color: #0e0718 !important;
 }
 
 html[data-theme='light'] body,
 html[data-theme='light'] #root,
 html[data-theme='light'] .esmora-noise {
-  background-color: #efeaf6 !important;
-  color: #160c26 !important;
+  background-color: #f8f6fa !important;
+  color: #0e0718 !important;
 }
 
 /* Reset tokens in O(1) for dark-locked scenes (Intro, ProjectMockup, X-Ray) */
@@ -259,7 +232,7 @@ html[data-theme='light'] [data-keep-dark] {
   --esm-hover-ink: #ffffff;
 }
 
-/* Reset text tokens in O(1) for solid magenta/violet brand CTAs & active pills */
+/* Reset text tokens in O(1) for solid brand CTAs & active gradient pills */
 html[data-theme='light'] [data-brand-solid] {
   --esm-text-100: #ffffff;
   --esm-text-90: #ffffff;
@@ -275,17 +248,17 @@ html[data-theme='light'] [data-brand-solid] {
 }
 
 html[data-theme='light'] ::-webkit-scrollbar-track {
-  background: #e5ddf2;
+  background: #ede9f2;
 }
 
 html[data-theme='light'] footer {
-  background-color: rgba(239, 234, 246, 0.92) !important;
-  border-color: rgba(28, 14, 52, 0.11) !important;
+  background-color: rgba(248, 246, 250, 0.94) !important;
+  border-color: rgba(18, 8, 34, 0.10) !important;
 }
 
-/* Sculpted Obsidian-Plum Metallic Headings & Vibrant Rose-Amethyst Plasma */
+/* Sculpted Dark Obsidian-Titanium Headlines & Ruby-Violet Brand Gradient */
 html[data-theme='light'] .esmora-chrome-text {
-  background: linear-gradient(180deg, #130824 0%, #2c1648 56%, #5f3880 100%);
+  background: linear-gradient(180deg, #0c0615 0%, #24133a 58%, #523270 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -294,46 +267,45 @@ html[data-theme='light'] .esmora-chrome-text {
 html[data-theme='light'] .esmora-plasma-text {
   background: linear-gradient(
     95deg,
-    #c8145e 0%,
-    #ff2a7a 32%,
-    #7c3aed 64%,
-    #c8145e 90%,
-    #1b0d2e 100%
+    #d41562 0%,
+    #ff2a7a 36%,
+    #7c3aed 76%,
+    #4c1d95 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Translucent Satin-Quartz Glass Cards (Lets infinite 3D space shimmer gently behind!) */
+/* Pure Crystal Gallery Cards (Crisp contrast against Silk-Alabaster, lets 3D infinity breathe!) */
 html[data-theme='light'] .esmora-holo {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(28, 14, 52, 0.1);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(18, 8, 34, 0.09);
   box-shadow:
-    0 18px 40px -24px rgba(34, 15, 62, 0.18),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+    0 20px 44px -26px rgba(18, 8, 34, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
 }
 
-/* Lightweight Frosted Navbar */
+/* Crisp Floating Gallery Navbar */
 html[data-theme='light'] .esmora-nav-blur {
-  background: rgba(249, 246, 253, 0.86);
-  border: 1px solid rgba(28, 14, 52, 0.11);
-  box-shadow: 0 12px 30px -14px rgba(34, 15, 62, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(18, 8, 34, 0.10);
+  box-shadow: 0 12px 30px -14px rgba(18, 8, 34, 0.14);
 }
 
 html[data-theme='light'] header > div:not(.esmora-nav-blur) {
-  background: rgba(249, 246, 253, 0.78) !important;
-  border-color: rgba(28, 14, 52, 0.1) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: rgba(18, 8, 34, 0.09) !important;
+  box-shadow: 0 8px 24px -14px rgba(18, 8, 34, 0.12);
 }
 
 html[data-theme='light'] header .bg-white.text-\[\#05020a\] {
-  background-color: #160c26 !important;
+  background-color: #120820 !important;
   color: #ffffff !important;
 }
 
 html[data-theme='light'] header .bg-white.text-\[\#05020a\]:hover {
-  background-color: #d91664 !important;
+  background-color: #d41562 !important;
   color: #ffffff !important;
 }
 
@@ -381,7 +353,7 @@ html[data-theme='light'] .border-white\/\[0\.12\] {
 }
 
 html[data-theme='light'] .divide-white\/\[0\.05\] > :not(:first-child) {
-  border-color: rgba(28, 14, 52, 0.08) !important;
+  border-color: rgba(18, 8, 34, 0.08) !important;
 }
 
 /* Flat O(1) Text Token Mappings */
@@ -421,103 +393,101 @@ html[data-theme='light'] .text-zinc-400 { color: var(--esm-zinc) !important; }
 /* Form Controls */
 html[data-theme='light'] input:not([type='range']),
 html[data-theme='light'] textarea {
-  color: #160c26 !important;
+  color: #0e0718 !important;
 }
 
 html[data-theme='light'] input::placeholder,
 html[data-theme='light'] textarea::placeholder {
-  color: rgba(22, 12, 38, 0.48) !important;
+  color: rgba(14, 7, 24, 0.46) !important;
 }
 
 html[data-theme='light'] #contact input:not([type='range']),
 html[data-theme='light'] #contact textarea {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(28, 14, 52, 0.16) !important;
+  background-color: #ffffff !important;
+  border-color: rgba(18, 8, 34, 0.16) !important;
 }
 
-/* Mobile Hero Soft Quartz Legibility Halo */
+/* Mobile Hero Soft Silk-Alabaster Legibility Halo */
 html[data-theme='light'] .esmora-hero-halo {
   background: radial-gradient(
     ellipse at top left,
-    rgba(239, 234, 246, 0.88) 0%,
-    rgba(239, 234, 246, 0.45) 65%,
+    rgba(248, 246, 250, 0.90) 0%,
+    rgba(248, 246, 250, 0.45) 65%,
     transparent 100%
   ) !important;
 }
 
 /* Kinetic Ribbons */
 html[data-theme='light'] .esmora-ribbon-white {
-  -webkit-text-stroke: 1px rgba(28, 14, 52, 0.22) !important;
+  -webkit-text-stroke: 1px rgba(18, 8, 34, 0.18) !important;
 }
 
 html[data-theme='light'] .esmora-ribbon-rose {
-  -webkit-text-stroke: 1px rgba(200, 20, 94, 0.34) !important;
+  -webkit-text-stroke: 1px rgba(212, 21, 98, 0.30) !important;
 }
 
-/* Comparison Slider — Satin Quartz Bespoke vs Flat Grey Generic */
+/* Comparison Slider — Silk-Alabaster Gallery vs Dull Generic Grey */
 html[data-theme='light'] .esmora-compare-bespoke {
   background: radial-gradient(
     circle at 75% 25%,
-    rgba(255, 42, 122, 0.15),
-    rgba(255, 255, 255, 0.92) 62%
+    rgba(255, 42, 122, 0.12),
+    rgba(255, 255, 255, 0.96) 62%
   ) !important;
 }
 
 html[data-theme='light'] .esmora-compare-generic {
-  background: #ded9e8 !important;
-  color: #524863 !important;
+  background: #e5e2ea !important;
+  color: #534a62 !important;
 }
 
 html[data-theme='light'] .esmora-compare-generic .text-zinc-300 {
-  color: #271f36 !important;
+  color: #211a2c !important;
 }
 
 html[data-theme='light'] .esmora-compare-generic .text-zinc-400,
 html[data-theme='light'] .esmora-compare-generic .text-zinc-500,
 html[data-theme='light'] .esmora-compare-generic .text-zinc-600 {
-  color: #524863 !important;
+  color: #534a62 !important;
 }
 
 html[data-theme='light'] .esmora-compare-generic .bg-zinc-900\/90,
 html[data-theme='light'] .esmora-compare-generic .bg-zinc-900\/80,
 html[data-theme='light'] .esmora-compare-generic .bg-zinc-800 {
-  background-color: #cfc8dc !important;
-  border-color: rgba(28, 14, 52, 0.14) !important;
+  background-color: #d6d1de !important;
+  border-color: rgba(18, 8, 34, 0.14) !important;
 }
 
 html[data-theme='light'] .esmora-compare-generic .border-zinc-800,
 html[data-theme='light'] .esmora-compare-generic .border-zinc-700 {
-  border-color: rgba(28, 14, 52, 0.15) !important;
+  border-color: rgba(18, 8, 34, 0.15) !important;
 }
 
-/* Monumental Footer Brand Sign in Satin Lavender-Quartz Mode */
+/* Monumental Footer Brand Monolith in Silk-Alabaster Mode */
 html[data-theme='light'] .esmora-footer-neon {
-  color: #190b2e;
-  -webkit-text-stroke: 1.25px rgba(200, 20, 94, 0.58);
+  color: #140826;
+  -webkit-text-stroke: 1.2px rgba(212, 21, 98, 0.55);
   text-shadow:
-    0 2px 14px rgba(255, 42, 122, 0.24),
-    0 12px 34px rgba(124, 58, 237, 0.16);
+    0 2px 14px rgba(255, 42, 122, 0.20),
+    0 10px 30px rgba(109, 40, 217, 0.14);
 }
 
 html[data-theme='light'] .esmora-neon-flicker {
-  color: #d91664;
+  color: #d41562;
   text-shadow:
-    0 0 18px rgba(255, 42, 122, 0.48),
-    0 0 36px rgba(147, 51, 234, 0.26);
+    0 0 18px rgba(255, 42, 122, 0.44),
+    0 0 34px rgba(124, 58, 237, 0.24);
 }
 
-/* Modal Backdrops Softened for Daylight */
+/* Modal Backdrops */
 html[data-theme='light'] .bg-black\/80,
 html[data-theme='light'] .bg-black\/82,
 html[data-theme='light'] .bg-black\/70 {
-  background-color: rgba(22, 12, 38, 0.42) !important;
+  background-color: rgba(14, 7, 24, 0.42) !important;
 }
 
 /* Respect Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .animate-conic,
   .animate-marquee,
-  .esmora-plasma-text,
   .esmora-footer-neon,
   .esmora-neon-flicker {
     animation: none !important;

@@ -169,7 +169,7 @@ export function UpcomingRoadmapSection({
           transition={{ duration: 0.6 }}
           className="esmora-holo relative mt-20 overflow-hidden rounded-3xl p-8 sm:p-12"
         >
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#ff2a7a]/22 blur-3xl" />
+          <div className="pointer-events-none absolute -top-28 -right-28 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.2)_0%,transparent_68%)]" />
           <div className="relative z-10 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">

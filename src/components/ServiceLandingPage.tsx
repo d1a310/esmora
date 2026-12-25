@@ -430,7 +430,7 @@ export function ServiceLandingPage({
               >
                 <div className="esmora-holo relative overflow-hidden rounded-3xl p-5 sm:p-6">
                   <div
-                    className="pointer-events-none absolute -top-20 -right-20 h-52 w-52 rounded-full bg-[#ff2a7a]/20 blur-3xl"
+                    className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.18)_0%,transparent_68%)]"
                     aria-hidden="true"
                   />
 

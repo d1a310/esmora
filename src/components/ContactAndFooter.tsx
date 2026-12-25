@@ -854,8 +854,8 @@ export function ContactAndFooter({
           </div>
 
           <div className="pointer-events-none relative mt-10 select-none overflow-hidden py-4 text-center sm:mt-12 sm:py-6">
-            {/* Ambient Cyber-Rose Neon Backlight */}
-            <div className="absolute inset-x-0 top-1/2 mx-auto h-24 w-4/5 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,42,122,0.28)_0%,rgba(147,51,234,0.14)_48%,transparent_75%)] blur-2xl sm:h-36" />
+            {/* Ambient Cyber-Rose Radial Backlight (Zero Gaussian blur filter over WebGL!) */}
+            <div className="absolute inset-x-0 top-1/2 mx-auto h-32 w-4/5 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,42,122,0.22)_0%,rgba(147,51,234,0.10)_42%,transparent_72%)] sm:h-44" />
             <span className="esmora-footer-neon relative z-10 inline-block font-display text-[clamp(2.8rem,12.5vw,11.5rem)] leading-none font-bold tracking-[0.1em] sm:tracking-[0.14em]">
               ESM<span className="esmora-neon-flicker">O</span>RA
             </span>

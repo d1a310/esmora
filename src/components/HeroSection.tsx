@@ -76,7 +76,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
               />
             </motion.div>
 
-            <h1 className="font-display text-3xl leading-[1.06] font-bold tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-[4.4rem]">
+            <h1 className="font-display text-[clamp(2.1rem,5.2vw,4.5rem)] leading-[1.06] font-bold tracking-[-0.03em]">
               <span className="block overflow-hidden py-0.5">
                 <motion.span
                   initial={{ y: '100%' }}

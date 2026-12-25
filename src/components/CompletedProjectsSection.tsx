@@ -78,11 +78,9 @@ function PortalShowcase({
         style={{ transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)' }}
         className="preserve-3d esmora-holo group relative rounded-3xl p-3.5 sm:p-5"
       >
-        {/* Rotating Conic Plasma Rim */}
-        <div className="pointer-events-none absolute -inset-[1px] overflow-hidden rounded-3xl opacity-65 transition-opacity duration-500 lg:opacity-45 lg:group-hover:opacity-100">
-          <div className="animate-conic absolute inset-[-120%] bg-[conic-gradient(from_0deg,transparent_0_265deg,#ff2a7a_320deg,#ffffff_355deg,transparent_360deg)]" />
-          <div className="absolute inset-[1.5px] rounded-[22px] bg-[#080410]" />
-        </div>
+        {/* Lightweight Specular Architectural Rim (Zero GPU conic overdraw!) */}
+        <div className="pointer-events-none absolute inset-0 rounded-3xl border border-[#ff2a7a]/24 transition-colors duration-300 group-hover:border-[#ff2a7a]/60" />
+        <div className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ff2a7a]/75 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-100" />
 
         <div
           ref={mockupRef}

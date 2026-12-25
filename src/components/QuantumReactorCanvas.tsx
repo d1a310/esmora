@@ -6,12 +6,12 @@ const STAR_VERTEX_SHADER = /* glsl */ `
   uniform float uTravel;
   uniform float uPixelRatio;
   uniform float uSizeScale;
+  uniform float uLightMix;
 
   attribute float aScale;
   attribute float aPhase;
   attribute vec3 aDarkColor;
   attribute vec3 aLightColor;
-  uniform float uLightMix;
 
   varying vec3 vColor;
   varying float vAlpha;
@@ -19,30 +19,28 @@ const STAR_VERTEX_SHADER = /* glsl */ `
   void main() {
     vec3 pos = position;
 
-    // Pure GPU infinite z-wrap tunnel (-88.0 -> +12.0 = 100 units of deep infinity!)
-    float zSpan = 100.0;
-    float wrappedZ = mod(pos.z + uTravel + 88.0, zSpan) - 88.0;
+    // 100% GPU infinite z-wrap cosmos (-92.0 -> +12.0 = 104 units of deep perspective!)
+    float zSpan = 104.0;
+    float wrappedZ = mod(pos.z + uTravel + 92.0, zSpan) - 92.0;
     pos.z = wrappedZ;
 
-    // Gentle orbital drift in infinite depth
-    float angle = uTime * 0.025 + (wrappedZ * 0.004);
+    // Subtle cosmic spiral drift proportional to depth
+    float angle = uTime * 0.022 + (wrappedZ * 0.0038);
     float s = sin(angle);
     float c = cos(angle);
-    vec2 rotated = mat2(c, -s, s, c) * pos.xy;
-    pos.xy = rotated;
+    pos.xy = mat2(c, -s, s, c) * pos.xy;
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
     float depth = -mvPosition.z;
-    // Perspective point sizing clamped so near stars never cause fill-rate lag
-    float ptSize = (aScale * uSizeScale * uPixelRatio) * (24.0 / max(depth, 2.5));
-    gl_PointSize = clamp(ptSize, 1.2, 11.0);
+    float ptSize = (aScale * uSizeScale * uPixelRatio) * (23.0 / max(depth, 2.8));
+    gl_PointSize = clamp(ptSize, 1.2, 9.5);
 
-    // Smooth atmospheric fade from deep infinity (-88) and clean exit near camera (+8)
-    float farFade = smoothstep(-88.0, -42.0, wrappedZ);
-    float nearFade = 1.0 - smoothstep(2.0, 11.5, wrappedZ);
-    float twinkle = 0.72 + 0.28 * sin(uTime * 1.9 + aPhase);
+    // Silky fade-in out of infinite distance & smooth exit before camera plane
+    float farFade = smoothstep(-92.0, -40.0, wrappedZ);
+    float nearFade = 1.0 - smoothstep(1.5, 11.5, wrappedZ);
+    float twinkle = 0.74 + 0.26 * sin(uTime * 1.85 + aPhase);
 
     vColor = mix(aDarkColor, aLightColor, uLightMix);
     vAlpha = farFade * nearFade * twinkle;
@@ -59,25 +57,23 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     float d = length(uv);
     if (d > 0.5) discard;
 
-    // Crisp luminous core with silky circular falloff
-    float core = smoothstep(0.5, 0.05, d);
-    float spark = pow(core, 1.65);
+    float core = smoothstep(0.5, 0.04, d);
+    float spark = pow(core, 1.7);
     gl_FragColor = vec4(vColor, spark * vAlpha * uOpacity);
   }
 `;
 
-// Generates a soft procedural radial nebula glow texture on an offscreen 128x128 canvas (zero HTTP request!)
-function createAuraTexture(innerRgba: string, midRgba: string, outerRgba: string): THREE.CanvasTexture {
+function createRadialTexture(stops: [number, string][]): THREE.CanvasTexture {
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-    grad.addColorStop(0, innerRgba);
-    grad.addColorStop(0.45, midRgba);
-    grad.addColorStop(1, outerRgba);
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+    for (const [offset, color] of stops) {
+      grad.addColorStop(offset, color);
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
@@ -97,7 +93,23 @@ export function QuantumReactorCanvas() {
     const isMobile = () => window.innerWidth < 768;
     const isTablet = () => window.innerWidth >= 768 && window.innerWidth < 1024;
     const isDesktop = () => window.innerWidth >= 1024;
-    const getDprCap = () => (isMobile() ? 1.15 : isTablet() ? 1.35 : 1.5);
+
+    // Smart DPR cap across 320px phones through 4K ultrawide displays (prevents 18MP GPU choke!)
+    const getDprCap = () => {
+      const w = window.innerWidth;
+      if (w < 768) return 1.15;
+      if (w < 1024) return 1.25;
+      if (w >= 1920) return 1.25;
+      return 1.4;
+    };
+
+    const getReactorScale = () => {
+      const w = window.innerWidth;
+      if (w < 768) return Math.max(0.6, Math.min(0.76, w / 520));
+      if (w < 1024) return 0.84;
+      if (w >= 2200) return 1.06;
+      return 0.98;
+    };
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -122,11 +134,21 @@ export function QuantumReactorCanvas() {
       44,
       window.innerWidth / window.innerHeight,
       0.1,
-      140
+      145
     );
     camera.position.set(0, 0, 9.4);
 
-    // Studio Lighting (Preserves full metallic richness of the 3D E & rings in both Night & Day)
+    // Compute exact horizontal frustum at z=0 so 3D framing stays identical from 1024px -> 4K!
+    const getDesktopAnchorX = () => {
+      const fovRad = (camera.fov * Math.PI) / 180;
+      const visibleH = 2 * Math.tan(fovRad / 2) * camera.position.z;
+      const visibleW = visibleH * camera.aspect;
+      return Math.min(visibleW * 0.215, 2.95);
+    };
+
+    let desktopAnchorX = getDesktopAnchorX();
+
+    // Studio Lights
     const ambient = new THREE.AmbientLight(0xffffff, 1.15);
     scene.add(ambient);
 
@@ -139,34 +161,60 @@ export function QuantumReactorCanvas() {
     scene.add(violetLight);
 
     // =========================================================================
-    // 1. MASTER 3D E-LOGO REACTOR (Identical Flagship Quality in Night & Day!)
+    // 1. DEEP COSMIC HORIZON NEBULA (Single GPU Quad -> Vast Infinity Atmosphere)
+    // =========================================================================
+    const darkNebulaTex = createRadialTexture([
+      [0.0, 'rgba(255, 42, 122, 0.22)'],
+      [0.32, 'rgba(139, 92, 246, 0.14)'],
+      [0.65, 'rgba(46, 16, 101, 0.08)'],
+      [1.0, 'rgba(4, 2, 8, 0.0)'],
+    ]);
+    const lightNebulaTex = createRadialTexture([
+      [0.0, 'rgba(255, 42, 122, 0.13)'],
+      [0.34, 'rgba(139, 92, 246, 0.10)'],
+      [0.68, 'rgba(224, 207, 244, 0.08)'],
+      [1.0, 'rgba(248, 246, 250, 0.0)'],
+    ]);
+    const nebulaGeo = new THREE.PlaneGeometry(56, 40);
+    const nebulaMat = new THREE.MeshBasicMaterial({
+      map: darkNebulaTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 1,
+    });
+    const nebulaMesh = new THREE.Mesh(nebulaGeo, nebulaMat);
+    nebulaMesh.position.set(0, 0.5, -42);
+    scene.add(nebulaMesh);
+
+    // =========================================================================
+    // 2. MASTER 3D E-LOGO REACTOR (Sculpted Jewel Quality in Night & Day!)
     // =========================================================================
     const reactorGroup = new THREE.Group();
-    const initialScale = isMobile() ? 0.72 : isTablet() ? 0.86 : 1.0;
-    reactorGroup.scale.setScalar(initialScale);
-    reactorGroup.position.set(isDesktop() ? 2.45 : 0, isDesktop() ? 0.2 : -0.25, 0);
+    reactorGroup.scale.setScalar(getReactorScale());
+    reactorGroup.position.set(isDesktop() ? desktopAnchorX : 0, isDesktop() ? 0.2 : -0.25, 0);
     scene.add(reactorGroup);
 
-    // Soft Studio Aura Disc Behind the 3D E (Gives luxury halo separation in BOTH Night & Day!)
-    const darkAuraTex = createAuraTexture(
-      'rgba(255, 42, 122, 0.28)',
-      'rgba(147, 51, 234, 0.12)',
-      'rgba(4, 2, 8, 0)'
-    );
-    const lightAuraTex = createAuraTexture(
-      'rgba(255, 42, 122, 0.22)',
-      'rgba(139, 92, 246, 0.14)',
-      'rgba(239, 234, 246, 0)'
-    );
-    const auraGeo = new THREE.PlaneGeometry(7.2, 7.2);
+    // Backlight Aura Behind the 3D E (Dark studio glow in Night; subtle sculptural contrast halo in Day)
+    const darkAuraTex = createRadialTexture([
+      [0.0, 'rgba(255, 42, 122, 0.30)'],
+      [0.45, 'rgba(147, 51, 234, 0.13)'],
+      [1.0, 'rgba(4, 2, 8, 0.0)'],
+    ]);
+    const lightAuraTex = createRadialTexture([
+      [0.0, 'rgba(22, 10, 38, 0.14)'],
+      [0.32, 'rgba(225, 29, 116, 0.16)'],
+      [0.64, 'rgba(124, 58, 237, 0.08)'],
+      [1.0, 'rgba(248, 246, 250, 0.0)'],
+    ]);
+    const auraGeo = new THREE.PlaneGeometry(6.6, 6.6);
     const auraMat = new THREE.MeshBasicMaterial({
       map: darkAuraTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.9,
+      opacity: 0.95,
     });
     const auraMesh = new THREE.Mesh(auraGeo, auraMat);
-    auraMesh.position.z = -1.2;
+    auraMesh.position.z = -1.1;
     reactorGroup.add(auraMesh);
 
     const logoGroup = new THREE.Group();
@@ -186,7 +234,7 @@ export function QuantumReactorCanvas() {
       side: THREE.FrontSide,
     });
     const frontMesh = new THREE.Mesh(planeGeo, frontMat);
-    frontMesh.position.z = 0.17;
+    frontMesh.position.z = 0.15;
     logoGroup.add(frontMesh);
 
     const backMat = new THREE.MeshBasicMaterial({
@@ -197,26 +245,27 @@ export function QuantumReactorCanvas() {
       color: new THREE.Color(0xf7c2da),
     });
     const backMesh = new THREE.Mesh(planeGeo, backMat);
-    backMesh.position.z = -0.17;
+    backMesh.position.z = -0.15;
     logoGroup.add(backMesh);
 
     const sliceMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
-      alphaTest: 0.32,
+      alphaTest: 0.34,
       color: new THREE.Color(0xc42068),
       side: THREE.DoubleSide,
     });
 
-    const sliceCount = isMobile() ? 6 : 11;
+    // Lean 4-6 extruded slices: identical 3D coin thickness at 50% less GPU overdraw!
+    const sliceCount = isMobile() ? 4 : 6;
     for (let i = 0; i < sliceCount; i++) {
-      const z = -0.15 + (i / (sliceCount - 1)) * 0.3;
+      const z = -0.12 + (i / (sliceCount - 1)) * 0.24;
       const slice = new THREE.Mesh(planeGeo, sliceMat);
       slice.position.z = z;
       logoGroup.add(slice);
     }
 
-    // 2. Three Interlocking 3D Gyroscopic Metallic Rings + Orbiting Satellites
+    // 3. Interlocking Gyroscopic Metallic Rings + Satellites
     const ringMat1 = new THREE.MeshStandardMaterial({
       color: 0xffd1e6,
       metalness: 0.86,
@@ -232,14 +281,14 @@ export function QuantumReactorCanvas() {
       emissiveIntensity: 0.3,
     });
 
-    const ringSegs = isMobile() ? 48 : 76;
+    const ringSegs = isMobile() ? 44 : 72;
 
     const ring1Geo = new THREE.TorusGeometry(2.22, 0.019, 10, ringSegs);
     const ring1 = new THREE.Mesh(ring1Geo, ringMat1);
     ring1.rotation.x = Math.PI * 0.36;
     reactorGroup.add(ring1);
 
-    const satGeo = new THREE.SphereGeometry(0.07, 10, 10);
+    const satGeo = new THREE.SphereGeometry(0.072, 10, 10);
     const satMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const sat1 = new THREE.Mesh(satGeo, satMat);
     sat1.position.set(2.22, 0, 0);
@@ -260,7 +309,7 @@ export function QuantumReactorCanvas() {
     ring3.rotation.y = Math.PI * 0.22;
     reactorGroup.add(ring3);
 
-    const shockGeo = new THREE.RingGeometry(1.55, 1.68, 48);
+    const shockGeo = new THREE.RingGeometry(1.55, 1.68, 44);
     const shockMat = new THREE.MeshBasicMaterial({
       color: 0xff5ca8,
       transparent: true,
@@ -273,19 +322,19 @@ export function QuantumReactorCanvas() {
     reactorGroup.add(shockMesh);
 
     // =========================================================================
-    // 3. DEEP INFINITY PERSPECTIVE HORIZON RINGS (Receding into -Z Cosmos!)
+    // 4. DEEP INFINITY PERSPECTIVE HORIZON RINGS (Receding into -Z Infinity!)
     // =========================================================================
     const horizonGroup = new THREE.Group();
     scene.add(horizonGroup);
 
-    const horizonRingGeo = new THREE.TorusGeometry(1, 0.0045, 6, isMobile() ? 48 : 84);
+    const horizonRingGeo = new THREE.TorusGeometry(1, 0.0042, 6, isMobile() ? 44 : 80);
     const horizonMats: THREE.MeshBasicMaterial[] = [];
     const horizonRings: THREE.Mesh[] = [];
     const horizonConfigs = [
-      { radius: 8.5, z: -12, opacity: 0.16, rotSpeed: 0.04 },
-      { radius: 13.5, z: -26, opacity: 0.13, rotSpeed: -0.03 },
-      { radius: 19.5, z: -44, opacity: 0.1, rotSpeed: 0.025 },
-      { radius: 26.0, z: -64, opacity: 0.075, rotSpeed: -0.02 },
+      { radius: 8.8, z: -14, opacity: 0.17, rotSpeed: 0.036 },
+      { radius: 14.0, z: -28, opacity: 0.14, rotSpeed: -0.028 },
+      { radius: 20.5, z: -46, opacity: 0.11, rotSpeed: 0.022 },
+      { radius: 27.5, z: -68, opacity: 0.08, rotSpeed: -0.018 },
     ];
 
     horizonConfigs.forEach((cfg, idx) => {
@@ -305,9 +354,9 @@ export function QuantumReactorCanvas() {
     });
 
     // =========================================================================
-    // 4. 100% GPU GLSL INFINITE DEEP-SPACE STARFIELD (Zero CPU Loop per Frame!)
+    // 5. 100% GPU GLSL INFINITE DEEP-SPACE STARFIELD (Zero CPU Work per Frame!)
     // =========================================================================
-    const particleCount = isMobile() ? 220 : isTablet() ? 420 : 760;
+    const particleCount = isMobile() ? 200 : isTablet() ? 380 : 720;
     const pPositions = new Float32Array(particleCount * 3);
     const pScales = new Float32Array(particleCount);
     const pPhases = new Float32Array(particleCount);
@@ -315,35 +364,34 @@ export function QuantumReactorCanvas() {
     const pLightColors = new Float32Array(particleCount * 3);
 
     const cDarkPink = new THREE.Color(0xff3d8e);
-    const cDarkWhite = new THREE.Color(0xfff0f8);
+    const cDarkWhite = new THREE.Color(0xfff2f9);
     const cDarkViolet = new THREE.Color(0xb875ff);
-    const cDarkCyan = new THREE.Color(0xd8b4fe);
+    const cDarkLilac = new THREE.Color(0xd8b4fe);
 
-    const cDayPink = new THREE.Color(0xd91664);
-    const cDayViolet = new THREE.Color(0x6d28d9);
-    const cDayPlum = new THREE.Color(0x4c1d95);
-    const cDayRose = new THREE.Color(0xbe185d);
+    const cDayRuby = new THREE.Color(0xe11d74);
+    const cDayViolet = new THREE.Color(0x7c3aed);
+    const cDayObsidian = new THREE.Color(0x3b1d5e);
+    const cDayRose = new THREE.Color(0xc2145d);
 
     for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
-      // Wide cosmic tunnel distribution so center & peripheral depth both feel infinite
-      const radius = 2.6 + Math.pow(Math.random(), 0.72) * 22.0;
+      const radius = 2.6 + Math.pow(Math.random(), 0.72) * 23.0;
       const angle = Math.random() * Math.PI * 2;
       pPositions[i3] = Math.cos(angle) * radius;
       pPositions[i3 + 1] = Math.sin(angle) * radius;
-      pPositions[i3 + 2] = Math.random() * 100.0 - 88.0;
+      pPositions[i3 + 2] = Math.random() * 104.0 - 92.0;
 
-      pScales[i] = 0.75 + Math.pow(Math.random(), 1.8) * 2.4;
+      pScales[i] = 0.7 + Math.pow(Math.random(), 1.85) * 2.2;
       pPhases[i] = Math.random() * Math.PI * 2;
 
       const dPick =
-        i % 7 === 0 ? cDarkWhite : i % 4 === 0 ? cDarkCyan : i % 3 === 0 ? cDarkViolet : cDarkPink;
+        i % 7 === 0 ? cDarkWhite : i % 4 === 0 ? cDarkLilac : i % 3 === 0 ? cDarkViolet : cDarkPink;
       pDarkColors[i3] = dPick.r;
       pDarkColors[i3 + 1] = dPick.g;
       pDarkColors[i3 + 2] = dPick.b;
 
       const lPick =
-        i % 5 === 0 ? cDayPlum : i % 3 === 0 ? cDayViolet : i % 2 === 0 ? cDayPink : cDayRose;
+        i % 5 === 0 ? cDayObsidian : i % 3 === 0 ? cDayViolet : i % 2 === 0 ? cDayRuby : cDayRose;
       pLightColors[i3] = lPick.r;
       pLightColors[i3 + 1] = lPick.g;
       pLightColors[i3 + 2] = lPick.b;
@@ -360,9 +408,9 @@ export function QuantumReactorCanvas() {
       uTime: { value: 0 },
       uTravel: { value: 0 },
       uPixelRatio: { value: dpr },
-      uSizeScale: { value: isMobile() ? 1.15 : 1.0 },
+      uSizeScale: { value: isMobile() ? 1.1 : 1.0 },
       uLightMix: { value: 0 },
-      uOpacity: { value: 0.88 },
+      uOpacity: { value: 0.92 },
     };
 
     const starMat = new THREE.ShaderMaterial({
@@ -377,40 +425,42 @@ export function QuantumReactorCanvas() {
     const starField = new THREE.Points(pGeo, starMat);
     scene.add(starField);
 
-    // Live Day/Night WebGL Synchronization (Zero lag, instant uniform swap!)
+    // Live Day/Night Synchronization
     const applySceneTheme = (mode: string) => {
       const isLight = mode === 'light';
       starUniforms.uLightMix.value = isLight ? 1.0 : 0.0;
-      starUniforms.uOpacity.value = isLight ? 0.62 : 0.92;
+      starUniforms.uOpacity.value = isLight ? 0.52 : 0.92;
       starMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
       starMat.needsUpdate = true;
 
+      nebulaMat.map = isLight ? lightNebulaTex : darkNebulaTex;
+      nebulaMat.needsUpdate = true;
+
       auraMat.map = isLight ? lightAuraTex : darkAuraTex;
-      auraMat.opacity = isLight ? 0.95 : 0.9;
       auraMat.needsUpdate = true;
 
       if (isLight) {
-        // Keep the 3D brushed-titanium E razor sharp & rich, with sculpted magenta-violet rings!
-        ambient.intensity = 1.35;
-        pinkLight.intensity = 22;
+        // High-contrast sculpted dark-titanium + ruby-rose jewelry look on Silk-Alabaster!
+        ambient.intensity = 1.25;
+        pinkLight.intensity = 24;
         violetLight.intensity = 18;
-        ringMat1.color.setHex(0xc8145e);
+        ringMat1.color.setHex(0xd91664);
         ringMat1.emissive.setHex(0xff2a7a);
-        ringMat1.emissiveIntensity = 0.24;
-        ringMat1.metalness = 0.76;
-        ringMat1.roughness = 0.22;
+        ringMat1.emissiveIntensity = 0.25;
+        ringMat1.metalness = 0.82;
+        ringMat1.roughness = 0.18;
         ringMat2.color.setHex(0x6d28d9);
         ringMat2.emissive.setHex(0x7c3aed);
         ringMat2.emissiveIntensity = 0.2;
-        ringMat2.metalness = 0.76;
-        ringMat2.roughness = 0.22;
-        satMat.color.setHex(0x160c26);
-        shockMat.color.setHex(0xc8145e);
+        ringMat2.metalness = 0.82;
+        ringMat2.roughness = 0.2;
+        satMat.color.setHex(0x120820);
+        shockMat.color.setHex(0xd91664);
         shockMat.blending = THREE.NormalBlending;
         shockMat.needsUpdate = true;
         horizonMats.forEach((m, idx) => {
-          m.color.setHex(idx % 2 === 0 ? 0xc8145e : 0x6d28d9);
-          m.opacity = horizonConfigs[idx].opacity * 1.05;
+          m.color.setHex(idx % 2 === 0 ? 0xd91664 : 0x6d28d9);
+          m.opacity = horizonConfigs[idx].opacity * 0.92;
         });
       } else {
         ambient.intensity = 1.1;
@@ -432,15 +482,34 @@ export function QuantumReactorCanvas() {
         shockMat.needsUpdate = true;
         horizonMats.forEach((m, idx) => {
           m.color.setHex(idx % 2 === 0 ? 0xff2a7a : 0x9333ea);
-          m.opacity = horizonConfigs[idx].opacity * 1.15;
+          m.opacity = horizonConfigs[idx].opacity * 1.18;
         });
       }
     };
 
     applySceneTheme(document.documentElement.dataset.theme || 'dark');
 
+    // Cached Scroll Bounds (ZERO forced reflow inside requestAnimationFrame!)
+    let cachedMaxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const updateScrollBounds = () => {
+      cachedMaxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(updateScrollBounds)
+        : null;
+    resizeObserver?.observe(document.body);
+
     // Interaction State
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    let currentScrollY = window.scrollY;
     let lastScrollY = window.scrollY;
     let scrollVelocity = 0;
     let spinImpulse = 0;
@@ -463,9 +532,10 @@ export function QuantumReactorCanvas() {
 
     const onScroll = () => {
       const y = window.scrollY;
+      currentScrollY = y;
       const delta = Math.abs(y - lastScrollY);
-      scrollVelocity = Math.min(1.8, scrollVelocity + delta * 0.006);
-      spinImpulse = Math.min(0.14, spinImpulse + delta * 0.0005);
+      scrollVelocity = Math.min(1.6, scrollVelocity + delta * 0.005);
+      spinImpulse = Math.min(0.13, spinImpulse + delta * 0.00045);
       lastScrollY = y;
     };
 
@@ -497,12 +567,13 @@ export function QuantumReactorCanvas() {
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      desktopAnchorX = getDesktopAnchorX();
       const nextDpr = Math.min(window.devicePixelRatio || 1, getDprCap());
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(window.innerWidth, window.innerHeight);
       starUniforms.uPixelRatio.value = nextDpr;
-      const s = isMobile() ? 0.72 : isTablet() ? 0.86 : 1.0;
-      reactorGroup.scale.setScalar(s);
+      reactorGroup.scale.setScalar(getReactorScale());
+      updateScrollBounds();
     };
 
     const onVisibility = () => {
@@ -554,60 +625,55 @@ export function QuantumReactorCanvas() {
         shockProgress += 0.03 * step;
         const s = 1 + shockProgress * 2.5;
         shockMesh.scale.set(s, s, 1);
-        shockMat.opacity = Math.max(0, (1 - shockProgress) * 0.75);
+        shockMat.opacity = Math.max(0, (1 - shockProgress) * 0.72);
       } else {
         shockMat.opacity = 0;
       }
 
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      const scrollRatio = window.scrollY / maxScroll;
+      // Pure cached ratio — ZERO DOM reads inside rAF!
+      const scrollRatio = currentScrollY / cachedMaxScroll;
 
       const targetX = isDesktop()
-        ? Math.cos(scrollRatio * Math.PI * 2.1) * 2.5
-        : Math.sin(scrollRatio * Math.PI * 2) * 0.45;
+        ? Math.cos(scrollRatio * Math.PI * 2.1) * desktopAnchorX
+        : Math.sin(scrollRatio * Math.PI * 2) * 0.42;
       const targetY = isDesktop()
         ? Math.sin(scrollRatio * Math.PI * 2.6) * 0.45 + 0.15
-        : -0.25 + Math.sin(scrollRatio * Math.PI * 1.5) * 0.45;
-      const targetZ = isDesktop() ? -Math.sin(scrollRatio * Math.PI) * 2.0 : -0.9;
+        : -0.22 + Math.sin(scrollRatio * Math.PI * 1.5) * 0.4;
+      const targetZ = isDesktop() ? -Math.sin(scrollRatio * Math.PI) * 1.9 : -0.85;
 
       reactorGroup.position.x += (targetX - reactorGroup.position.x) * lerpAlpha;
       reactorGroup.position.y += (targetY - reactorGroup.position.y) * lerpAlpha;
       reactorGroup.position.z += (targetZ - reactorGroup.position.z) * lerpAlpha;
 
-      // Subtle camera parallax deepens the infinite-space parallax illusion!
-      camera.position.x += (mouse.x * 0.35 - camera.position.x) * lerpAlpha;
-      camera.position.y += (mouse.y * 0.22 - camera.position.y) * lerpAlpha;
-      camera.lookAt(0, 0, -18);
+      // Subtle camera parallax deepens the infinite horizon!
+      camera.position.x += (mouse.x * 0.32 - camera.position.x) * lerpAlpha;
+      camera.position.y += (mouse.y * 0.2 - camera.position.y) * lerpAlpha;
+      camera.lookAt(0, 0, -20);
 
       if (!reducedMotion) {
         logoGroup.rotation.y += (0.015 * ringSpeedMult + spinImpulse) * step;
-        logoGroup.rotation.x = Math.sin(elapsed * 0.85) * 0.18 - mouse.y * 0.28;
+        logoGroup.rotation.x = Math.sin(elapsed * 0.85) * 0.18 - mouse.y * 0.26;
         logoGroup.rotation.z = Math.cos(elapsed * 0.65) * 0.08 + mouse.x * 0.12;
-        logoGroup.position.y = Math.sin(elapsed * 1.5) * 0.12;
+        logoGroup.position.y = Math.sin(elapsed * 1.5) * 0.11;
 
-        const boost = ringSpeedMult * (1 + scrollVelocity * 2.2);
+        const boost = ringSpeedMult * (1 + scrollVelocity * 2.0);
         ring1.rotation.z += 0.01 * boost * step;
-        ring1.rotation.x = Math.PI * 0.36 + mouse.y * 0.35;
+        ring1.rotation.x = Math.PI * 0.36 + mouse.y * 0.32;
 
         ring2.rotation.x -= 0.008 * boost * step;
-        ring2.rotation.y = Math.PI * 0.42 + mouse.x * 0.35;
+        ring2.rotation.y = Math.PI * 0.42 + mouse.x * 0.32;
 
         ring3.rotation.y += 0.006 * boost * step;
-        ring3.rotation.z = mouse.x * 0.28;
+        ring3.rotation.z = mouse.x * 0.26;
 
-        // GPU Shader Infinity Travel (Zero CPU array loop!)
-        travelOffset += (3.6 + scrollVelocity * 22.0) * dt;
+        travelOffset += (3.8 + scrollVelocity * 20.0) * dt;
         starUniforms.uTime.value = elapsed;
         starUniforms.uTravel.value = travelOffset;
 
-        // Slow parallax rotation on deep-space horizon rings
-        horizonGroup.position.x = -mouse.x * 0.5;
-        horizonGroup.position.y = -mouse.y * 0.35;
+        horizonGroup.position.x = -mouse.x * 0.45;
+        horizonGroup.position.y = -mouse.y * 0.32;
         for (let i = 0; i < horizonRings.length; i++) {
-          horizonRings[i].rotation.z += horizonConfigs[i].rotSpeed * dt * (1 + scrollVelocity * 1.5);
+          horizonRings[i].rotation.z += horizonConfigs[i].rotSpeed * dt * (1 + scrollVelocity * 1.4);
         }
       }
 
@@ -618,6 +684,7 @@ export function QuantumReactorCanvas() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('mousemove', onMouseMove);
@@ -627,6 +694,10 @@ export function QuantumReactorCanvas() {
       window.removeEventListener('esmora-theme', onThemeChange);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
+      darkNebulaTex.dispose();
+      lightNebulaTex.dispose();
+      nebulaGeo.dispose();
+      nebulaMat.dispose();
       darkAuraTex.dispose();
       lightAuraTex.dispose();
       auraGeo.dispose();

@@ -36,21 +36,39 @@ export function Navbar({
   const [soundOn, setSoundOn] = useState(true);
 
   useEffect(() => {
+    let lastScrolled = window.scrollY > 36;
+    setScrolled(lastScrolled);
+
     const onScroll = () => {
-      setScrolled(window.scrollY > 36);
-      const scrollPos = window.scrollY + 180;
-      let current = '';
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= scrollPos) {
-          current = `#${id}`;
-        }
+      const next = window.scrollY > 36;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
       }
-      setActiveSection(current);
     };
-    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+
+    // Zero-reflow IntersectionObserver for active section highlight (no offsetTop thrashing!)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.id) {
+            setActiveSection(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: '-32% 0px -55% 0px', threshold: 0 }
+    );
+
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {

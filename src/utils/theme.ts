@@ -27,7 +27,7 @@ export function applyThemeToDom(theme: ThemeMode, persist = true): void {
 
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.content = theme === 'light' ? '#EFEAF6' : '#040208';
+    themeColorMeta.content = theme === 'light' ? '#F8F6FA' : '#040208';
   }
 
   if (persist) {
