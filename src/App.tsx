@@ -27,6 +27,21 @@ const QuantumReactorCanvas = lazy(() =>
   }))
 );
 
+const CRAWLER_UA_RE =
+  /bot|crawl|spider|slurp|lighthouse|pagespeed|inspectiontool|googleother|headlesschrome|bingpreview|whatsapp|facebookexternalhit|twitterbot|applebot|yandex|duckduck|perplexity|gptbot|oai-searchbot/i;
+
+function shouldPlayInitialSplash(isServicePage: boolean): boolean {
+  if (isServicePage || typeof window === 'undefined') return false;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  if (navigator.webdriver || CRAWLER_UA_RE.test(navigator.userAgent || '')) return false;
+  try {
+    if (window.sessionStorage.getItem('esmora-intro-seen') === '1') return false;
+  } catch {
+    // Ignore storage restriction errors
+  }
+  return true;
+}
+
 export function App() {
   const [lang, setLang] = useState<Language>(() => {
     const saved = window.localStorage.getItem('esmora-lang');
@@ -38,7 +53,9 @@ export function App() {
   );
   const activeServicePage = findSeoServicePage(pathname);
 
-  const [showSplash, setShowSplash] = useState<boolean>(() => !activeServicePage);
+  const [showSplash, setShowSplash] = useState<boolean>(() =>
+    shouldPlayInitialSplash(Boolean(activeServicePage))
+  );
   const [splashKey, setSplashKey] = useState(0);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [aiOpenRequest, setAiOpenRequest] = useState(false);
@@ -110,6 +127,11 @@ export function App() {
   }, []);
 
   const handleSplashComplete = useCallback(() => {
+    try {
+      window.sessionStorage.setItem('esmora-intro-seen', '1');
+    } catch {
+      // Ignore storage restriction errors
+    }
     setShowSplash(false);
   }, []);
 
@@ -190,7 +212,11 @@ export function App() {
             <HeroSection hero={content.hero} stats={content.stats} lang={lang} />
             <AboutSection about={content.about} lang={lang} />
             <BespokeComparisonSlider lang={lang} />
-            <CapabilitiesSection section={content.capabilitiesSection} />
+            <CapabilitiesSection
+              section={content.capabilitiesSection}
+              lang={lang}
+              onNavigate={navigateTo}
+            />
             <CompletedProjectsSection section={content.completedSection} lang={lang} />
             <UpcomingRoadmapSection section={content.upcomingSection} />
             <ScopeEstimatorSection lang={lang} />

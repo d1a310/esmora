@@ -155,19 +155,21 @@ function buildHomeStaticMarkup() {
           <h1>ESMORA Yazılım — Kayseri Web Tasarım, Özel Web Sitesi, E-Ticaret, Mobil Uygulama &amp; SaaS Stüdyosu</h1>
           <p>Kayseri merkezli bağımsız yazılım stüdyosu ESMORA Yazılım; sıfır hazır şablonla yüksek hızlı kurumsal web siteleri, özel e-ticaret platformları, iOS &amp; Android mobil uygulamalar ve ölçeklenebilir bulut SaaS sistemleri geliştirir.</p>
         </header>
-        <section>
-          <h2>Hizmetlerimiz</h2>
-          <ul>
-          ${serviceLinks}
-          </ul>
-        </section>
-        <section>
-          <h2>Canlı Referans Projelerimiz</h2>
-          <ul>
-            <li><a href="https://www.tugonxgaming.com/">TUGON-X BİLGİSAYAR (Kayseri)</a> — Sıfır &amp; 2. El Toplama PC Mağazası, İnteraktif PC Sihirbazı, Canlı Redis Stok Paneli &amp; WhatsApp Sepet</li>
-            <li><a href="https://www.twinsled.com.tr/">TwinsLED (Kayseri)</a> — 3D WebGL Açılışlı Özel Neon &amp; LED Tasarım Stüdyosu ve E-Ticaret</li>
-          </ul>
-        </section>
+        <main>
+          <section>
+            <h2>Hizmetlerimiz</h2>
+            <ul>
+            ${serviceLinks}
+            </ul>
+          </section>
+          <section>
+            <h2>Canlı Referans Projelerimiz</h2>
+            <ul>
+              <li><a href="https://www.tugonxgaming.com/">TUGON-X BİLGİSAYAR (Kayseri)</a> — Sıfır &amp; 2. El Toplama PC Mağazası, İnteraktif PC Sihirbazı, Canlı Redis Stok Paneli &amp; WhatsApp Sepet</li>
+              <li><a href="https://www.twinsled.com.tr/">TwinsLED (Kayseri)</a> — 3D WebGL Açılışlı Özel Neon &amp; LED Tasarım Stüdyosu ve E-Ticaret</li>
+            </ul>
+          </section>
+        </main>
         <footer>
           <p>Kayseri, Türkiye • Telefon &amp; WhatsApp: <a href="tel:+905533694517">0553 369 45 17</a> • E-posta: <a href="mailto:isaa.aslannn@gmail.com">isaa.aslannn@gmail.com</a> • Instagram: <a href="https://www.instagram.com/esmora.tech/">@esmora.tech</a></p>
         </footer>
@@ -234,12 +236,16 @@ function buildServiceJsonLd(page) {
         url,
         provider: {
           '@type': 'ProfessionalService',
+          '@id': `${SITE_ORIGIN}/#organization`,
           name: 'ESMORA Yazılım',
           url: `${SITE_ORIGIN}/`,
+          logo: `${SITE_ORIGIN}/icon-512x512.png`,
+          image: `${SITE_ORIGIN}/og-cover.jpg`,
           telephone: '+90-553-369-45-17',
           address: {
             '@type': 'PostalAddress',
             addressLocality: 'Kayseri',
+            addressRegion: 'Kayseri',
             addressCountry: 'TR',
           },
         },

@@ -1,14 +1,32 @@
 import { useRef } from 'react';
 import type { MouseEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Globe, Layers, Smartphone } from 'lucide-react';
+import { ArrowUpRight, Check, Globe, Layers, Smartphone } from 'lucide-react';
 import { ScrambleText } from './ScrambleText';
 import { soundEngine } from '../utils/soundEngine';
-import type { CapabilityItem, SiteContent } from '../data/esmoraData';
+import type { CapabilityItem, Language, SiteContent } from '../data/esmoraData';
 
 interface CapabilitiesSectionProps {
   section: SiteContent['capabilitiesSection'];
+  lang?: Language;
+  onNavigate?: (path: string) => void;
 }
+
+const CAPABILITY_ROUTES: Record<
+  string,
+  { path: string; trLabel: string; enLabel: string }[]
+> = {
+  'cap-web': [
+    { path: '/kayseri-web-tasarim', trLabel: 'Kayseri Web Tasarım', enLabel: 'Kayseri Web Design' },
+    { path: '/e-ticaret-yazilimi', trLabel: 'E-Ticaret Yazılımı', enLabel: 'E-Commerce Systems' },
+  ],
+  'cap-mobile': [
+    { path: '/mobil-uygulama', trLabel: 'Mobil Uygulama Detayları', enLabel: 'Mobile App Details' },
+  ],
+  'cap-saas': [
+    { path: '/saas-yazilim', trLabel: 'SaaS & Özel Yazılım', enLabel: 'SaaS & Custom Software' },
+  ],
+};
 
 const ICON_MAP: Record<CapabilityItem['icon'], typeof Globe> = {
   globe: Globe,
@@ -19,9 +37,13 @@ const ICON_MAP: Record<CapabilityItem['icon'], typeof Globe> = {
 function ExplodingHoloCard({
   item,
   deliverablesLabel,
+  lang,
+  onNavigate,
 }: {
   item: CapabilityItem;
   deliverablesLabel: string;
+  lang: Language;
+  onNavigate?: (path: string) => void;
 }) {
   const chassisRef = useRef<HTMLDivElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
@@ -151,23 +173,51 @@ function ExplodingHoloCard({
         <div
           ref={botPlaneRef}
           style={{ transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }}
-          className="relative z-20 mt-6 flex flex-wrap gap-1.5"
+          className="relative z-20 mt-6 space-y-4"
         >
-          {item.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[11px] text-white/90"
-            >
-              {tech}
-            </span>
-          ))}
+          <div className="flex flex-wrap gap-1.5">
+            {item.stack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[11px] text-white/90"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          {CAPABILITY_ROUTES[item.id] && (
+            <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+              {CAPABILITY_ROUTES[item.id].map((route) => (
+                <a
+                  key={route.path}
+                  href={route.path}
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      soundEngine.playClick();
+                      onNavigate(route.path);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#ff2a7a]/35 bg-[#ff2a7a]/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-pink-100 transition-colors hover:border-[#ff2a7a] hover:bg-[#ff2a7a]/20 hover:text-white"
+                >
+                  <span>{lang === 'tr' ? route.trLabel : route.enLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#ff75b5]" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export function CapabilitiesSection({ section }: CapabilitiesSectionProps) {
+export function CapabilitiesSection({
+  section,
+  lang = 'tr',
+  onNavigate,
+}: CapabilitiesSectionProps) {
   return (
     <section id="capabilities" className="relative z-10 overflow-x-clip py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -201,6 +251,8 @@ export function CapabilitiesSection({ section }: CapabilitiesSectionProps) {
               <ExplodingHoloCard
                 item={item}
                 deliverablesLabel={section.deliverablesLabel}
+                lang={lang}
+                onNavigate={onNavigate}
               />
             </motion.div>
           ))}

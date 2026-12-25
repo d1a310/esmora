@@ -120,7 +120,7 @@ export function IntroSplash({ onComplete, skipLabel = 'Geç' }: IntroSplashProps
     window.addEventListener('keydown', onKey);
 
     const start = performance.now();
-    const duration = 1850;
+    const duration = 1500;
     let rafId = 0;
 
     // Update counter via DOM ref (Zero React re-renders during intro!)
@@ -140,13 +140,13 @@ export function IntroSplash({ onComplete, skipLabel = 'Geç' }: IntroSplashProps
     const unlockTimer = window.setTimeout(() => {
       if (rpmRef.current) rpmRef.current.textContent = '100%';
       setStage('unlock');
-    }, 1950);
+    }, 1600);
 
     const finishTimer = window.setTimeout(() => {
       setStage('done');
       document.body.style.overflow = '';
       onComplete();
-    }, 2800);
+    }, 2350);
 
     return () => {
       cancelAnimationFrame(rafId);
