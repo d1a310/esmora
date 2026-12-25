@@ -27,7 +27,7 @@ export function applyThemeToDom(theme: ThemeMode, persist = true): void {
 
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.content = theme === 'light' ? '#f5f3ef' : '#09090b';
+    themeColorMeta.content = theme === 'light' ? '#F8F6FA' : '#040208';
   }
 
   if (persist) {
@@ -39,4 +39,14 @@ export function applyThemeToDom(theme: ThemeMode, persist = true): void {
   }
 
   window.dispatchEvent(new CustomEvent<ThemeMode>('esmora-theme', { detail: theme }));
+}
+
+// Instant zero-stall theme switch (avoids full-viewport WebGL ViewTransition bitmap freeze)
+export function transitionTheme(
+  nextTheme: ThemeMode,
+  onApplyState: (t: ThemeMode) => void,
+  _origin?: { x: number; y: number }
+): void {
+  applyThemeToDom(nextTheme, true);
+  onApplyState(nextTheme);
 }

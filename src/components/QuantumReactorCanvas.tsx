@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import type { BrandWorldKey } from '../data/seoPages';
 
 const STAR_VERTEX_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uTravel;
   uniform float uPixelRatio;
+  uniform float uSizeScale;
   uniform float uLightMix;
 
   attribute float aScale;
@@ -18,11 +18,14 @@ const STAR_VERTEX_SHADER = /* glsl */ `
 
   void main() {
     vec3 pos = position;
+
+    // 100% GPU infinite z-wrap cosmos (-92.0 -> +12.0 = 104 units of deep perspective!)
     float zSpan = 104.0;
     float wrappedZ = mod(pos.z + uTravel + 92.0, zSpan) - 92.0;
     pos.z = wrappedZ;
 
-    float angle = uTime * 0.014 + (wrappedZ * 0.0028);
+    // Subtle cosmic spiral drift proportional to depth
+    float angle = uTime * 0.022 + (wrappedZ * 0.0038);
     float s = sin(angle);
     float c = cos(angle);
     pos.xy = mat2(c, -s, s, c) * pos.xy;
@@ -31,12 +34,13 @@ const STAR_VERTEX_SHADER = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float depth = -mvPosition.z;
-    float ptSize = (aScale * uPixelRatio) * (19.0 / max(depth, 3.0));
-    gl_PointSize = clamp(ptSize, 1.0, 7.0);
+    float ptSize = (aScale * uSizeScale * uPixelRatio) * (23.0 / max(depth, 2.8));
+    gl_PointSize = clamp(ptSize, 1.2, 9.5);
 
-    float farFade = smoothstep(-92.0, -38.0, wrappedZ);
-    float nearFade = 1.0 - smoothstep(1.0, 11.0, wrappedZ);
-    float twinkle = 0.78 + 0.22 * sin(uTime * 1.35 + aPhase);
+    // Silky fade-in out of infinite distance & smooth exit before camera plane
+    float farFade = smoothstep(-92.0, -40.0, wrappedZ);
+    float nearFade = 1.0 - smoothstep(1.5, 11.5, wrappedZ);
+    float twinkle = 0.74 + 0.26 * sin(uTime * 1.85 + aPhase);
 
     vColor = mix(aDarkColor, aLightColor, uLightMix);
     vAlpha = farFade * nearFade * twinkle;
@@ -52,456 +56,30 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     vec2 uv = gl_PointCoord - vec2(0.5);
     float d = length(uv);
     if (d > 0.5) discard;
-    float spark = pow(smoothstep(0.5, 0.05, d), 1.8);
+
+    float core = smoothstep(0.5, 0.04, d);
+    float spark = pow(core, 1.7);
     gl_FragColor = vec4(vColor, spark * vAlpha * uOpacity);
   }
 `;
 
-// Authentic Brand-World Palettes — Default ESMORA matches the real Brushed Titanium + Jewel Fuchsia-Rose logo
-const BRAND_PALETTES: Record<
-  BrandWorldKey,
-  { fold: number; emissive: number; specularRim: number; keyLight: number; rimLight: number }
-> = {
-  esmora: {
-    fold: 0xe61c7c,
-    emissive: 0xc81268,
-    specularRim: 0xffcce6,
-    keyLight: 0xffeef6,
-    rimLight: 0xf43f94,
-  },
-  twinsled: {
-    fold: 0xff2a85,
-    emissive: 0xd91668,
-    specularRim: 0xd8f4ff,
-    keyLight: 0xf4f8ff,
-    rimLight: 0x38bdf8,
-  },
-  tugonx: {
-    fold: 0xff4500,
-    emissive: 0xd63600,
-    specularRim: 0xffd2b3,
-    keyLight: 0xfff4eb,
-    rimLight: 0xff6b2c,
-  },
-  chetrefyl: {
-    fold: 0xc88a52,
-    emissive: 0x8f592a,
-    specularRim: 0xf7e7d4,
-    keyLight: 0xfff8ee,
-    rimLight: 0xd49b66,
-  },
-  business: {
-    fold: 0x0ea5e9,
-    emissive: 0x0284c7,
-    specularRim: 0xd4f3ff,
-    keyLight: 0xf2faff,
-    rimLight: 0x10b981,
-  },
-};
-
-// Procedural 512x512 Brushed Satin Titanium + Pearl Rose-Chrome Wingtip PBR Textures
-function createBrushedTitaniumMaps(): {
-  albedoDark: THREE.CanvasTexture;
-  albedoLight: THREE.CanvasTexture;
-  roughness: THREE.CanvasTexture;
-  bump: THREE.CanvasTexture;
-} {
-  const size = 512;
-
-  const makeAlbedo = (isLight: boolean) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      // U runs from folded spine (left = 0) to needle wingtip (right = 1)
-      const grad = ctx.createLinearGradient(0, 0, size, 0);
-      if (isLight) {
-        grad.addColorStop(0.0, '#1f1924');
-        grad.addColorStop(0.22, '#3d3646');
-        grad.addColorStop(0.55, '#726b7c');
-        grad.addColorStop(0.78, '#b58ca4');
-        grad.addColorStop(0.93, '#e89ec2');
-        grad.addColorStop(1.0, '#ffd4ea');
-      } else {
-        grad.addColorStop(0.0, '#2a2230');
-        grad.addColorStop(0.2, '#4e4858');
-        grad.addColorStop(0.52, '#8b8596');
-        grad.addColorStop(0.76, '#c79cb5');
-        grad.addColorStop(0.92, '#f2a4ca');
-        grad.addColorStop(1.0, '#ffe0f0');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      // Subtle vertical bevel darkening toward inner/outer edges (V = 0 and V = 1)
-      const vGrad = ctx.createLinearGradient(0, 0, 0, size);
-      vGrad.addColorStop(0.0, 'rgba(18, 12, 22, 0.34)');
-      vGrad.addColorStop(0.22, 'rgba(255, 255, 255, 0.08)');
-      vGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
-      vGrad.addColorStop(0.78, 'rgba(255, 255, 255, 0.04)');
-      vGrad.addColorStop(1.0, 'rgba(18, 12, 22, 0.38)');
-      ctx.fillStyle = vGrad;
-      ctx.fillRect(0, 0, size, size);
-
-      // Authentic horizontal brushed-metal micro-streaks
-      for (let i = 0; i < 1400; i++) {
-        const y = (i * 137.5) % size;
-        const alpha = 0.025 + ((i * 29) % 100) / 1600;
-        ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(12,8,16,${alpha})`;
-        ctx.fillRect(0, y, size, 1);
-      }
+function createRadialTexture(stops: [number, string][]): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+    for (const [offset, color] of stops) {
+      grad.addColorStop(offset, color);
     }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    return tex;
-  };
-
-  const makeBrushGray = (base: number, variance: number) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = `rgb(${base},${base},${base})`;
-      ctx.fillRect(0, 0, size, size);
-      for (let i = 0; i < 1800; i++) {
-        const y = (i * 73.13) % size;
-        const delta = Math.sin(i * 1.9) * variance;
-        const v = Math.max(0, Math.min(255, Math.round(base + delta)));
-        ctx.fillStyle = `rgb(${v},${v},${v})`;
-        ctx.fillRect(0, y, size, 1);
-      }
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    return tex;
-  };
-
-  return {
-    albedoDark: makeAlbedo(false),
-    albedoLight: makeAlbedo(true),
-    roughness: makeBrushGray(66, 26),
-    bump: makeBrushGray(128, 42),
-  };
-}
-
-// Bespoke Studio Softbox Reflection Rig (Automotive/Jewelry Lightformers for Crisp Curved Speculars)
-function buildStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b0910);
-
-  const addPanel = (
-    w: number,
-    h: number,
-    color: number,
-    pos: [number, number, number],
-    lookAt: [number, number, number] = [0, 0, 0]
-  ) => {
-    const geo = new THREE.PlaneGeometry(w, h);
-    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(...pos);
-    mesh.lookAt(...lookAt);
-    envScene.add(mesh);
-    return { geo, mat };
-  };
-
-  const disposables = [
-    // Overhead cool-silver gallery strip (creates long gliding highlight across titanium wings)
-    addPanel(16, 4.5, 0xffffff, [0, 9.5, 4]),
-    // Upper-left crisp pearl softbox
-    addPanel(10, 9, 0xffeef7, [-9.5, 4.5, 6]),
-    // Right jewel fuchsia-rose sculptural reflection panel
-    addPanel(11, 10, 0xff3b94, [10, 1.2, 5.5]),
-    // Lower-right soft blush-chrome fill panel
-    addPanel(12, 5, 0xf7a8ce, [4, -8.5, 5]),
-    // Rear rim strip for crisp silhouette separation during 3D rotation
-    addPanel(14, 6, 0x9b8db8, [-5, 2, -10]),
-  ];
-
-  const target = pmrem.fromScene(envScene, 0.035);
-  disposables.forEach(({ geo, mat }) => {
-    geo.dispose();
-    mat.dispose();
-  });
-  pmrem.dispose();
-  return target;
-}
-
-interface WingSpec {
-  outer: [number, number, number][];
-  inner: [number, number, number][];
-  thickness: number;
-  camber: number;
-  segsU?: number;
-  segsV?: number;
-}
-
-// Parametric Closed-Manifold Sculpted Airfoil Ribbon Lofting (Knife-Edge Wingtips + True 3D Camber!)
-function buildLoftedWing(spec: WingSpec): THREE.BufferGeometry {
-  const segsU = spec.segsU ?? 44;
-  const segsV = spec.segsV ?? 18;
-  const outerCurve = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(...spec.outer[0]),
-    new THREE.Vector3(...spec.outer[1]),
-    new THREE.Vector3(...spec.outer[2]),
-    new THREE.Vector3(...spec.outer[3])
-  );
-  const innerCurve = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(...spec.inner[0]),
-    new THREE.Vector3(...spec.inner[1]),
-    new THREE.Vector3(...spec.inner[2]),
-    new THREE.Vector3(...spec.inner[3])
-  );
-
-  const ringStride = segsV + 1;
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-
-  const pOuter = new THREE.Vector3();
-  const pInner = new THREE.Vector3();
-  const mid = new THREE.Vector3();
-  const halfChord = new THREE.Vector3();
-  const tangent = new THREE.Vector3();
-  const normal = new THREE.Vector3();
-  const pt = new THREE.Vector3();
-
-  for (let i = 0; i <= segsU; i++) {
-    const t = i / segsU;
-    outerCurve.getPoint(t, pOuter);
-    innerCurve.getPoint(t, pInner);
-
-    mid.addVectors(pOuter, pInner).multiplyScalar(0.5);
-    halfChord.subVectors(pOuter, pInner).multiplyScalar(0.5);
-
-    // Local forward surface normal derived from sweep tangent × chord
-    const tNext = Math.min(1, t + 0.015);
-    const tPrev = Math.max(0, t - 0.015);
-    const mNext = outerCurve
-      .getPoint(tNext)
-      .add(innerCurve.getPoint(tNext))
-      .multiplyScalar(0.5);
-    const mPrev = outerCurve
-      .getPoint(tPrev)
-      .add(innerCurve.getPoint(tPrev))
-      .multiplyScalar(0.5);
-    tangent.subVectors(mNext, mPrev).normalize();
-
-    normal.crossVectors(tangent, halfChord);
-    if (normal.lengthSq() < 1e-6) {
-      normal.set(0, 0, 1);
-    } else {
-      normal.normalize();
-      if (normal.z < 0) normal.negate();
-    }
-
-    // Taper smoothly at the spine root (t→0) and razor-thin knife edge at the tip (t→1)
-    const rootEase = Math.min(1, t / 0.1);
-    const tipEase = Math.max(0.008, Math.pow(Math.max(0, 1 - t), 0.72));
-    const localHalfThick = spec.thickness * (0.28 + 0.72 * rootEase) * tipEase;
-    const localCamber = spec.camber * Math.sin(t * Math.PI);
-
-    for (let j = 0; j <= segsV; j++) {
-      const vFrac = j / segsV;
-      const theta = vFrac * Math.PI * 2;
-      const s = Math.cos(theta); // +1 = outer edge, -1 = inner edge
-      const w = Math.sin(theta); // +1 = front face, -1 = back face
-
-      // Lenticular aerospace blade cross-section: crisp sculpted edges + arched metallic crown
-      const edgeProfile = Math.sign(w) * Math.pow(Math.abs(w), 0.78);
-      const archOffset = localCamber * (1 - s * s);
-      const depthOffset = edgeProfile * localHalfThick + archOffset;
-
-      pt.copy(mid)
-        .addScaledVector(halfChord, s)
-        .addScaledVector(normal, depthOffset);
-
-      positions.push(pt.x, pt.y, pt.z);
-      // Map UV cleanly so brushed steel runs along t and soft edge shading wraps symmetrically
-      uvs.push(t, (s + 1) * 0.5);
-    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
   }
-
-  for (let i = 0; i < segsU; i++) {
-    for (let j = 0; j < segsV; j++) {
-      const a = i * ringStride + j;
-      const b = (i + 1) * ringStride + j;
-      const c = (i + 1) * ringStride + (j + 1);
-      const d = i * ringStride + (j + 1);
-      indices.push(a, d, b);
-      indices.push(b, d, c);
-    }
-  }
-
-  // Watertight outward-facing root cap at t = 0
-  const rootCenterIdx = positions.length / 3;
-  outerCurve.getPoint(0, pOuter);
-  innerCurve.getPoint(0, pInner);
-  mid.addVectors(pOuter, pInner).multiplyScalar(0.5);
-  positions.push(mid.x, mid.y, mid.z);
-  uvs.push(0, 0.5);
-  for (let j = 0; j < segsV; j++) {
-    indices.push(rootCenterIdx, j + 1, j);
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-// Sculpted ESMORA "E" — Faithful 3-Wing Folded Titanium Architecture + Liquid Magenta Inner Folds
-function buildEsmoraSculptureGeometries(): {
-  titaniumWings: THREE.BufferGeometry[];
-  anodizedFolds: THREE.BufferGeometry[];
-  specularFilaments: THREE.TubeGeometry[];
-} {
-  // 1. TOP SAIL WING (Tallest, dramatic sweeping crown to razor upper-right point)
-  const topWing = buildLoftedWing({
-    outer: [
-      [-1.12, -0.34, -0.1],
-      [-0.98, 0.78, -0.02],
-      [-0.14, 1.22, 0.08],
-      [1.22, 1.24, 0.14],
-    ],
-    inner: [
-      [-1.04, -0.44, -0.06],
-      [-0.64, 0.34, 0.03],
-      [0.34, 0.44, 0.12],
-      [1.22, 1.24, 0.14],
-    ],
-    thickness: 0.14,
-    camber: 0.18,
-  });
-
-  // 2. CENTER LEAF WING (Shorter, tucked gracefully forward-upward)
-  const centerWing = buildLoftedWing({
-    outer: [
-      [-1.1, -0.5, 0.06],
-      [-0.76, 0.22, 0.24],
-      [0.06, 0.36, 0.26],
-      [0.78, 0.3, 0.16],
-    ],
-    inner: [
-      [-1.04, -0.6, 0.08],
-      [-0.52, -0.24, 0.2],
-      [0.2, -0.14, 0.22],
-      [0.78, 0.3, 0.16],
-    ],
-    thickness: 0.13,
-    camber: 0.15,
-  });
-
-  // 3. BOTTOM COUNTER-SWEEP WING (Continuous rounded C-spine looping into sweeping lower-right tail)
-  const bottomWing = buildLoftedWing({
-    outer: [
-      [-1.06, -0.48, 0.08],
-      [-0.62, -0.44, 0.13],
-      [0.08, -0.7, 0.14],
-      [1.1, -1.08, 0.06],
-    ],
-    inner: [
-      [-1.14, -0.64, -0.02],
-      [-0.98, -1.22, -0.08],
-      [0.12, -1.24, -0.04],
-      [1.1, -1.08, 0.06],
-    ],
-    thickness: 0.14,
-    camber: 0.16,
-  });
-
-  // 4. ANODIZED FUCHSIA-ROSE INNER FOLDS (Exact crevices & bevel walls from esmora-e-3d.webp!)
-  // 4a. Left-upper inner crimson-rose fold tucked along the Top Sail arch
-  const topInnerFold = buildLoftedWing({
-    outer: [
-      [-1.18, -0.34, -0.14],
-      [-1.04, 0.56, -0.1],
-      [-0.3, 0.68, -0.04],
-      [0.98, 1.0, 0.04],
-    ],
-    inner: [
-      [-1.1, -0.46, -0.1],
-      [-0.7, 0.16, -0.06],
-      [0.24, 0.32, 0.02],
-      [0.98, 1.0, 0.04],
-    ],
-    thickness: 0.085,
-    camber: 0.06,
-    segsU: 36,
-    segsV: 14,
-  });
-
-  // 4b. Iconic glowing anodized magenta bevel scoop right below the Center Leaf Wing
-  const centerUnderFold = buildLoftedWing({
-    outer: [
-      [-1.02, -0.54, 0.1],
-      [-0.46, -0.24, 0.21],
-      [0.22, -0.15, 0.22],
-      [0.76, 0.28, 0.15],
-    ],
-    inner: [
-      [-0.96, -0.62, 0.08],
-      [-0.36, -0.44, 0.17],
-      [0.34, -0.34, 0.17],
-      [0.76, 0.28, 0.15],
-    ],
-    thickness: 0.095,
-    camber: 0.09,
-    segsU: 36,
-    segsV: 14,
-  });
-
-  // 4c. Lower S-ribbon fold bridging the spine into the bottom counter-sweep
-  const bottomInnerFold = buildLoftedWing({
-    outer: [
-      [-1.02, -0.44, 0.16],
-      [-0.52, -0.39, 0.24],
-      [0.06, -0.66, 0.22],
-      [0.92, -1.04, 0.09],
-    ],
-    inner: [
-      [-1.04, -0.56, 0.13],
-      [-0.56, -0.54, 0.19],
-      [0.04, -0.82, 0.17],
-      [0.92, -1.04, 0.09],
-    ],
-    thickness: 0.072,
-    camber: 0.07,
-    segsU: 34,
-    segsV: 12,
-  });
-
-  // 5. Razor-fine white-rose specular rim filaments catching light on the iconic curved folds
-  const centerFilamentCurve = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(-0.78, -0.5, 0.17),
-    new THREE.Vector3(-0.28, -0.42, 0.25),
-    new THREE.Vector3(0.32, -0.32, 0.25),
-    new THREE.Vector3(0.74, 0.25, 0.18)
-  );
-  const topCreaseCurve = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(-1.14, -0.24, -0.08),
-    new THREE.Vector3(-1.02, 0.34, -0.02),
-    new THREE.Vector3(-0.68, 0.64, 0.03),
-    new THREE.Vector3(-0.18, 0.52, 0.07)
-  );
-  const specularFilaments = [
-    new THREE.TubeGeometry(centerFilamentCurve, 40, 0.013, 8, false),
-    new THREE.TubeGeometry(topCreaseCurve, 32, 0.011, 8, false),
-  ];
-
-  return {
-    titaniumWings: [topWing, centerWing, bottomWing],
-    anodizedFolds: [topInnerFold, centerUnderFold, bottomInnerFold],
-    specularFilaments,
-  };
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export function QuantumReactorCanvas() {
@@ -512,37 +90,31 @@ export function QuantumReactorCanvas() {
     if (!container) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const lowEndDevice =
-      (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2) ||
-      (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2);
-
-    if (lowEndDevice) return;
-
     const isMobile = () => window.innerWidth < 768;
     const isTablet = () => window.innerWidth >= 768 && window.innerWidth < 1024;
     const isDesktop = () => window.innerWidth >= 1024;
 
+    // Smart DPR cap across 320px phones through 4K ultrawide displays (prevents 18MP GPU choke!)
     const getDprCap = () => {
       const w = window.innerWidth;
-      if (w < 768) return 1.25;
-      if (w < 1024) return 1.35;
-      if (w >= 1920) return 1.35;
-      return 1.5;
+      if (w < 768) return 1.15;
+      if (w < 1024) return 1.25;
+      if (w >= 1920) return 1.25;
+      return 1.4;
     };
 
-    const getSculptureScale = () => {
+    const getReactorScale = () => {
       const w = window.innerWidth;
-      if (w < 768) return Math.max(0.62, Math.min(0.8, w / 490));
-      if (w < 1024) return 0.86;
-      if (w >= 2200) return 1.12;
-      return 1.02;
+      if (w < 768) return Math.max(0.6, Math.min(0.76, w / 520));
+      if (w < 1024) return 0.84;
+      if (w >= 2200) return 1.06;
+      return 0.98;
     };
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobile(),
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -554,179 +126,275 @@ export function QuantumReactorCanvas() {
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.2;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      38,
+      44,
       window.innerWidth / window.innerHeight,
       0.1,
-      140
+      145
     );
-    camera.position.set(0, 0, 8.8);
+    camera.position.set(0, 0, 9.4);
 
-    // Custom Studio Softbox Reflections (Crisp automotive brushed-titanium highlights!)
-    const envTarget = buildStudioEnvironment(renderer);
-    scene.environment = envTarget.texture;
-
-    // Precision 3-Point Studio Lighting Rig
-    const keyLight = new THREE.DirectionalLight(0xffeef6, 2.4);
-    keyLight.position.set(4.5, 6.5, 8.0);
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(0xd8d2e8, 1.0);
-    fillLight.position.set(-6.0, 2.0, 5.0);
-    scene.add(fillLight);
-
-    const accentLight = new THREE.PointLight(0xf43f94, 24, 24);
-    accentLight.position.set(3.2, -0.8, 5.2);
-    scene.add(accentLight);
-
-    const rimLight = new THREE.PointLight(0xff80be, 14, 22);
-    rimLight.position.set(-4.2, 2.8, -3.5);
-    scene.add(rimLight);
-
+    // Compute exact horizontal frustum at z=0 so 3D framing stays identical from 1024px -> 4K!
     const getDesktopAnchorX = () => {
       const fovRad = (camera.fov * Math.PI) / 180;
       const visibleH = 2 * Math.tan(fovRad / 2) * camera.position.z;
       const visibleW = visibleH * camera.aspect;
-      return Math.min(visibleW * 0.22, 2.8);
+      return Math.min(visibleW * 0.215, 2.95);
     };
+
     let desktopAnchorX = getDesktopAnchorX();
 
-    // 1. SCULPTED LUXURY BRUSHED-TITANIUM & ANODIZED FUCHSIA-ROSE "E" MONOLITH
-    const monolithGroup = new THREE.Group();
-    monolithGroup.scale.setScalar(getSculptureScale());
-    monolithGroup.position.set(isDesktop() ? desktopAnchorX : 0, isDesktop() ? 0.12 : -0.15, 0);
-    scene.add(monolithGroup);
+    // Studio Lights
+    const ambient = new THREE.AmbientLight(0xffffff, 1.15);
+    scene.add(ambient);
 
-    const maps = createBrushedTitaniumMaps();
-    const { titaniumWings, anodizedFolds, specularFilaments } =
-      buildEsmoraSculptureGeometries();
+    const pinkLight = new THREE.PointLight(0xff2a7a, 30, 28);
+    pinkLight.position.set(4, 3, 6);
+    scene.add(pinkLight);
 
-    const titaniumMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0xffffff),
-      map: maps.albedoDark,
-      roughnessMap: maps.roughness,
-      bumpMap: maps.bump,
-      bumpScale: 0.008,
-      metalness: 0.92,
-      roughness: 0.24,
-      clearcoat: 0.68,
-      clearcoatRoughness: 0.16,
-      envMapIntensity: 1.55,
-      emissive: new THREE.Color(0x160914),
-      emissiveIntensity: 0.22,
+    const violetLight = new THREE.PointLight(0x9333ea, 22, 28);
+    violetLight.position.set(-5, -2, 5);
+    scene.add(violetLight);
+
+    // =========================================================================
+    // 1. DEEP COSMIC HORIZON NEBULA (Single GPU Quad -> Vast Infinity Atmosphere)
+    // =========================================================================
+    const darkNebulaTex = createRadialTexture([
+      [0.0, 'rgba(255, 42, 122, 0.22)'],
+      [0.32, 'rgba(139, 92, 246, 0.14)'],
+      [0.65, 'rgba(46, 16, 101, 0.08)'],
+      [1.0, 'rgba(4, 2, 8, 0.0)'],
+    ]);
+    const lightNebulaTex = createRadialTexture([
+      [0.0, 'rgba(255, 42, 122, 0.13)'],
+      [0.34, 'rgba(139, 92, 246, 0.10)'],
+      [0.68, 'rgba(224, 207, 244, 0.08)'],
+      [1.0, 'rgba(248, 246, 250, 0.0)'],
+    ]);
+    const nebulaGeo = new THREE.PlaneGeometry(56, 40);
+    const nebulaMat = new THREE.MeshBasicMaterial({
+      map: darkNebulaTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 1,
+    });
+    const nebulaMesh = new THREE.Mesh(nebulaGeo, nebulaMat);
+    nebulaMesh.position.set(0, 0.5, -42);
+    scene.add(nebulaMesh);
+
+    // =========================================================================
+    // 2. MASTER 3D E-LOGO REACTOR (Sculpted Jewel Quality in Night & Day!)
+    // =========================================================================
+    const reactorGroup = new THREE.Group();
+    reactorGroup.scale.setScalar(getReactorScale());
+    reactorGroup.position.set(isDesktop() ? desktopAnchorX : 0, isDesktop() ? 0.2 : -0.25, 0);
+    scene.add(reactorGroup);
+
+    // Backlight Aura Behind the 3D E (Dark studio glow in Night; subtle sculptural contrast halo in Day)
+    const darkAuraTex = createRadialTexture([
+      [0.0, 'rgba(255, 42, 122, 0.30)'],
+      [0.45, 'rgba(147, 51, 234, 0.13)'],
+      [1.0, 'rgba(4, 2, 8, 0.0)'],
+    ]);
+    const lightAuraTex = createRadialTexture([
+      [0.0, 'rgba(22, 10, 38, 0.14)'],
+      [0.32, 'rgba(225, 29, 116, 0.16)'],
+      [0.64, 'rgba(124, 58, 237, 0.08)'],
+      [1.0, 'rgba(248, 246, 250, 0.0)'],
+    ]);
+    const auraGeo = new THREE.PlaneGeometry(6.6, 6.6);
+    const auraMat = new THREE.MeshBasicMaterial({
+      map: darkAuraTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.95,
+    });
+    const auraMesh = new THREE.Mesh(auraGeo, auraMat);
+    auraMesh.position.z = -1.1;
+    reactorGroup.add(auraMesh);
+
+    const logoGroup = new THREE.Group();
+    reactorGroup.add(logoGroup);
+
+    const texLoader = new THREE.TextureLoader();
+    const logoTex = texLoader.load('/esmora-e-3d.webp');
+    logoTex.colorSpace = THREE.SRGBColorSpace;
+    logoTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+    const planeGeo = new THREE.PlaneGeometry(3.2, 3.2);
+
+    const frontMat = new THREE.MeshBasicMaterial({
+      map: logoTex,
+      transparent: true,
+      alphaTest: 0.08,
+      side: THREE.FrontSide,
+    });
+    const frontMesh = new THREE.Mesh(planeGeo, frontMat);
+    frontMesh.position.z = 0.15;
+    logoGroup.add(frontMesh);
+
+    const backMat = new THREE.MeshBasicMaterial({
+      map: logoTex,
+      transparent: true,
+      alphaTest: 0.08,
+      side: THREE.BackSide,
+      color: new THREE.Color(0xf7c2da),
+    });
+    const backMesh = new THREE.Mesh(planeGeo, backMat);
+    backMesh.position.z = -0.15;
+    logoGroup.add(backMesh);
+
+    const sliceMat = new THREE.MeshBasicMaterial({
+      map: logoTex,
+      transparent: true,
+      alphaTest: 0.34,
+      color: new THREE.Color(0xc42068),
+      side: THREE.DoubleSide,
     });
 
-    const foldMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(BRAND_PALETTES.esmora.fold),
-      roughnessMap: maps.roughness,
+    // Lean 4-6 extruded slices: identical 3D coin thickness at 50% less GPU overdraw!
+    const sliceCount = isMobile() ? 4 : 6;
+    for (let i = 0; i < sliceCount; i++) {
+      const z = -0.12 + (i / (sliceCount - 1)) * 0.24;
+      const slice = new THREE.Mesh(planeGeo, sliceMat);
+      slice.position.z = z;
+      logoGroup.add(slice);
+    }
+
+    // 3. Interlocking Gyroscopic Metallic Rings + Satellites
+    const ringMat1 = new THREE.MeshStandardMaterial({
+      color: 0xffd1e6,
+      metalness: 0.86,
+      roughness: 0.2,
+      emissive: 0xff2a7a,
+      emissiveIntensity: 0.38,
+    });
+    const ringMat2 = new THREE.MeshStandardMaterial({
+      color: 0xc084fc,
       metalness: 0.84,
-      roughness: 0.14,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
-      iridescence: 0.35,
-      iridescenceIOR: 1.35,
-      emissive: new THREE.Color(BRAND_PALETTES.esmora.emissive),
-      emissiveIntensity: 0.65,
-      envMapIntensity: 1.5,
+      roughness: 0.24,
+      emissive: 0x7e22ce,
+      emissiveIntensity: 0.3,
     });
 
-    const filamentMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(BRAND_PALETTES.esmora.specularRim),
+    const ringSegs = isMobile() ? 44 : 72;
+
+    const ring1Geo = new THREE.TorusGeometry(2.22, 0.019, 10, ringSegs);
+    const ring1 = new THREE.Mesh(ring1Geo, ringMat1);
+    ring1.rotation.x = Math.PI * 0.36;
+    reactorGroup.add(ring1);
+
+    const satGeo = new THREE.SphereGeometry(0.072, 10, 10);
+    const satMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const sat1 = new THREE.Mesh(satGeo, satMat);
+    sat1.position.set(2.22, 0, 0);
+    ring1.add(sat1);
+
+    const ring2Geo = new THREE.TorusGeometry(2.62, 0.015, 10, ringSegs);
+    const ring2 = new THREE.Mesh(ring2Geo, ringMat2);
+    ring2.rotation.y = Math.PI * 0.42;
+    reactorGroup.add(ring2);
+
+    const sat2 = new THREE.Mesh(satGeo, satMat);
+    sat2.position.set(0, 2.62, 0);
+    ring2.add(sat2);
+
+    const ring3Geo = new THREE.TorusGeometry(3.0, 0.011, 8, ringSegs);
+    const ring3 = new THREE.Mesh(ring3Geo, ringMat1);
+    ring3.rotation.x = -Math.PI * 0.24;
+    ring3.rotation.y = Math.PI * 0.22;
+    reactorGroup.add(ring3);
+
+    const shockGeo = new THREE.RingGeometry(1.55, 1.68, 44);
+    const shockMat = new THREE.MeshBasicMaterial({
+      color: 0xff5ca8,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
+    const shockMesh = new THREE.Mesh(shockGeo, shockMat);
+    reactorGroup.add(shockMesh);
 
-    titaniumWings.forEach((geo) => {
-      monolithGroup.add(new THREE.Mesh(geo, titaniumMat));
-    });
-    anodizedFolds.forEach((geo) => {
-      monolithGroup.add(new THREE.Mesh(geo, foldMat));
-    });
-    specularFilaments.forEach((geo) => {
-      monolithGroup.add(new THREE.Mesh(geo, filamentMat));
-    });
-
-    // Ultra-Fine Architectural Hairline Compass Ring
-    const compassGeo = new THREE.TorusGeometry(2.12, 0.006, 8, isMobile() ? 48 : 96);
-    const compassMat = new THREE.MeshStandardMaterial({
-      color: BRAND_PALETTES.esmora.fold,
-      metalness: 0.9,
-      roughness: 0.22,
-      emissive: BRAND_PALETTES.esmora.fold,
-      emissiveIntensity: 0.2,
-      transparent: true,
-      opacity: 0.36,
-    });
-    const compassRing = new THREE.Mesh(compassGeo, compassMat);
-    compassRing.rotation.x = Math.PI * 0.42;
-    compassRing.rotation.y = -Math.PI * 0.14;
-    monolithGroup.add(compassRing);
-
-    // 2. DEEP HORIZON PERSPECTIVE RINGS (Subtle architectural infinity)
+    // =========================================================================
+    // 4. DEEP INFINITY PERSPECTIVE HORIZON RINGS (Receding into -Z Infinity!)
+    // =========================================================================
     const horizonGroup = new THREE.Group();
     scene.add(horizonGroup);
 
-    const horizonRingGeo = new THREE.TorusGeometry(1, 0.0028, 6, isMobile() ? 40 : 72);
-    const horizonConfigs = [
-      { radius: 9.5, z: -18, opacity: 0.1 },
-      { radius: 16.0, z: -38, opacity: 0.075 },
-      { radius: 24.0, z: -62, opacity: 0.05 },
-    ];
+    const horizonRingGeo = new THREE.TorusGeometry(1, 0.0042, 6, isMobile() ? 44 : 80);
     const horizonMats: THREE.MeshBasicMaterial[] = [];
-    horizonConfigs.forEach((cfg) => {
+    const horizonRings: THREE.Mesh[] = [];
+    const horizonConfigs = [
+      { radius: 8.8, z: -14, opacity: 0.17, rotSpeed: 0.036 },
+      { radius: 14.0, z: -28, opacity: 0.14, rotSpeed: -0.028 },
+      { radius: 20.5, z: -46, opacity: 0.11, rotSpeed: 0.022 },
+      { radius: 27.5, z: -68, opacity: 0.08, rotSpeed: -0.018 },
+    ];
+
+    horizonConfigs.forEach((cfg, idx) => {
       const mat = new THREE.MeshBasicMaterial({
-        color: BRAND_PALETTES.esmora.fold,
+        color: idx % 2 === 0 ? 0xff2a7a : 0x9333ea,
         transparent: true,
         opacity: cfg.opacity,
         depthWrite: false,
       });
-      const ring = new THREE.Mesh(horizonRingGeo, mat);
-      ring.scale.setScalar(cfg.radius);
-      ring.position.z = cfg.z;
-      horizonGroup.add(ring);
+      const mesh = new THREE.Mesh(horizonRingGeo, mat);
+      mesh.scale.setScalar(cfg.radius);
+      mesh.position.z = cfg.z;
+      mesh.rotation.x = 0.08 * (idx % 2 === 0 ? 1 : -1);
+      horizonGroup.add(mesh);
       horizonMats.push(mat);
+      horizonRings.push(mesh);
     });
 
-    // 3. 100% GPU GLSL INFINITE-DEPTH FIELD
-    const particleCount = isMobile() ? 140 : isTablet() ? 250 : 460;
+    // =========================================================================
+    // 5. 100% GPU GLSL INFINITE DEEP-SPACE STARFIELD (Zero CPU Work per Frame!)
+    // =========================================================================
+    const particleCount = isMobile() ? 200 : isTablet() ? 380 : 720;
     const pPositions = new Float32Array(particleCount * 3);
     const pScales = new Float32Array(particleCount);
     const pPhases = new Float32Array(particleCount);
     const pDarkColors = new Float32Array(particleCount * 3);
     const pLightColors = new Float32Array(particleCount * 3);
 
-    const cDark1 = new THREE.Color(0xf796c4);
-    const cDark2 = new THREE.Color(0xf5f3f0);
-    const cDark3 = new THREE.Color(0xc2b8d4);
+    const cDarkPink = new THREE.Color(0xff3d8e);
+    const cDarkWhite = new THREE.Color(0xfff2f9);
+    const cDarkViolet = new THREE.Color(0xb875ff);
+    const cDarkLilac = new THREE.Color(0xd8b4fe);
 
-    const cLight1 = new THREE.Color(0xb8145e);
-    const cLight2 = new THREE.Color(0x4b4656);
-    const cLight3 = new THREE.Color(0x8c7b96);
+    const cDayRuby = new THREE.Color(0xe11d74);
+    const cDayViolet = new THREE.Color(0x7c3aed);
+    const cDayObsidian = new THREE.Color(0x3b1d5e);
+    const cDayRose = new THREE.Color(0xc2145d);
 
     for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
-      const radius = 3.2 + Math.pow(Math.random(), 0.75) * 21.0;
+      const radius = 2.6 + Math.pow(Math.random(), 0.72) * 23.0;
       const angle = Math.random() * Math.PI * 2;
       pPositions[i3] = Math.cos(angle) * radius;
       pPositions[i3 + 1] = Math.sin(angle) * radius;
       pPositions[i3 + 2] = Math.random() * 104.0 - 92.0;
 
-      pScales[i] = 0.6 + Math.pow(Math.random(), 2.0) * 1.85;
+      pScales[i] = 0.7 + Math.pow(Math.random(), 1.85) * 2.2;
       pPhases[i] = Math.random() * Math.PI * 2;
 
-      const dc = i % 5 === 0 ? cDark2 : i % 3 === 0 ? cDark3 : cDark1;
-      pDarkColors[i3] = dc.r;
-      pDarkColors[i3 + 1] = dc.g;
-      pDarkColors[i3 + 2] = dc.b;
+      const dPick =
+        i % 7 === 0 ? cDarkWhite : i % 4 === 0 ? cDarkLilac : i % 3 === 0 ? cDarkViolet : cDarkPink;
+      pDarkColors[i3] = dPick.r;
+      pDarkColors[i3 + 1] = dPick.g;
+      pDarkColors[i3 + 2] = dPick.b;
 
-      const lc = i % 4 === 0 ? cLight2 : i % 3 === 0 ? cLight3 : cLight1;
-      pLightColors[i3] = lc.r;
-      pLightColors[i3 + 1] = lc.g;
-      pLightColors[i3 + 2] = lc.b;
+      const lPick =
+        i % 5 === 0 ? cDayObsidian : i % 3 === 0 ? cDayViolet : i % 2 === 0 ? cDayRuby : cDayRose;
+      pLightColors[i3] = lPick.r;
+      pLightColors[i3 + 1] = lPick.g;
+      pLightColors[i3 + 2] = lPick.b;
     }
 
     const pGeo = new THREE.BufferGeometry();
@@ -740,8 +408,9 @@ export function QuantumReactorCanvas() {
       uTime: { value: 0 },
       uTravel: { value: 0 },
       uPixelRatio: { value: dpr },
+      uSizeScale: { value: isMobile() ? 1.1 : 1.0 },
       uLightMix: { value: 0 },
-      uOpacity: { value: 0.7 },
+      uOpacity: { value: 0.92 },
     };
 
     const starMat = new THREE.ShaderMaterial({
@@ -752,45 +421,75 @@ export function QuantumReactorCanvas() {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    scene.add(new THREE.Points(pGeo, starMat));
 
-    // Smooth Target Brand-World Colors (Chameleon Morphing!)
-    const targetFold = new THREE.Color(BRAND_PALETTES.esmora.fold);
-    const targetEmissive = new THREE.Color(BRAND_PALETTES.esmora.emissive);
-    const targetSpecRim = new THREE.Color(BRAND_PALETTES.esmora.specularRim);
-    const targetKey = new THREE.Color(BRAND_PALETTES.esmora.keyLight);
-    const targetRim = new THREE.Color(BRAND_PALETTES.esmora.rimLight);
+    const starField = new THREE.Points(pGeo, starMat);
+    scene.add(starField);
 
+    // Live Day/Night Synchronization
     const applySceneTheme = (mode: string) => {
       const isLight = mode === 'light';
       starUniforms.uLightMix.value = isLight ? 1.0 : 0.0;
-      starUniforms.uOpacity.value = isLight ? 0.32 : 0.7;
+      starUniforms.uOpacity.value = isLight ? 0.52 : 0.92;
       starMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
       starMat.needsUpdate = true;
 
+      nebulaMat.map = isLight ? lightNebulaTex : darkNebulaTex;
+      nebulaMat.needsUpdate = true;
+
+      auraMat.map = isLight ? lightAuraTex : darkAuraTex;
+      auraMat.needsUpdate = true;
+
       if (isLight) {
-        titaniumMat.map = maps.albedoLight;
-        titaniumMat.envMapIntensity = 1.45;
-        titaniumMat.emissiveIntensity = 0.08;
-        foldMat.emissiveIntensity = 0.42;
-        keyLight.intensity = 2.6;
-        compassMat.opacity = 0.34;
-        renderer.toneMappingExposure = 1.12;
+        // High-contrast sculpted dark-titanium + ruby-rose jewelry look on Silk-Alabaster!
+        ambient.intensity = 1.25;
+        pinkLight.intensity = 24;
+        violetLight.intensity = 18;
+        ringMat1.color.setHex(0xd91664);
+        ringMat1.emissive.setHex(0xff2a7a);
+        ringMat1.emissiveIntensity = 0.25;
+        ringMat1.metalness = 0.82;
+        ringMat1.roughness = 0.18;
+        ringMat2.color.setHex(0x6d28d9);
+        ringMat2.emissive.setHex(0x7c3aed);
+        ringMat2.emissiveIntensity = 0.2;
+        ringMat2.metalness = 0.82;
+        ringMat2.roughness = 0.2;
+        satMat.color.setHex(0x120820);
+        shockMat.color.setHex(0xd91664);
+        shockMat.blending = THREE.NormalBlending;
+        shockMat.needsUpdate = true;
+        horizonMats.forEach((m, idx) => {
+          m.color.setHex(idx % 2 === 0 ? 0xd91664 : 0x6d28d9);
+          m.opacity = horizonConfigs[idx].opacity * 0.92;
+        });
       } else {
-        titaniumMat.map = maps.albedoDark;
-        titaniumMat.envMapIntensity = 1.65;
-        titaniumMat.emissiveIntensity = 0.22;
-        foldMat.emissiveIntensity = 0.7;
-        keyLight.intensity = 2.4;
-        compassMat.opacity = 0.4;
-        renderer.toneMappingExposure = 1.2;
+        ambient.intensity = 1.1;
+        pinkLight.intensity = 30;
+        violetLight.intensity = 22;
+        ringMat1.color.setHex(0xffd1e6);
+        ringMat1.emissive.setHex(0xff2a7a);
+        ringMat1.emissiveIntensity = 0.4;
+        ringMat1.metalness = 0.86;
+        ringMat1.roughness = 0.2;
+        ringMat2.color.setHex(0xc084fc);
+        ringMat2.emissive.setHex(0x7e22ce);
+        ringMat2.emissiveIntensity = 0.32;
+        ringMat2.metalness = 0.84;
+        ringMat2.roughness = 0.24;
+        satMat.color.setHex(0xffffff);
+        shockMat.color.setHex(0xff5ca8);
+        shockMat.blending = THREE.AdditiveBlending;
+        shockMat.needsUpdate = true;
+        horizonMats.forEach((m, idx) => {
+          m.color.setHex(idx % 2 === 0 ? 0xff2a7a : 0x9333ea);
+          m.opacity = horizonConfigs[idx].opacity * 1.18;
+        });
       }
-      titaniumMat.needsUpdate = true;
     };
 
     applySceneTheme(document.documentElement.dataset.theme || 'dark');
 
-    // Cached Scroll Bounds (Zero forced reflow inside rAF!)
+    // Cached Scroll Bounds (ZERO forced reflow inside requestAnimationFrame!)
     let cachedMaxScroll = Math.max(
       1,
       document.documentElement.scrollHeight - window.innerHeight
@@ -801,19 +500,30 @@ export function QuantumReactorCanvas() {
         document.documentElement.scrollHeight - window.innerHeight
       );
     };
+
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(updateScrollBounds)
         : null;
     resizeObserver?.observe(document.body);
 
+    // Interaction State
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     let currentScrollY = window.scrollY;
     let lastScrollY = window.scrollY;
     let scrollVelocity = 0;
+    let spinImpulse = 0;
+    let shockProgress = 1.5;
+    let ringSpeedMult = 1.0;
     let isHidden = document.hidden;
     let contextLost = false;
     let travelOffset = 0;
+
+    const triggerShockwave = () => {
+      shockProgress = 0;
+      spinImpulse = Math.min(0.18, spinImpulse + 0.11);
+      scrollVelocity = Math.max(scrollVelocity, 0.85);
+    };
 
     const onMouseMove = (e: MouseEvent) => {
       mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -824,8 +534,27 @@ export function QuantumReactorCanvas() {
       const y = window.scrollY;
       currentScrollY = y;
       const delta = Math.abs(y - lastScrollY);
-      scrollVelocity = Math.min(1.4, scrollVelocity + delta * 0.004);
+      scrollVelocity = Math.min(1.6, scrollVelocity + delta * 0.005);
+      spinImpulse = Math.min(0.13, spinImpulse + delta * 0.00045);
       lastScrollY = y;
+    };
+
+    const onModeChange = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail === 'web') {
+        ringSpeedMult = 1.0;
+        pinkLight.color.setHex(0xff2a7a);
+        sliceMat.color.setHex(0xc42068);
+      } else if (detail === 'mobile') {
+        ringSpeedMult = 1.5;
+        pinkLight.color.setHex(0xf472b6);
+        sliceMat.color.setHex(0xdb2777);
+      } else {
+        ringSpeedMult = 0.9;
+        pinkLight.color.setHex(0xc084fc);
+        sliceMat.color.setHex(0x9333ea);
+      }
+      triggerShockwave();
     };
 
     const onThemeChange = (e: Event) => {
@@ -833,16 +562,6 @@ export function QuantumReactorCanvas() {
       if (next === 'light' || next === 'dark') {
         applySceneTheme(next);
       }
-    };
-
-    const onBrandWorld = (e: Event) => {
-      const key = (e as CustomEvent<BrandWorldKey>).detail;
-      const pal = BRAND_PALETTES[key] ?? BRAND_PALETTES.esmora;
-      targetFold.setHex(pal.fold);
-      targetEmissive.setHex(pal.emissive);
-      targetSpecRim.setHex(pal.specularRim);
-      targetKey.setHex(pal.keyLight);
-      targetRim.setHex(pal.rimLight);
     };
 
     const onResize = () => {
@@ -853,17 +572,19 @@ export function QuantumReactorCanvas() {
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(window.innerWidth, window.innerHeight);
       starUniforms.uPixelRatio.value = nextDpr;
-      monolithGroup.scale.setScalar(getSculptureScale());
+      reactorGroup.scale.setScalar(getReactorScale());
       updateScrollBounds();
     };
 
     const onVisibility = () => {
       isHidden = document.hidden;
     };
+
     const onContextLost = (e: Event) => {
       e.preventDefault();
       contextLost = true;
     };
+
     const onContextRestored = () => {
       contextLost = false;
     };
@@ -871,9 +592,10 @@ export function QuantumReactorCanvas() {
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('pointerdown', triggerShockwave, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('esmora-mode', onModeChange);
     window.addEventListener('esmora-theme', onThemeChange);
-    window.addEventListener('esmora-brand-world', onBrandWorld);
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -893,62 +615,66 @@ export function QuantumReactorCanvas() {
       elapsed += dt;
       const step = dt * 60;
       const lerpAlpha = 1 - Math.pow(1 - 0.06, step);
-      const colorLerp = 1 - Math.pow(1 - 0.08, step);
 
       mouse.x += (mouse.tx - mouse.x) * lerpAlpha;
       mouse.y += (mouse.ty - mouse.y) * lerpAlpha;
       scrollVelocity *= Math.pow(0.92, step);
+      spinImpulse *= Math.pow(0.94, step);
 
-      // Smooth Chameleon Brand-World Color Morphing
-      foldMat.color.lerp(targetFold, colorLerp);
-      foldMat.emissive.lerp(targetEmissive, colorLerp);
-      filamentMat.color.lerp(targetSpecRim, colorLerp);
-      keyLight.color.lerp(targetKey, colorLerp);
-      accentLight.color.lerp(targetRim, colorLerp);
-      rimLight.color.lerp(targetSpecRim, colorLerp);
-      compassMat.color.lerp(targetFold, colorLerp);
-      compassMat.emissive.lerp(targetFold, colorLerp);
-      for (let i = 0; i < horizonMats.length; i++) {
-        horizonMats[i].color.lerp(targetFold, colorLerp);
+      if (shockProgress < 1.0) {
+        shockProgress += 0.03 * step;
+        const s = 1 + shockProgress * 2.5;
+        shockMesh.scale.set(s, s, 1);
+        shockMat.opacity = Math.max(0, (1 - shockProgress) * 0.72);
+      } else {
+        shockMat.opacity = 0;
       }
 
-      // Disciplined Scroll Positioning: Recedes subtly in text sections so typography stays crisp
-      const scrollRatio = Math.min(1, currentScrollY / cachedMaxScroll);
-      const inHero = Math.max(0, 1 - scrollRatio * 4.2);
-      const targetX = isDesktop() ? desktopAnchorX + (1 - inHero) * 0.85 : 0;
-      const targetY =
-        (isDesktop() ? 0.14 - (1 - inHero) * 0.32 : -0.12) +
-        (reducedMotion ? 0 : Math.sin(elapsed * 1.15) * 0.08);
-      const targetZ = -(1 - inHero) * 3.6;
+      // Pure cached ratio — ZERO DOM reads inside rAF!
+      const scrollRatio = currentScrollY / cachedMaxScroll;
 
-      monolithGroup.position.x += (targetX - monolithGroup.position.x) * lerpAlpha;
-      monolithGroup.position.y += (targetY - monolithGroup.position.y) * lerpAlpha;
-      monolithGroup.position.z += (targetZ - monolithGroup.position.z) * lerpAlpha;
+      const targetX = isDesktop()
+        ? Math.cos(scrollRatio * Math.PI * 2.1) * desktopAnchorX
+        : Math.sin(scrollRatio * Math.PI * 2) * 0.42;
+      const targetY = isDesktop()
+        ? Math.sin(scrollRatio * Math.PI * 2.6) * 0.45 + 0.15
+        : -0.22 + Math.sin(scrollRatio * Math.PI * 1.5) * 0.4;
+      const targetZ = isDesktop() ? -Math.sin(scrollRatio * Math.PI) * 1.9 : -0.85;
 
-      const targetOpacity = 0.4 + inHero * 0.6;
-      container.style.opacity = targetOpacity.toFixed(3);
+      reactorGroup.position.x += (targetX - reactorGroup.position.x) * lerpAlpha;
+      reactorGroup.position.y += (targetY - reactorGroup.position.y) * lerpAlpha;
+      reactorGroup.position.z += (targetZ - reactorGroup.position.z) * lerpAlpha;
 
-      camera.position.x += (mouse.x * 0.24 - camera.position.x) * lerpAlpha;
-      camera.position.y += (mouse.y * 0.16 - camera.position.y) * lerpAlpha;
-      camera.lookAt(0, 0, -18);
+      // Subtle camera parallax deepens the infinite horizon!
+      camera.position.x += (mouse.x * 0.32 - camera.position.x) * lerpAlpha;
+      camera.position.y += (mouse.y * 0.2 - camera.position.y) * lerpAlpha;
+      camera.lookAt(0, 0, -20);
 
       if (!reducedMotion) {
-        // Heroic sculptural framing: iconic E silhouette stays always recognizable in Hero,
-        // gliding through rich 3D parallax + full architectural orbit as the visitor scrolls!
-        const targetRotY =
-          Math.sin(elapsed * 0.55) * 0.44 + mouse.x * 0.36 + scrollRatio * Math.PI * 2.0;
-        const targetRotX = Math.sin(elapsed * 0.72) * 0.1 - mouse.y * 0.22;
-        const targetRotZ = Math.cos(elapsed * 0.48) * 0.04 + mouse.x * 0.06;
+        logoGroup.rotation.y += (0.015 * ringSpeedMult + spinImpulse) * step;
+        logoGroup.rotation.x = Math.sin(elapsed * 0.85) * 0.18 - mouse.y * 0.26;
+        logoGroup.rotation.z = Math.cos(elapsed * 0.65) * 0.08 + mouse.x * 0.12;
+        logoGroup.position.y = Math.sin(elapsed * 1.5) * 0.11;
 
-        monolithGroup.rotation.y += (targetRotY - monolithGroup.rotation.y) * lerpAlpha;
-        monolithGroup.rotation.x += (targetRotX - monolithGroup.rotation.x) * lerpAlpha;
-        monolithGroup.rotation.z += (targetRotZ - monolithGroup.rotation.z) * lerpAlpha;
+        const boost = ringSpeedMult * (1 + scrollVelocity * 2.0);
+        ring1.rotation.z += 0.01 * boost * step;
+        ring1.rotation.x = Math.PI * 0.36 + mouse.y * 0.32;
 
-        compassRing.rotation.z += (0.0035 + scrollVelocity * 0.01) * step;
+        ring2.rotation.x -= 0.008 * boost * step;
+        ring2.rotation.y = Math.PI * 0.42 + mouse.x * 0.32;
 
-        travelOffset += (2.6 + scrollVelocity * 13.5) * dt;
+        ring3.rotation.y += 0.006 * boost * step;
+        ring3.rotation.z = mouse.x * 0.26;
+
+        travelOffset += (3.8 + scrollVelocity * 20.0) * dt;
         starUniforms.uTime.value = elapsed;
         starUniforms.uTravel.value = travelOffset;
+
+        horizonGroup.position.x = -mouse.x * 0.45;
+        horizonGroup.position.y = -mouse.y * 0.32;
+        for (let i = 0; i < horizonRings.length; i++) {
+          horizonRings[i].rotation.z += horizonConfigs[i].rotSpeed * dt * (1 + scrollVelocity * 1.4);
+        }
       }
 
       renderer.render(scene, camera);
@@ -962,24 +688,34 @@ export function QuantumReactorCanvas() {
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointerdown', triggerShockwave);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('esmora-mode', onModeChange);
       window.removeEventListener('esmora-theme', onThemeChange);
-      window.removeEventListener('esmora-brand-world', onBrandWorld);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
-      envTarget.dispose();
-      maps.albedoDark.dispose();
-      maps.albedoLight.dispose();
-      maps.roughness.dispose();
-      maps.bump.dispose();
-      titaniumWings.forEach((g) => g.dispose());
-      anodizedFolds.forEach((g) => g.dispose());
-      specularFilaments.forEach((g) => g.dispose());
-      titaniumMat.dispose();
-      foldMat.dispose();
-      filamentMat.dispose();
-      compassGeo.dispose();
-      compassMat.dispose();
+      darkNebulaTex.dispose();
+      lightNebulaTex.dispose();
+      nebulaGeo.dispose();
+      nebulaMat.dispose();
+      darkAuraTex.dispose();
+      lightAuraTex.dispose();
+      auraGeo.dispose();
+      auraMat.dispose();
+      logoTex.dispose();
+      planeGeo.dispose();
+      frontMat.dispose();
+      backMat.dispose();
+      sliceMat.dispose();
+      ring1Geo.dispose();
+      ring2Geo.dispose();
+      ring3Geo.dispose();
+      ringMat1.dispose();
+      ringMat2.dispose();
+      satGeo.dispose();
+      satMat.dispose();
+      shockGeo.dispose();
+      shockMat.dispose();
       horizonRingGeo.dispose();
       horizonMats.forEach((m) => m.dispose());
       pGeo.dispose();
@@ -995,7 +731,7 @@ export function QuantumReactorCanvas() {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-90 lg:opacity-100"
     />
   );
 }

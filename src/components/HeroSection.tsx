@@ -1,64 +1,129 @@
-import { useState } from 'react';
-import { ArrowRight, Compass } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Globe, Layers, Smartphone, Sparkles } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
+import { ScrambleText } from './ScrambleText';
+import { TECH_STACK_MARQUEE } from '../data/esmoraData';
 import { soundEngine } from '../utils/soundEngine';
-import type { BrandWorldKey } from '../data/seoPages';
 import type { Language, SiteContent } from '../data/esmoraData';
 
 interface HeroSectionProps {
   hero: SiteContent['hero'];
+  stats: SiteContent['stats'];
   lang?: Language;
 }
 
-const WORLD_CHIPS: {
-  key: BrandWorldKey;
-  label: string;
-  swatch: string;
-}[] = [
-  { key: 'esmora', label: 'ESMORA', swatch: '#df1f78' },
-  { key: 'twinsled', label: 'TwinsLED', swatch: '#ff3b8b' },
-  { key: 'tugonx', label: 'TUGON-X', swatch: '#ff4500' },
-  { key: 'chetrefyl', label: 'Chetrefyl', swatch: '#c88a52' },
-  { key: 'business', label: 'SaaS', swatch: '#0ea5e9' },
-];
+type ReactorMode = 'web' | 'mobile' | 'saas';
 
-export function HeroSection({ hero, lang = 'tr' }: HeroSectionProps) {
-  const [activeWorld, setActiveWorld] = useState<BrandWorldKey>('esmora');
+export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
+  const [reactorMode, setReactorMode] = useState<ReactorMode>('web');
+  const vecRef = useRef<HTMLSpanElement | null>(null);
 
-  const selectBrandWorld = (key: BrandWorldKey) => {
-    setActiveWorld(key);
-    soundEngine.playClick();
-    window.dispatchEvent(new CustomEvent<BrandWorldKey>('esmora-brand-world', { detail: key }));
+  // Zero React Re-Renders on mousemove — updates DOM text directly!
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const onMove = (e: MouseEvent) => {
+      if (!vecRef.current) return;
+      const nx = ((e.clientX / window.innerWidth - 0.5) * 2).toFixed(2);
+      const ny = (-(e.clientY / window.innerHeight - 0.5) * 2).toFixed(2);
+      vecRef.current.textContent = `VEC [${nx}, ${ny}]`;
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, []);
+
+  const triggerMode = (next: ReactorMode) => {
+    setReactorMode(next);
+    const mult = next === 'web' ? 1 : next === 'mobile' ? 1.35 : 0.8;
+    soundEngine.playReactorShift(mult);
+    window.dispatchEvent(new CustomEvent('esmora-mode', { detail: next }));
   };
 
-  return (
-    <section className="relative z-10 overflow-x-clip pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-44">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left 7 Columns — Immediate Frame-1 Editorial Typography (Zero Splash / Zero LCP Delay) */}
-          <div className="relative min-w-0 lg:col-span-7">
-            <div className="mb-6 inline-flex items-center gap-2.5 border-b border-[var(--hairline-strong)] pb-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--ink-secondary)] uppercase">
-                {hero.eyebrow}
-              </span>
-            </div>
+  const modeLabels =
+    lang === 'tr'
+      ? [
+          { key: 'web' as const, icon: Globe, title: 'WEB', sub: '0.48s Edge', hz: '2.4 Hz' },
+          { key: 'mobile' as const, icon: Smartphone, title: 'iOS & AND', sub: '120Hz Native', hz: '3.6 Hz' },
+          { key: 'saas' as const, icon: Layers, title: 'SAAS BULUT', sub: '99.99% SLA', hz: '1.6 Hz' },
+        ]
+      : [
+          { key: 'web' as const, icon: Globe, title: 'WEB', sub: '0.48s Edge', hz: '2.4 Hz' },
+          { key: 'mobile' as const, icon: Smartphone, title: 'iOS & AND', sub: '120Hz Native', hz: '3.6 Hz' },
+          { key: 'saas' as const, icon: Layers, title: 'SAAS CLOUD', sub: '99.99% SLA', hz: '1.6 Hz' },
+        ];
 
-            <h1 className="font-display text-[clamp(2.35rem,5.4vw,4.75rem)] leading-[1.03] font-bold tracking-[-0.035em] text-[var(--ink-primary)]">
-              <span className="block">{hero.titleStart}</span>
-              <span className="block">
-                <span className="font-serif-editorial font-normal text-[var(--accent)] italic">
-                  {hero.titleItalic}
-                </span>{' '}
-                <span>{hero.titleEnd}</span>
+  return (
+    <section className="relative z-10 overflow-hidden pt-24 pb-14 sm:pt-36 lg:pt-44">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left 7 Columns */}
+          <div className="relative min-w-0 lg:col-span-7">
+            {/* Subtle mobile legibility backdrop so headline stays razor-sharp over WebGL */}
+            <div className="esmora-hero-halo pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.82)_0%,rgba(4,2,8,0.45)_65%,transparent_100%)] lg:hidden" />
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="esmora-holo mb-6 inline-flex max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-full px-3.5 py-1.5"
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff2a7a] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ff2a7a]" />
+              </span>
+              <ScrambleText
+                text={hero.badge}
+                className="min-w-0 truncate font-mono text-[9.5px] font-medium tracking-[0.12em] text-pink-100/90 sm:text-[11px] sm:tracking-[0.16em]"
+              />
+            </motion.div>
+
+            <h1 className="font-display text-[clamp(2.1rem,5.2vw,4.5rem)] leading-[1.06] font-bold tracking-[-0.03em]">
+              <span className="block overflow-hidden py-0.5">
+                <motion.span
+                  initial={{ y: '100%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className="esmora-chrome-text block"
+                >
+                  {hero.titleLine1}
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden py-1">
+                <motion.span
+                  initial={{ y: '100%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="esmora-plasma-text block"
+                >
+                  {hero.titleHighlight}
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden py-0.5">
+                <motion.span
+                  initial={{ y: '100%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className="block text-white"
+                >
+                  {hero.titleLine3}
+                </motion.span>
               </span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.24 }}
+              className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base lg:text-lg"
+            >
               {hero.description}
-            </p>
+            </motion.p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.32 }}
+              className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
+            >
               <MagneticButton
                 href="#completed"
                 variant="primary"
@@ -70,92 +135,143 @@ export function HeroSection({ hero, lang = 'tr' }: HeroSectionProps) {
               </MagneticButton>
 
               <MagneticButton
-                href="#estimator"
+                href="#upcoming"
                 variant="glass"
                 className="w-full sm:w-auto"
                 onClick={() => soundEngine.playClick()}
               >
-                <Compass className="h-4 w-4 text-[var(--accent)]" />
+                <Sparkles className="h-4 w-4 text-[#ff2a7a]" />
                 <span>{hero.secondaryCta}</span>
               </MagneticButton>
-            </div>
+            </motion.div>
           </div>
 
-          {/* Right 5 Columns — Framing the Live 3D PBR Sculpted E Monolith + Brand-World Palette Preview */}
-          <div className="relative flex min-h-[300px] min-w-0 flex-col justify-end sm:min-h-[360px] lg:col-span-5 lg:min-h-[450px]">
-            {/* Restrained Architectural Compass Reticle */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none relative my-4 flex flex-1 items-center justify-center lg:absolute lg:inset-0 lg:my-0"
-            >
-              <div className="relative flex h-48 w-48 items-center justify-center sm:h-60 sm:w-60 lg:h-80 lg:w-80">
-                <div className="absolute inset-0 rounded-full border border-[var(--hairline)]" />
-                <div className="absolute inset-5 rounded-full border border-dashed border-[var(--hairline)]" />
+          {/* Right 5 Columns: Framing the Real 3D E Logo WebGL Core (Parity on Mobile, Tablet & Desktop!) */}
+          <div className="relative flex min-h-[340px] min-w-0 flex-col justify-between sm:min-h-[390px] lg:col-span-5 lg:min-h-[460px]">
+            <div className="pointer-events-none flex items-center justify-between gap-2 px-1 font-mono text-[9.5px] tracking-[0.12em] text-white/50 sm:px-2 sm:text-[10px] sm:tracking-[0.18em]">
+              <span ref={vecRef} className="hidden lg:inline">
+                VEC [0.00, 0.00]
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-white/60 lg:hidden">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff2a7a]" />
+                3D CORE
+              </span>
+              <span className="truncate text-right text-[#ff75b5]">
+                {lang === 'tr' ? 'TURBO İÇİN DOKUN' : 'TAP FOR TURBO SPIN'}
+              </span>
+            </div>
+
+            {/* Orbital Reticle Framing the Spinning 3D E Logo on ALL Screens */}
+            <div className="pointer-events-none relative my-4 flex flex-1 items-center justify-center lg:absolute lg:inset-0 lg:my-0">
+              <div className="relative flex h-44 w-44 items-center justify-center sm:h-56 sm:w-56 lg:h-84 lg:w-84">
+                <div className="absolute inset-0 rounded-full border border-dashed border-white/[0.12]" />
+                <div className="absolute inset-4 rounded-full border border-[#ff2a7a]/15 lg:hidden" />
+                <div className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.12)_0%,transparent_68%)] lg:hidden" />
               </div>
             </div>
 
-            {/* Interactive Brand-World Chameleon Dock */}
-            <div className="esmora-surface relative z-20 mx-auto mt-auto w-full max-w-md rounded-2xl p-3.5 sm:p-4">
-              <div className="mb-2.5 flex items-center justify-between px-1 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-muted)] uppercase">
-                <span>
-                  {lang === 'tr' ? '3D MONOLİT // MARKA DÜNYASI' : '3D MONOLITH // BRAND WORLD'}
+            {/* Interactive 3-Mode Frequency Modulator Dock */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.3 }}
+              className="esmora-holo relative z-20 mx-auto mt-auto w-full max-w-md rounded-3xl p-3.5 sm:p-4"
+            >
+              <div className="mb-3 flex items-center justify-between px-1 font-mono text-[10px] tracking-[0.18em] text-white/60">
+                <span className="flex items-center gap-2">
+                  <img
+                    src="/esmora-e-sm.webp"
+                    alt="Esmora"
+                    className="h-5 w-5 object-contain"
+                  />
+                  <span>ESMORA 3D CORE</span>
                 </span>
-                <span className="text-[var(--accent-ink)]">PBR WEBGL</span>
+                <span className="text-[#ff2a7a]">● 60 FPS WEBGL</span>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {WORLD_CHIPS.map((chip) => {
-                  const active = activeWorld === chip.key;
+              <div className="grid grid-cols-3 gap-2">
+                {modeLabels.map((m) => {
+                  const Icon = m.icon;
+                  const active = reactorMode === m.key;
                   return (
                     <button
-                      key={chip.key}
+                      key={m.key}
                       type="button"
-                      aria-pressed={active}
-                      onClick={() => selectBrandWorld(chip.key)}
-                      className={`inline-flex min-h-[34px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 font-mono text-[10.5px] font-medium transition-all ${
+                      onClick={() => triggerMode(m.key)}
+                      className={`relative flex min-h-[68px] min-w-0 cursor-pointer flex-col items-start overflow-hidden rounded-2xl p-2 text-left transition-colors sm:p-3 ${
                         active
-                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                          : 'border-[var(--hairline)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink-primary)]'
+                          ? 'border border-[#ff2a7a]/70 bg-gradient-to-br from-[#ff2a7a]/28 to-[#9333ea]/25 text-white'
+                          : 'border border-white/[0.08] bg-black/45 text-white/65 hover:border-white/25 hover:text-white'
                       }`}
                     >
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: chip.swatch }}
-                      />
-                      <span>{chip.label}</span>
+                      <div className="flex w-full items-center justify-between">
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? 'text-[#ff2a7a]' : 'text-white/55'
+                          }`}
+                        />
+                        <span className="hidden font-mono text-[8.5px] text-white/45 sm:inline">
+                          {m.hz}
+                        </span>
+                      </div>
+                      <span className="mt-2 w-full truncate font-mono text-[9px] font-bold tracking-wide sm:text-[10px] sm:tracking-wider">
+                        {m.title}
+                      </span>
+                      <span className="mt-0.5 w-full truncate font-mono text-[8px] text-white/50 sm:text-[9px]">
+                        {m.sub}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
 
-        {/* Architectural Hairline Pillar Strip (Zero Generic Metrics / Zero Marquee Clutter) */}
-        <div className="mt-16 grid border-t border-[var(--hairline)] sm:grid-cols-2 lg:mt-24 lg:grid-cols-4">
-          {hero.pillars.map((pillar, idx) => (
+        {/* Metrics Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55 }}
+          className="mt-14 grid gap-4 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4"
+        >
+          {stats.map((stat, idx) => (
             <div
-              key={pillar.label}
-              className={`py-6 sm:px-5 lg:py-8 ${
-                idx > 0 ? 'border-t border-[var(--hairline)] sm:border-t-0' : ''
-              } ${idx % 2 === 1 ? 'sm:border-l sm:border-[var(--hairline)]' : ''} ${
-                idx >= 2 ? 'sm:border-t sm:border-[var(--hairline)] lg:border-t-0' : ''
-              } ${idx > 0 ? 'lg:border-l lg:border-[var(--hairline)]' : 'lg:pl-0'}`}
+              key={stat.label}
+              className="esmora-holo group relative overflow-hidden rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6"
             >
-              <div className="font-mono text-[10px] tracking-[0.18em] text-[var(--ink-muted)]">
-                0{idx + 1}
+              <div className="font-mono text-[10px] tracking-widest text-white/40">
+                0{idx + 1} // METRIC
               </div>
-              <div className="mt-2 font-display text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
-                {pillar.value}
+              <div className="esmora-plasma-text mt-2 font-display text-2xl font-bold sm:text-3xl">
+                {stat.value}
               </div>
-              <div className="mt-1 text-sm font-semibold text-[var(--accent-ink)]">
-                {pillar.label}
+              <div className="mt-1.5 text-sm font-semibold text-white">
+                {stat.label}
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                {pillar.detail}
-              </p>
+              <div className="mt-1 text-xs leading-relaxed text-white/55">
+                {stat.detail}
+              </div>
             </div>
           ))}
+        </motion.div>
+      </div>
+
+      {/* Kinetic Tech Stack Ribbon */}
+      <div className="mt-14 border-y border-white/[0.08] bg-black/50 py-3.5">
+        <div className="overflow-hidden">
+          <div className="animate-marquee flex items-center gap-10 sm:gap-12">
+            {[...TECH_STACK_MARQUEE, ...TECH_STACK_MARQUEE].map((tech, index) => (
+              <div
+                key={`${tech}-${index}`}
+                className="flex items-center gap-3 font-mono text-[11px] font-medium tracking-[0.18em] text-white/75 uppercase sm:text-xs"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff2a7a]" />
+                <span>{tech}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

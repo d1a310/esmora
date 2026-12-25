@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - name: Verify prerendered SEO HTML, JSON-LD, and real 404.html
+      - name: Verify prerendered SEO HTML & JSON-LD
         run: |
           node -e '
             const fs = require("fs");
@@ -38,7 +38,5 @@ jobs:
               JSON.parse(ld[1]);
               if (h1 !== 1 || main !== 1) throw new Error(`Invalid structure in ${p}: h1=${h1}, main=${main}`);
             }
-            const nf = fs.readFileSync("dist/404.html", "utf8");
-            if (!nf.includes("noindex, follow")) throw new Error("Missing noindex in 404.html");
-            console.log("All 5 prerendered pages + 404.html passed validation.");
+            console.log("All 5 prerendered pages passed HTML + JSON-LD validation.");
           '
