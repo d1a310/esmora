@@ -11,11 +11,13 @@ import {
   Loader2,
   Mail,
   MessageCircle,
+  Moon,
   Phone,
   Play,
   Send,
   ShieldCheck,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
 
@@ -41,6 +43,7 @@ import { EsmoraLogo } from './EsmoraLogo';
 import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
 import { soundEngine } from '../utils/soundEngine';
+import type { ThemeMode } from '../utils/theme';
 import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import type { Language, SiteContent } from '../data/esmoraData';
 
@@ -50,6 +53,8 @@ interface ContactAndFooterProps {
   nav: SiteContent['nav'];
   lang: Language;
   onToggleLang: (lang: Language) => void;
+  theme: ThemeMode;
+  onToggleTheme: (next?: ThemeMode, origin?: { x: number; y: number }) => void;
   onReplayIntro: () => void;
   onNavigate?: (path: string) => void;
 }
@@ -60,6 +65,8 @@ export function ContactAndFooter({
   nav,
   lang,
   onToggleLang,
+  theme,
+  onToggleTheme,
   onReplayIntro,
   onNavigate,
 }: ContactAndFooterProps) {
@@ -781,26 +788,64 @@ export function ContactAndFooter({
 
               <div>
                 <div className="font-mono text-xs font-semibold tracking-wider text-[#ff75b5] uppercase">
-                  {lang === 'tr' ? 'DİL SEÇİMİ' : 'LANGUAGE'}
+                  {lang === 'tr' ? 'TEMA & DİL' : 'THEME & LANG'}
                 </div>
-                <div className="mt-4 flex gap-2">
-                  {(['tr', 'en'] as const).map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        onToggleLang(code);
-                      }}
-                      className={`min-h-[36px] cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold uppercase transition-colors ${
-                        lang === code
-                          ? 'bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] text-white'
-                          : 'border border-white/15 text-white/60 hover:text-white'
-                      }`}
-                    >
-                      {code}
-                    </button>
-                  ))}
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <div className="flex gap-2">
+                    {(
+                      [
+                        { key: 'dark' as const, label: lang === 'tr' ? 'Gece' : 'Night', Icon: Moon },
+                        { key: 'light' as const, label: lang === 'tr' ? 'Gündüz' : 'Day', Icon: Sun },
+                      ] as const
+                    ).map(({ key, label, Icon }) => {
+                      const active = theme === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          data-brand-solid={active ? '' : undefined}
+                          onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            onToggleTheme(key, {
+                              x: rect.left + rect.width / 2,
+                              y: rect.top + rect.height / 2,
+                            });
+                          }}
+                          className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                            active
+                              ? 'bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] text-white'
+                              : 'border border-white/15 text-white/65 hover:text-white'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex gap-2">
+                    {(['tr', 'en'] as const).map((code) => {
+                      const active = lang === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          data-brand-solid={active ? '' : undefined}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            onToggleLang(code);
+                          }}
+                          className={`min-h-[36px] cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold uppercase transition-colors ${
+                            active
+                              ? 'bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] text-white'
+                              : 'border border-white/15 text-white/60 hover:text-white'
+                          }`}
+                        >
+                          {code}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

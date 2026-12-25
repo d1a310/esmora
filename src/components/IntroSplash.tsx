@@ -168,7 +168,7 @@ export function IntroSplash({ onComplete, skipLabel = 'Geç' }: IntroSplashProps
   const isUnlocking = stage === 'unlock';
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">
+    <div data-keep-dark className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">
       {/* Diagonal Vault Blades */}
       <motion.div
         initial={{ x: '0%', y: '0%' }}

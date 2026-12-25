@@ -61,13 +61,13 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
       <div className="pointer-events-none mb-12 select-none space-y-1.5 overflow-hidden opacity-20 sm:mb-16">
         <motion.div
           style={{ x: xLeft }}
-          className="font-display text-4xl font-bold tracking-[0.12em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.45)] sm:text-6xl lg:text-7xl"
+          className="esmora-ribbon-white font-display text-4xl font-bold tracking-[0.12em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.45)] sm:text-6xl lg:text-7xl"
         >
           ESMORA ENGINEERING • ZERO TEMPLATES • BESPOKE DIGITAL ARCHITECTURE •
         </motion.div>
         <motion.div
           style={{ x: xRight }}
-          className="font-display text-4xl font-bold tracking-[0.12em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(255,42,122,0.55)] sm:text-6xl lg:text-7xl"
+          className="esmora-ribbon-rose font-display text-4xl font-bold tracking-[0.12em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(255,42,122,0.55)] sm:text-6xl lg:text-7xl"
         >
           WEB PLATFORMS • iOS &amp; ANDROID NATIVE • SCALABLE SAAS CLOUD •
         </motion.div>
@@ -264,9 +264,10 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
             ))}
           </div>
 
-          {/* Desktop X-Ray Circuit Overlay */}
+          {/* Desktop X-Ray Circuit Overlay (Keeps dramatic dark obsidian diagnostic beam in Day Mode!) */}
           <div
             ref={xrayOverlayRef}
+            data-keep-dark
             style={{ opacity: 0, transition: 'opacity 0.2s ease' }}
             className="pointer-events-none absolute inset-0 z-20 hidden rounded-3xl border-2 border-[#ff2a7a] bg-[#13051e]/95 p-10 lg:block"
           >

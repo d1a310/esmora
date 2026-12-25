@@ -20,6 +20,12 @@ import { WebGLErrorBoundary } from './components/WebGLErrorBoundary';
 import { ESMORA_CONTENT } from './data/esmoraData';
 import { SEO_SERVICE_PAGES, findSeoServicePage } from './data/seoPages';
 import { soundEngine } from './utils/soundEngine';
+import {
+  applyThemeToDom,
+  getInitialTheme,
+  transitionTheme,
+  type ThemeMode,
+} from './utils/theme';
 import type { Language } from './data/esmoraData';
 
 const QuantumReactorCanvas = lazy(() =>
@@ -48,6 +54,28 @@ export function App() {
     const saved = window.localStorage.getItem('esmora-lang');
     return saved === 'en' || saved === 'tr' ? saved : 'tr';
   });
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+
+  const handleToggleTheme = useCallback(
+    (nextTheme?: ThemeMode, origin?: { x: number; y: number }) => {
+      const target: ThemeMode = nextTheme ?? (theme === 'dark' ? 'light' : 'dark');
+      if (target === theme) return;
+      soundEngine.playClick();
+      transitionTheme(target, setTheme, origin);
+    },
+    [theme]
+  );
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'esmora-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        applyThemeToDom(e.newValue, false);
+        setTheme(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -201,6 +229,8 @@ export function App() {
         onClose={() => setCmdOpen(false)}
         lang={lang}
         onToggleLang={setLang}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onReplayIntro={handleReplayIntro}
         onOpenAi={() => setAiOpenRequest(true)}
         onNavigate={navigateTo}
@@ -235,6 +265,8 @@ export function App() {
           <Navbar
             lang={lang}
             onToggleLang={setLang}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
             nav={content.nav}
             onOpenCommand={() => setCmdOpen(true)}
             onNavigate={navigateTo}
@@ -286,6 +318,8 @@ export function App() {
       ) : activeServicePage ? (
         <ServiceLandingPage
           page={activeServicePage}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onNavigate={navigateTo}
           onOpenCommand={() => setCmdOpen(true)}
         />
@@ -295,6 +329,8 @@ export function App() {
           <Navbar
             lang={lang}
             onToggleLang={setLang}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
             nav={content.nav}
             onOpenCommand={() => setCmdOpen(true)}
             onNavigate={navigateTo}
@@ -325,6 +361,8 @@ export function App() {
         nav={content.nav}
         lang={lang}
         onToggleLang={setLang}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onReplayIntro={handleReplayIntro}
         onNavigate={navigateTo}
       />

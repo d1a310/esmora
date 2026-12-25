@@ -171,6 +171,9 @@ export function QuantumReactorCanvas() {
     const cPink = new THREE.Color(0xff2a7a);
     const cWhite = new THREE.Color(0xffe4f2);
     const cViolet = new THREE.Color(0xa855f7);
+    const cDayPink = new THREE.Color(0xd91664);
+    const cDayViolet = new THREE.Color(0x7c3aed);
+    const cDaySlate = new THREE.Color(0x64748b);
 
     for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
@@ -200,6 +203,83 @@ export function QuantumReactorCanvas() {
     });
     const vortexPoints = new THREE.Points(pGeo, pMat);
     scene.add(vortexPoints);
+
+    // Live Day/Night WebGL Atmosphere Synchronization
+    const applySceneTheme = (mode: string) => {
+      const isLight = mode === 'light';
+      if (isLight) {
+        ambient.intensity = 1.65;
+        pinkLight.intensity = 18;
+        violetLight.intensity = 14;
+        ringMat1.color.setHex(0xd91664);
+        ringMat1.emissive.setHex(0xff2a7a);
+        ringMat1.emissiveIntensity = 0.2;
+        ringMat1.metalness = 0.72;
+        ringMat1.roughness = 0.25;
+        ringMat2.color.setHex(0x7c3aed);
+        ringMat2.emissive.setHex(0x6d28d9);
+        ringMat2.emissiveIntensity = 0.16;
+        ringMat2.metalness = 0.72;
+        ringMat2.roughness = 0.26;
+        satMat.color.setHex(0x1b0d2e);
+        shockMat.color.setHex(0xd91664);
+        shockMat.blending = THREE.NormalBlending;
+        shockMat.needsUpdate = true;
+        pMat.blending = THREE.NormalBlending;
+        pMat.opacity = 0.42;
+        pMat.needsUpdate = true;
+      } else {
+        ambient.intensity = 1.05;
+        pinkLight.intensity = 28;
+        violetLight.intensity = 20;
+        ringMat1.color.setHex(0xffd1e6);
+        ringMat1.emissive.setHex(0xff2a7a);
+        ringMat1.emissiveIntensity = 0.38;
+        ringMat1.metalness = 0.86;
+        ringMat1.roughness = 0.2;
+        ringMat2.color.setHex(0xc084fc);
+        ringMat2.emissive.setHex(0x7e22ce);
+        ringMat2.emissiveIntensity = 0.3;
+        ringMat2.metalness = 0.84;
+        ringMat2.roughness = 0.24;
+        satMat.color.setHex(0xffffff);
+        shockMat.color.setHex(0xff5ca8);
+        shockMat.blending = THREE.AdditiveBlending;
+        shockMat.needsUpdate = true;
+        pMat.blending = THREE.AdditiveBlending;
+        pMat.opacity = 0.62;
+        pMat.needsUpdate = true;
+      }
+
+      const colAttr = pGeo.attributes.color.array as Float32Array;
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        const pick = isLight
+          ? i % 5 === 0
+            ? cDaySlate
+            : i % 3 === 0
+              ? cDayViolet
+              : cDayPink
+          : i % 5 === 0
+            ? cWhite
+            : i % 3 === 0
+              ? cViolet
+              : cPink;
+        colAttr[i3] = pick.r;
+        colAttr[i3 + 1] = pick.g;
+        colAttr[i3 + 2] = pick.b;
+      }
+      pGeo.attributes.color.needsUpdate = true;
+    };
+
+    applySceneTheme(document.documentElement.dataset.theme || 'dark');
+
+    const onThemeChange = (e: Event) => {
+      const next = (e as CustomEvent<string>).detail;
+      if (next === 'light' || next === 'dark') {
+        applySceneTheme(next);
+      }
+    };
 
     // Interaction State
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -276,6 +356,7 @@ export function QuantumReactorCanvas() {
     window.addEventListener('pointerdown', triggerShockwave, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('esmora-mode', onModeChange);
+    window.addEventListener('esmora-theme', onThemeChange);
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -368,6 +449,7 @@ export function QuantumReactorCanvas() {
       window.removeEventListener('pointerdown', triggerShockwave);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('esmora-mode', onModeChange);
+      window.removeEventListener('esmora-theme', onThemeChange);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
       logoTex.dispose();

@@ -9,15 +9,18 @@ import {
   Globe,
   HelpCircle,
   Layers,
+  Moon,
   Play,
   Search,
   Send,
   Sparkles,
+  Sun,
   Terminal,
   X,
 } from 'lucide-react';
 import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
+import type { ThemeMode } from '../utils/theme';
 import type { Language } from '../data/esmoraData';
 
 interface CommandPaletteProps {
@@ -25,6 +28,8 @@ interface CommandPaletteProps {
   onClose: () => void;
   lang: Language;
   onToggleLang: (lang: Language) => void;
+  theme: ThemeMode;
+  onToggleTheme: (next?: ThemeMode) => void;
   onReplayIntro: () => void;
   onOpenAi?: () => void;
   onNavigate?: (path: string) => void;
@@ -35,6 +40,8 @@ export function CommandPalette({
   onClose,
   lang,
   onToggleLang,
+  theme,
+  onToggleTheme,
   onReplayIntro,
   onOpenAi,
   onNavigate,
@@ -186,6 +193,19 @@ export function CommandPalette({
             },
           },
           {
+            id: 'theme-toggle',
+            label:
+              theme === 'dark'
+                ? 'Gündüz Moduna Geç (Porselen Tema)'
+                : 'Gece Moduna Geç (Obsidyen Tema)',
+            tag: theme === 'dark' ? 'GÜNDÜZ' : 'GECE',
+            icon: theme === 'dark' ? Sun : Moon,
+            run: () => {
+              onClose();
+              onToggleTheme(theme === 'dark' ? 'light' : 'dark');
+            },
+          },
+          {
             id: 'lang',
             label: 'Dili İngilizceye Çevir (Switch to EN)',
             tag: 'TR → EN',
@@ -301,6 +321,19 @@ export function CommandPalette({
             run: () => {
               onClose();
               onReplayIntro();
+            },
+          },
+          {
+            id: 'theme-toggle',
+            label:
+              theme === 'dark'
+                ? 'Switch to Daylight Mode (Porcelain)'
+                : 'Switch to Night Mode (Obsidian)',
+            tag: theme === 'dark' ? 'DAY' : 'NIGHT',
+            icon: theme === 'dark' ? Sun : Moon,
+            run: () => {
+              onClose();
+              onToggleTheme(theme === 'dark' ? 'light' : 'dark');
             },
           },
           {

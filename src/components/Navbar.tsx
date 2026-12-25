@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Command, Menu, Search, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, Command, Menu, Moon, Search, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
 import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
+import type { ThemeMode } from '../utils/theme';
 import type { Language, SiteContent } from '../data/esmoraData';
 
 interface NavbarProps {
   lang: Language;
   onToggleLang: (lang: Language) => void;
+  theme: ThemeMode;
+  onToggleTheme: (next?: ThemeMode, origin?: { x: number; y: number }) => void;
   nav: SiteContent['nav'];
   onOpenCommand: () => void;
   onNavigate?: (path: string) => void;
@@ -17,7 +20,15 @@ interface NavbarProps {
 
 const SECTION_IDS = ['about', 'capabilities', 'completed', 'upcoming', 'contact'] as const;
 
-export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: NavbarProps) {
+export function Navbar({
+  lang,
+  onToggleLang,
+  theme,
+  onToggleTheme,
+  nav,
+  onOpenCommand,
+  onNavigate,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -91,6 +102,23 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: N
       : soundOn
         ? 'Mute UI Acoustics'
         : 'Enable UI Acoustics';
+
+  const themeTitle =
+    lang === 'tr'
+      ? theme === 'dark'
+        ? 'Gündüz Moduna Geç'
+        : 'Gece Moduna Geç'
+      : theme === 'dark'
+        ? 'Switch to Daylight Mode'
+        : 'Switch to Night Mode';
+
+  const triggerThemeFromEvent = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    onToggleTheme(undefined, {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
@@ -191,6 +219,30 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: N
 
           <button
             type="button"
+            onClick={triggerThemeFromEvent}
+            title={themeTitle}
+            aria-label={themeTitle}
+            aria-pressed={theme === 'light'}
+            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 font-mono text-[10.5px] font-semibold text-white/80 transition-colors hover:border-[#ff2a7a]/60 hover:text-white"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5 text-amber-300" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-[#7c3aed]" />
+            )}
+            <span className="hidden xl:inline">
+              {lang === 'tr'
+                ? theme === 'dark'
+                  ? 'GÜNDÜZ'
+                  : 'GECE'
+                : theme === 'dark'
+                  ? 'DAY'
+                  : 'NIGHT'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               soundEngine.playClick();
               onOpenCommand();
@@ -210,6 +262,7 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: N
                 <button
                   key={code}
                   type="button"
+                  data-brand-solid={active ? '' : undefined}
                   onClick={() => {
                     soundEngine.playClick();
                     onToggleLang(code);
@@ -244,6 +297,20 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: N
 
         {/* Mobile Controls (Compact & Overflow-Safe on 320px–430px Phones) */}
         <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+          <button
+            type="button"
+            onClick={triggerThemeFromEvent}
+            aria-label={themeTitle}
+            aria-pressed={theme === 'light'}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/85 transition-colors active:border-[#ff2a7a] sm:h-9 sm:w-9"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5 text-amber-300" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-[#7c3aed]" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -9,10 +10,12 @@ import {
   HelpCircle,
   Menu,
   MessageCircle,
+  Moon,
   Phone,
   Plus,
   Search,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
@@ -20,15 +23,20 @@ import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
 import { SEO_SERVICE_PAGES, type SeoServicePage } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
+import type { ThemeMode } from '../utils/theme';
 
 interface ServiceLandingPageProps {
   page: SeoServicePage;
+  theme: ThemeMode;
+  onToggleTheme: (next?: ThemeMode, origin?: { x: number; y: number }) => void;
   onNavigate: (path: string) => void;
   onOpenCommand: () => void;
 }
 
 export function ServiceLandingPage({
   page,
+  theme,
+  onToggleTheme,
   onNavigate,
   onOpenCommand,
 }: ServiceLandingPageProps) {
@@ -38,6 +46,14 @@ export function ServiceLandingPage({
 
   const waHref = `https://wa.me/905533694517?text=${encodeURIComponent(page.whatsappMessage)}`;
   const otherPages = SEO_SERVICE_PAGES.filter((p) => p.path !== page.path);
+
+  const handleThemeClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    onToggleTheme(undefined, {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
 
   useEffect(() => {
     setOpenFaq(0);
@@ -126,6 +142,22 @@ export function ServiceLandingPage({
           <div className="hidden items-center gap-2 lg:flex">
             <button
               type="button"
+              onClick={handleThemeClick}
+              title={theme === 'dark' ? 'Gündüz Moduna Geç' : 'Gece Moduna Geç'}
+              aria-label={theme === 'dark' ? 'Gündüz Moduna Geç' : 'Gece Moduna Geç'}
+              aria-pressed={theme === 'light'}
+              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 font-mono text-[10.5px] font-semibold text-white/80 transition-colors hover:border-[#ff2a7a]/60 hover:text-white"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#7c3aed]" />
+              )}
+              <span>{theme === 'dark' ? 'GÜNDÜZ' : 'GECE'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 soundEngine.playClick();
                 onOpenCommand();
@@ -149,6 +181,19 @@ export function ServiceLandingPage({
 
           {/* Mobile Controls */}
           <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+            <button
+              type="button"
+              onClick={handleThemeClick}
+              aria-label={theme === 'dark' ? 'Gündüz Moduna Geç' : 'Gece Moduna Geç'}
+              aria-pressed={theme === 'light'}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-black/50 text-white/85 sm:h-9 sm:w-9"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#7c3aed]" />
+              )}
+            </button>
             <a
               href="tel:+905533694517"
               aria-label="Telefon 0553 369 45 17"

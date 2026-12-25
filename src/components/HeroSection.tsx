@@ -59,7 +59,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
           {/* Left 7 Columns */}
           <div className="relative min-w-0 lg:col-span-7">
             {/* Subtle mobile legibility backdrop so headline stays razor-sharp over WebGL */}
-            <div className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.82)_0%,rgba(4,2,8,0.45)_65%,transparent_100%)] lg:hidden" />
+            <div className="esmora-hero-halo pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.82)_0%,rgba(4,2,8,0.45)_65%,transparent_100%)] lg:hidden" />
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}

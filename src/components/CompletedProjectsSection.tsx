@@ -86,6 +86,7 @@ function PortalShowcase({
 
         <div
           ref={mockupRef}
+          data-keep-dark
           style={{ transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)' }}
           className="relative z-10 overflow-hidden rounded-2xl shadow-[0_20px_45px_rgba(0,0,0,0.75)]"
         >
@@ -201,6 +202,7 @@ export function CompletedProjectsSection({
                 <button
                   key={proj.id}
                   type="button"
+                  data-brand-solid={active ? '' : undefined}
                   onClick={() => {
                     soundEngine.playClick();
                     setActiveIdx(idx);
@@ -348,7 +350,7 @@ export function CompletedProjectsSection({
                   className="esmora-holo flex min-w-0 flex-col justify-between rounded-3xl p-4 sm:p-6"
                 >
                   <div>
-                    <div className="relative overflow-hidden rounded-2xl shadow-[0_16px_38px_rgba(0,0,0,0.65)]">
+                    <div data-keep-dark className="relative overflow-hidden rounded-2xl shadow-[0_16px_38px_rgba(0,0,0,0.65)]">
                       <ProjectMockup type={demo.mockupType} lang={lang} />
                     </div>
 

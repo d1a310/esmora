@@ -152,7 +152,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
             className="esmora-holo relative h-[455px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none focus-within:ring-2 focus-within:ring-[#ff2a7a] focus-within:ring-offset-2 focus-within:ring-offset-[#040208] sm:h-[420px]"
           >
             {/* BASE LAYER (RIGHT SIDE): ESMORA BESPOKE ARCHITECTURE */}
-            <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_75%_25%,rgba(255,42,122,0.22),rgba(10,5,20,0.96)_62%)] p-5 sm:p-9">
+            <div className="esmora-compare-bespoke absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_75%_25%,rgba(255,42,122,0.22),rgba(10,5,20,0.96)_62%)] p-5 sm:p-9">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <img
@@ -234,7 +234,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
             {/* TOP CLIPPED LAYER (LEFT SIDE): GENERIC TEMPLATE */}
             <div
               style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
-              className="pointer-events-none absolute inset-0 flex flex-col justify-between bg-[#16161a] p-5 text-zinc-400 sm:p-9"
+              className="esmora-compare-generic pointer-events-none absolute inset-0 flex flex-col justify-between bg-[#16161a] p-5 text-zinc-400 sm:p-9"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
