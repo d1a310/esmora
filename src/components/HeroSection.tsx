@@ -15,7 +15,7 @@ const WORLD_CHIPS: {
   label: string;
   swatch: string;
 }[] = [
-  { key: 'esmora', label: 'ESMORA', swatch: '#e04882' },
+  { key: 'esmora', label: 'ESMORA', swatch: '#df1f78' },
   { key: 'twinsled', label: 'TwinsLED', swatch: '#ff3b8b' },
   { key: 'tugonx', label: 'TUGON-X', swatch: '#ff4500' },
   { key: 'chetrefyl', label: 'Chetrefyl', swatch: '#c88a52' },
