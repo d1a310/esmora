@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useInView } from 'framer-motion';
 
 interface ScrambleTextProps {
@@ -8,45 +8,59 @@ interface ScrambleTextProps {
 
 const GLYPHS = '01ABCDEF/#*+<>[]';
 
+// Zero React Re-Renders during scroll: updates textContent directly via rAF!
 export function ScrambleText({ text, className = '' }: ScrambleTextProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
+  const displayRef = useRef<HTMLSpanElement | null>(null);
   const isInView = useInView(ref, { once: true, amount: 0.4 });
-  const [display, setDisplay] = useState(text);
 
   useEffect(() => {
-    setDisplay(text);
+    const node = displayRef.current;
+    if (!node) return;
+    node.textContent = text;
+
     if (!isInView) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
     let frame = 0;
-    const totalFrames = 16;
-    const interval = window.setInterval(() => {
-      frame++;
-      const revealCount = Math.floor((frame / totalFrames) * text.length);
-      const next = text
-        .split('')
-        .map((ch, idx) => {
-          if (ch === ' ' || idx < revealCount) return ch;
-          return GLYPHS[(idx + frame) % GLYPHS.length];
-        })
-        .join('');
+    const totalFrames = 14;
+    let lastStep = performance.now();
+    let rafId = 0;
 
-      setDisplay(next);
-      if (frame >= totalFrames) {
-        setDisplay(text);
-        window.clearInterval(interval);
+    const tick = (now: number) => {
+      if (now - lastStep >= 26) {
+        lastStep = now;
+        frame++;
+        if (frame >= totalFrames) {
+          node.textContent = text;
+          return;
+        }
+        const revealCount = Math.floor((frame / totalFrames) * text.length);
+        let out = '';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          out += ch === ' ' || i < revealCount ? ch : GLYPHS[(i + frame) % GLYPHS.length];
+        }
+        node.textContent = out;
       }
-    }, 24);
+      rafId = requestAnimationFrame(tick);
+    };
 
-    return () => window.clearInterval(interval);
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      node.textContent = text;
+    };
   }, [isInView, text]);
 
   return (
     <span ref={ref} className={className}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{display}</span>
+      <span ref={displayRef} aria-hidden="true">
+        {text}
+      </span>
     </span>
   );
 }

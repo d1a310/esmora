@@ -336,6 +336,25 @@ for (const page of PAGES) {
   fs.writeFileSync(path.join(dir, 'index.html'), pageHtml, 'utf8');
 }
 
+// 3. Emit genuine static dist/404.html so Vercel returns real HTTP 404 (Zero Soft 404!)
+const notFoundLinks = PAGES.map(
+  (p) => `<li><a href="${p.path}">${esc(p.navLabel)}</a></li>`
+).join('');
+let notFoundHtml = baseHtml;
+notFoundHtml = notFoundHtml.replace(
+  /<title>[^<]*<\/title>/,
+  '<title>404 — Sayfa Bulunamadı | ESMORA Yazılım</title>'
+);
+notFoundHtml = notFoundHtml.replace(
+  /<meta name="robots" content="[^"]*"\s*\/>/,
+  '<meta name="robots" content="noindex, follow" />'
+);
+notFoundHtml = notFoundHtml.replace(
+  '<div id="root"></div>',
+  `<div id="root"><main style="max-width:640px;margin:96px auto;padding:24px;font-family:'Space Grotesk',system-ui,sans-serif;color:#fdf8fb"><h1>404 — Sayfa Bulunamadı</h1><p>Aradığınız adres taşınmış veya kaldırılmış olabilir.</p><p><a href="/">ESMORA Ana Sayfaya Dön</a></p><ul>${notFoundLinks}</ul></main></div>`
+);
+fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
+
 console.log(
-  `[prerender] Generated static HTML for / + ${PAGES.length} service routes (${PAGES.map((p) => p.path).join(', ')})`
+  `[prerender] Generated static HTML for / + ${PAGES.length} service routes (${PAGES.map((p) => p.path).join(', ')}) + 404.html`
 );

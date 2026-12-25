@@ -73,7 +73,7 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
         </motion.div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="esmora-container">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Narrative */}
           <motion.div
@@ -101,11 +101,7 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
             </div>
 
             <div className="esmora-holo mt-7 flex items-center gap-4 rounded-3xl p-4 sm:p-5">
-              <motion.div
-                animate={{ y: [0, -7, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative h-18 w-18 shrink-0 sm:h-20 sm:w-20"
-              >
+              <div className="esmora-float-logo relative h-18 w-18 shrink-0 sm:h-20 sm:w-20">
                 <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.24)_0%,transparent_70%)]" />
                 <img
                   src="/esmora-e-splash.webp"
@@ -114,7 +110,7 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
                   alt="ESMORA 3D E"
                   className="relative z-10 h-full w-full object-contain"
                 />
-              </motion.div>
+              </div>
               <div>
                 <div className="font-mono text-[10px] tracking-[0.24em] text-[#ff75b5] uppercase">
                   SIGNATURE 3D CORE

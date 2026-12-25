@@ -167,8 +167,8 @@ export function ScopeEstimatorSection({ lang }: ScopeEstimatorSectionProps) {
   };
 
   return (
-    <section id="estimator" className="relative z-10 overflow-x-clip py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="estimator" className="esmora-section-defer relative z-10 overflow-x-clip py-20 sm:py-28">
+      <div className="esmora-container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

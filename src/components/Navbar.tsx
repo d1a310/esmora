@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Command, Menu, Moon, Search, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
@@ -141,10 +141,10 @@ export function Navbar({
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
       <div
-        className={`pointer-events-auto relative z-50 mx-auto flex items-center justify-between rounded-full transition-all duration-300 ${
+        className={`pointer-events-auto relative z-50 mx-auto flex items-center justify-between rounded-full transition-[max-width,padding] duration-300 ${
           scrolled
-            ? 'esmora-nav-blur max-w-5xl px-3.5 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5'
-            : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3.5 py-2.5 sm:px-5 sm:py-3.5'
+            ? 'esmora-nav-blur max-w-5xl px-3 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5 2xl:max-w-6xl min-[2200px]:max-w-7xl'
+            : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3 py-2.5 sm:px-5 sm:py-3.5 2xl:max-w-[87.5rem] min-[2200px]:max-w-[102rem]'
         }`}
       >
         <a
@@ -216,16 +216,16 @@ export function Navbar({
               <>
                 <Volume2 className="h-3.5 w-3.5 text-[#ff2a7a]" />
                 <span className="flex h-3 items-end gap-[2px]">
-                  {[0.5, 1, 0.7, 0.9].map((scale, i) => (
-                    <motion.span
+                  {[0.55, 1, 0.72, 0.92].map((scale, i) => (
+                    <span
                       key={i}
-                      animate={{ scaleY: [0.3, scale, 0.35] }}
-                      transition={{
-                        duration: 0.7 + i * 0.15,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                      className="h-full w-[2px] origin-bottom rounded-full bg-[#ff2a7a]"
+                      style={
+                        {
+                          '--eq-max': String(scale),
+                          '--eq-dur': `${0.7 + i * 0.15}s`,
+                        } as CSSProperties
+                      }
+                      className="esmora-eq-bar h-full w-[2px] rounded-full bg-[#ff2a7a]"
                     />
                   ))}
                 </span>
@@ -314,7 +314,7 @@ export function Navbar({
         </div>
 
         {/* Mobile Controls (Compact & Overflow-Safe on 320px–430px Phones) */}
-        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:hidden">
           <button
             type="button"
             onClick={triggerThemeFromEvent}

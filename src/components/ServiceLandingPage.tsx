@@ -63,8 +63,15 @@ export function ServiceLandingPage({
   }, [page.path, page.reactorMode]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
+    let lastScrolled = window.scrollY > 36;
+    setScrolled(lastScrolled);
+    const onScroll = () => {
+      const next = window.scrollY > 36;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -84,10 +91,10 @@ export function ServiceLandingPage({
       {/* Flagship Floating Capsule Navigation (Exact Home DNA) */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
         <div
-          className={`pointer-events-auto relative z-50 mx-auto flex items-center justify-between rounded-full transition-all duration-300 ${
+          className={`pointer-events-auto relative z-50 mx-auto flex items-center justify-between rounded-full transition-[max-width,padding] duration-300 ${
             scrolled
-              ? 'esmora-nav-blur max-w-5xl px-3.5 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5'
-              : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3.5 py-2.5 sm:px-5 sm:py-3.5'
+              ? 'esmora-nav-blur max-w-5xl px-3.5 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] sm:px-5 sm:py-2.5 2xl:max-w-6xl min-[2200px]:max-w-7xl'
+              : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3.5 py-2.5 sm:px-5 sm:py-3.5 2xl:max-w-[87.5rem] min-[2200px]:max-w-[102rem]'
           }`}
         >
           <a
@@ -304,7 +311,7 @@ export function ServiceLandingPage({
         {/* 1. FLAGSHIP SPLIT 12-COL HERO                                */}
         {/* ============================================================ */}
         <section className="relative pt-24 pb-16 sm:pt-36 lg:pt-42">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="esmora-container">
             {/* Breadcrumb bar */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -332,7 +339,7 @@ export function ServiceLandingPage({
             <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
               {/* Left 7 Cols */}
               <div className="relative min-w-0 lg:col-span-7">
-                <div className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.85)_0%,rgba(4,2,8,0.48)_68%,transparent_100%)] lg:hidden" />
+                <div className="esmora-hero-halo pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.85)_0%,rgba(4,2,8,0.48)_68%,transparent_100%)] lg:hidden" />
 
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
@@ -350,7 +357,7 @@ export function ServiceLandingPage({
                   />
                 </motion.div>
 
-                <h1 className="font-display text-3xl leading-[1.06] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[3.85rem]">
+                <h1 className="font-display text-[clamp(1.85rem,4.8vw,4.1rem)] leading-[1.06] font-bold tracking-[-0.03em]">
                   <span className="block overflow-hidden py-0.5">
                     <motion.span
                       key={`${page.slug}-l1`}
@@ -521,8 +528,8 @@ export function ServiceLandingPage({
         {/* ============================================================ */}
         {/* 2. ARCHITECTURAL MODULES (DEEP CONTENT)                      */}
         {/* ============================================================ */}
-        <section className="relative py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="esmora-section-defer relative py-16 sm:py-24">
+          <div className="esmora-container">
             <div className="grid gap-6 lg:grid-cols-2">
               {page.sections.map((sec, idx) => (
                 <motion.article
@@ -562,8 +569,8 @@ export function ServiceLandingPage({
         {/* ============================================================ */}
         {/* 3. LIVE CASE STUDIES SHOWCASE                                */}
         {/* ============================================================ */}
-        <section className="relative py-14 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="esmora-section-defer relative py-14 sm:py-20">
+          <div className="esmora-container">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -637,8 +644,8 @@ export function ServiceLandingPage({
         {/* ============================================================ */}
         {/* 4. INTERACTIVE FLAGSHIP FAQ ACCORDION                        */}
         {/* ============================================================ */}
-        <section className="relative py-16 sm:py-24">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <section className="esmora-section-defer relative py-16 sm:py-24">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 2xl:max-w-5xl">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -717,8 +724,8 @@ export function ServiceLandingPage({
         {/* ============================================================ */}
         {/* 5. OTHER ESMORA SERVICES EXPLORATION MATRIX                  */}
         {/* ============================================================ */}
-        <section className="relative border-t border-white/10 py-14 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="esmora-section-defer relative border-t border-white/10 py-14 sm:py-20">
+          <div className="esmora-container">
             <div className="font-mono text-xs font-semibold tracking-wider text-[#ff75b5] uppercase">
               // DİĞER MÜHENDİSLİK DİSİPLİNLERİ
             </div>

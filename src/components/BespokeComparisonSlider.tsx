@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import type { PointerEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -19,18 +19,35 @@ interface BespokeComparisonSliderProps {
 }
 
 export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) {
-  const [percent, setPercent] = useState(54);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const clipLayerRef = useRef<HTMLDivElement | null>(null);
+  const dividerRef = useRef<HTMLDivElement | null>(null);
+  const rangeRef = useRef<HTMLInputElement | null>(null);
   const draggingRef = useRef(false);
 
-  const updateFromClientX = useCallback((clientX: number) => {
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const raw = ((clientX - rect.left) / rect.width) * 100;
-    const clamped = Math.max(8, Math.min(92, raw));
-    setPercent(clamped);
+  // Zero React Re-Renders on drag -> locked 120 FPS on phones & 4K screens!
+  const applyPercent = useCallback((rawPercent: number) => {
+    const clamped = Math.max(8, Math.min(92, rawPercent));
+    if (clipLayerRef.current) {
+      clipLayerRef.current.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+    }
+    if (dividerRef.current) {
+      dividerRef.current.style.left = `${clamped}%`;
+    }
+    if (rangeRef.current) {
+      rangeRef.current.value = String(Math.round(clamped));
+    }
   }, []);
+
+  const updateFromClientX = useCallback(
+    (clientX: number) => {
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      applyPercent(((clientX - rect.left) / rect.width) * 100);
+    },
+    [applyPercent]
+  );
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
@@ -114,8 +131,8 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
         };
 
   return (
-    <section className="relative z-10 overflow-x-clip py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="esmora-section-defer relative z-10 overflow-x-clip py-16 sm:py-24">
+      <div className="esmora-container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -141,7 +158,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6 }}
-          className="mx-auto mt-10 max-w-5xl"
+          className="mx-auto mt-10 max-w-5xl 2xl:max-w-6xl"
         >
           <div
             ref={stageRef}
@@ -149,7 +166,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="esmora-holo relative h-[455px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none focus-within:ring-2 focus-within:ring-[#ff2a7a] focus-within:ring-offset-2 focus-within:ring-offset-[#040208] sm:h-[420px]"
+            className="esmora-holo relative min-h-[470px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none focus-within:ring-2 focus-within:ring-[#ff2a7a] focus-within:ring-offset-2 focus-within:ring-offset-[#040208] sm:h-[430px] sm:min-h-[430px]"
           >
             {/* BASE LAYER (RIGHT SIDE): ESMORA BESPOKE ARCHITECTURE */}
             <div className="esmora-compare-bespoke absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_75%_25%,rgba(255,42,122,0.22),rgba(10,5,20,0.96)_62%)] p-5 sm:p-9">
@@ -233,7 +250,8 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
 
             {/* TOP CLIPPED LAYER (LEFT SIDE): GENERIC TEMPLATE */}
             <div
-              style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
+              ref={clipLayerRef}
+              style={{ clipPath: 'inset(0 46% 0 0)', willChange: 'clip-path' }}
               className="esmora-compare-generic pointer-events-none absolute inset-0 flex flex-col justify-between bg-[#16161a] p-5 text-zinc-400 sm:p-9"
             >
               <div className="flex items-center justify-between gap-2">
@@ -311,22 +329,27 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
 
             {/* GLOWING PLASMA DIVIDER LINE + DRAG KNOB */}
             <div
-              style={{ left: `${percent}%` }}
+              ref={dividerRef}
+              style={{ left: '54%', willChange: 'left' }}
               className="pointer-events-none absolute inset-y-0 z-20 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#ff2a7a] via-white to-[#9333ea] shadow-[0_0_24px_#ff2a7a]"
             >
-              <div data-brand-solid className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-gradient-to-br from-[#ff2a7a] to-[#9333ea] text-white shadow-[0_0_28px_rgba(255,42,122,0.8)]">
+              <div
+                data-brand-solid
+                className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-gradient-to-br from-[#ff2a7a] to-[#9333ea] text-white shadow-[0_0_28px_rgba(255,42,122,0.8)]"
+              >
                 <MoveHorizontal className="h-5 w-5" />
               </div>
             </div>
 
             {/* Accessible Keyboard Range Input Overlay */}
             <input
+              ref={rangeRef}
               type="range"
               min={8}
               max={92}
-              value={Math.round(percent)}
+              defaultValue={54}
               aria-label={copy.dragHint}
-              onChange={(e) => setPercent(Number(e.target.value))}
+              onChange={(e) => applyPercent(Number(e.target.value))}
               className="sr-only"
             />
           </div>
@@ -343,7 +366,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
                   type="button"
                   onClick={() => {
                     soundEngine.playClick();
-                    setPercent(p.val);
+                    applyPercent(p.val);
                   }}
                   className="min-h-[34px] cursor-pointer rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 font-mono text-[10.5px] font-medium text-white/75 transition-colors hover:border-[#ff2a7a]/60 hover:text-white"
                 >

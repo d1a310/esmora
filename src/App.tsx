@@ -173,7 +173,15 @@ export function App() {
   }, [lang, cleanPath, isHomeRoute]);
 
   useEffect(() => {
-    const onScroll = () => setShowBackTop(window.scrollY > 640);
+    let last = window.scrollY > 640;
+    setShowBackTop(last);
+    const onScroll = () => {
+      const next = window.scrollY > 640;
+      if (next !== last) {
+        last = next;
+        setShowBackTop(next);
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -251,11 +259,11 @@ export function App() {
         className="fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left bg-gradient-to-r from-[#ff2a7a] via-[#c084fc] to-white shadow-[0_0_16px_#ff2a7a]"
       />
 
-      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core (Deferred Post-Paint + ErrorBoundary Protected!) */}
+      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core (Deferred Post-Paint + Paused During Intro!) */}
       {webglReady && (
         <WebGLErrorBoundary>
           <Suspense fallback={null}>
-            <QuantumReactorCanvas />
+            <QuantumReactorCanvas paused={isHomeRoute && showSplash} />
           </Suspense>
         </WebGLErrorBoundary>
       )}

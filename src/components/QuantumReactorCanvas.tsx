@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
+interface QuantumReactorCanvasProps {
+  paused?: boolean;
+}
+
 const STAR_VERTEX_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uTravel;
@@ -34,8 +38,8 @@ const STAR_VERTEX_SHADER = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float depth = -mvPosition.z;
-    float ptSize = (aScale * uSizeScale * uPixelRatio) * (23.0 / max(depth, 2.8));
-    gl_PointSize = clamp(ptSize, 1.2, 9.5);
+    float ptSize = (aScale * uSizeScale * uPixelRatio) * (22.0 / max(depth, 2.8));
+    gl_PointSize = clamp(ptSize, 1.2, 8.5);
 
     // Silky fade-in out of infinite distance & smooth exit before camera plane
     float farFade = smoothstep(-92.0, -40.0, wrappedZ);
@@ -82,8 +86,10 @@ function createRadialTexture(stops: [number, string][]): THREE.CanvasTexture {
   return tex;
 }
 
-export function QuantumReactorCanvas() {
+export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -94,36 +100,48 @@ export function QuantumReactorCanvas() {
     const isTablet = () => window.innerWidth >= 768 && window.innerWidth < 1024;
     const isDesktop = () => window.innerWidth >= 1024;
 
-    // Smart DPR cap across 320px phones through 4K ultrawide displays (prevents 18MP GPU choke!)
+    // 320px -> 4K (3840px) GPU Pixel-Budget Cap (Eliminates 18MP 4K GPU choke!)
     const getDprCap = () => {
       const w = window.innerWidth;
-      if (w < 768) return 1.15;
-      if (w < 1024) return 1.25;
-      if (w >= 1920) return 1.25;
-      return 1.4;
+      if (w >= 2560) return 1.0; // Native 2K/4K CSS pixels are already ultra-crisp!
+      if (w >= 1920) return 1.1;
+      if (w >= 1024) return 1.25;
+      if (w >= 768) return 1.15;
+      return 1.1;
+    };
+
+    const getCameraZ = () => {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      if (aspect < 0.65) return 10.6; // Tall narrow phones (320-390px): full 3 rings stay inside screen!
+      if (window.innerWidth < 768) return 10.0;
+      if (window.innerWidth >= 2560) return 9.1;
+      return 9.4;
     };
 
     const getReactorScale = () => {
       const w = window.innerWidth;
-      if (w < 768) return Math.max(0.6, Math.min(0.76, w / 520));
-      if (w < 1024) return 0.84;
-      if (w >= 2200) return 1.06;
+      if (w < 400) return 0.66;
+      if (w < 768) return Math.max(0.66, Math.min(0.78, w / 520));
+      if (w < 1024) return 0.85;
+      if (w >= 3200) return 1.18; // 4K (3840px) monumental parity
+      if (w >= 2200) return 1.1; // 2K (2560px) parity
       return 0.98;
     };
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile(),
+        antialias: !isMobile() && window.innerWidth < 2200,
         alpha: true,
+        stencil: false,
         powerPreference: 'high-performance',
       });
     } catch {
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, getDprCap());
-    renderer.setPixelRatio(dpr);
+    let currentDpr = Math.min(window.devicePixelRatio || 1, getDprCap());
+    renderer.setPixelRatio(currentDpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -136,14 +154,15 @@ export function QuantumReactorCanvas() {
       0.1,
       145
     );
-    camera.position.set(0, 0, 9.4);
+    camera.position.set(0, 0, getCameraZ());
 
-    // Compute exact horizontal frustum at z=0 so 3D framing stays identical from 1024px -> 4K!
+    // Exact horizontal frustum at z=0 so 3D E framing aligns cleanly from 1024px -> 4K!
     const getDesktopAnchorX = () => {
       const fovRad = (camera.fov * Math.PI) / 180;
       const visibleH = 2 * Math.tan(fovRad / 2) * camera.position.z;
       const visibleW = visibleH * camera.aspect;
-      return Math.min(visibleW * 0.215, 2.95);
+      const cap = window.innerWidth >= 2200 ? 3.45 : 2.95;
+      return Math.min(visibleW * 0.215, cap);
     };
 
     let desktopAnchorX = getDesktopAnchorX();
@@ -161,7 +180,7 @@ export function QuantumReactorCanvas() {
     scene.add(violetLight);
 
     // =========================================================================
-    // 1. DEEP COSMIC HORIZON NEBULA (Single GPU Quad -> Vast Infinity Atmosphere)
+    // 1. DEEP COSMIC HORIZON NEBULA (Tight GPU Quad -> Low Alpha Overdraw)
     // =========================================================================
     const darkNebulaTex = createRadialTexture([
       [0.0, 'rgba(255, 42, 122, 0.22)'],
@@ -175,7 +194,7 @@ export function QuantumReactorCanvas() {
       [0.68, 'rgba(224, 207, 244, 0.08)'],
       [1.0, 'rgba(248, 246, 250, 0.0)'],
     ]);
-    const nebulaGeo = new THREE.PlaneGeometry(56, 40);
+    const nebulaGeo = new THREE.PlaneGeometry(42, 32);
     const nebulaMat = new THREE.MeshBasicMaterial({
       map: darkNebulaTex,
       transparent: true,
@@ -187,14 +206,13 @@ export function QuantumReactorCanvas() {
     scene.add(nebulaMesh);
 
     // =========================================================================
-    // 2. MASTER 3D E-LOGO REACTOR (Sculpted Jewel Quality in Night & Day!)
+    // 2. MASTER 3D E-LOGO REACTOR (Original Jewel Quality in Night & Day!)
     // =========================================================================
     const reactorGroup = new THREE.Group();
     reactorGroup.scale.setScalar(getReactorScale());
     reactorGroup.position.set(isDesktop() ? desktopAnchorX : 0, isDesktop() ? 0.2 : -0.25, 0);
     scene.add(reactorGroup);
 
-    // Backlight Aura Behind the 3D E (Dark studio glow in Night; subtle sculptural contrast halo in Day)
     const darkAuraTex = createRadialTexture([
       [0.0, 'rgba(255, 42, 122, 0.30)'],
       [0.45, 'rgba(147, 51, 234, 0.13)'],
@@ -206,7 +224,7 @@ export function QuantumReactorCanvas() {
       [0.64, 'rgba(124, 58, 237, 0.08)'],
       [1.0, 'rgba(248, 246, 250, 0.0)'],
     ]);
-    const auraGeo = new THREE.PlaneGeometry(6.6, 6.6);
+    const auraGeo = new THREE.PlaneGeometry(6.0, 6.0);
     const auraMat = new THREE.MeshBasicMaterial({
       map: darkAuraTex,
       transparent: true,
@@ -256,8 +274,7 @@ export function QuantumReactorCanvas() {
       side: THREE.DoubleSide,
     });
 
-    // Lean 4-6 extruded slices: identical 3D coin thickness at 50% less GPU overdraw!
-    const sliceCount = isMobile() ? 4 : 6;
+    const sliceCount = isMobile() ? 4 : 5;
     for (let i = 0; i < sliceCount; i++) {
       const z = -0.12 + (i / (sliceCount - 1)) * 0.24;
       const slice = new THREE.Mesh(planeGeo, sliceMat);
@@ -281,7 +298,7 @@ export function QuantumReactorCanvas() {
       emissiveIntensity: 0.3,
     });
 
-    const ringSegs = isMobile() ? 44 : 72;
+    const ringSegs = isMobile() ? 42 : 68;
 
     const ring1Geo = new THREE.TorusGeometry(2.22, 0.019, 10, ringSegs);
     const ring1 = new THREE.Mesh(ring1Geo, ringMat1);
@@ -309,7 +326,7 @@ export function QuantumReactorCanvas() {
     ring3.rotation.y = Math.PI * 0.22;
     reactorGroup.add(ring3);
 
-    const shockGeo = new THREE.RingGeometry(1.55, 1.68, 44);
+    const shockGeo = new THREE.RingGeometry(1.55, 1.68, 40);
     const shockMat = new THREE.MeshBasicMaterial({
       color: 0xff5ca8,
       transparent: true,
@@ -322,12 +339,12 @@ export function QuantumReactorCanvas() {
     reactorGroup.add(shockMesh);
 
     // =========================================================================
-    // 4. DEEP INFINITY PERSPECTIVE HORIZON RINGS (Receding into -Z Infinity!)
+    // 4. DEEP INFINITY PERSPECTIVE HORIZON RINGS
     // =========================================================================
     const horizonGroup = new THREE.Group();
     scene.add(horizonGroup);
 
-    const horizonRingGeo = new THREE.TorusGeometry(1, 0.0042, 6, isMobile() ? 44 : 80);
+    const horizonRingGeo = new THREE.TorusGeometry(1, 0.0042, 6, isMobile() ? 40 : 72);
     const horizonMats: THREE.MeshBasicMaterial[] = [];
     const horizonRings: THREE.Mesh[] = [];
     const horizonConfigs = [
@@ -354,9 +371,9 @@ export function QuantumReactorCanvas() {
     });
 
     // =========================================================================
-    // 5. 100% GPU GLSL INFINITE DEEP-SPACE STARFIELD (Zero CPU Work per Frame!)
+    // 5. 100% GPU GLSL INFINITE DEEP-SPACE STARFIELD
     // =========================================================================
-    const particleCount = isMobile() ? 200 : isTablet() ? 380 : 720;
+    const particleCount = isMobile() ? 160 : isTablet() ? 280 : 520;
     const pPositions = new Float32Array(particleCount * 3);
     const pScales = new Float32Array(particleCount);
     const pPhases = new Float32Array(particleCount);
@@ -381,7 +398,7 @@ export function QuantumReactorCanvas() {
       pPositions[i3 + 1] = Math.sin(angle) * radius;
       pPositions[i3 + 2] = Math.random() * 104.0 - 92.0;
 
-      pScales[i] = 0.7 + Math.pow(Math.random(), 1.85) * 2.2;
+      pScales[i] = 0.7 + Math.pow(Math.random(), 1.85) * 2.1;
       pPhases[i] = Math.random() * Math.PI * 2;
 
       const dPick =
@@ -407,8 +424,8 @@ export function QuantumReactorCanvas() {
     const starUniforms = {
       uTime: { value: 0 },
       uTravel: { value: 0 },
-      uPixelRatio: { value: dpr },
-      uSizeScale: { value: isMobile() ? 1.1 : 1.0 },
+      uPixelRatio: { value: currentDpr },
+      uSizeScale: { value: isMobile() ? 1.08 : 1.0 },
       uLightMix: { value: 0 },
       uOpacity: { value: 0.92 },
     };
@@ -440,7 +457,6 @@ export function QuantumReactorCanvas() {
       auraMat.needsUpdate = true;
 
       if (isLight) {
-        // High-contrast sculpted dark-titanium + ruby-rose jewelry look on Silk-Alabaster!
         ambient.intensity = 1.25;
         pinkLight.intensity = 24;
         violetLight.intensity = 18;
@@ -507,7 +523,6 @@ export function QuantumReactorCanvas() {
         : null;
     resizeObserver?.observe(document.body);
 
-    // Interaction State
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     let currentScrollY = window.scrollY;
     let lastScrollY = window.scrollY;
@@ -518,6 +533,7 @@ export function QuantumReactorCanvas() {
     let isHidden = document.hidden;
     let contextLost = false;
     let travelOffset = 0;
+    let slowFrameStreak = 0;
 
     const triggerShockwave = () => {
       shockProgress = 0;
@@ -564,16 +580,21 @@ export function QuantumReactorCanvas() {
       }
     };
 
+    let resizeRaf = 0;
     const onResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      desktopAnchorX = getDesktopAnchorX();
-      const nextDpr = Math.min(window.devicePixelRatio || 1, getDprCap());
-      renderer.setPixelRatio(nextDpr);
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      starUniforms.uPixelRatio.value = nextDpr;
-      reactorGroup.scale.setScalar(getReactorScale());
-      updateScrollBounds();
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        camera.position.z = getCameraZ();
+        camera.updateProjectionMatrix();
+        desktopAnchorX = getDesktopAnchorX();
+        currentDpr = Math.min(window.devicePixelRatio || 1, getDprCap());
+        renderer.setPixelRatio(currentDpr);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        starUniforms.uPixelRatio.value = currentDpr;
+        reactorGroup.scale.setScalar(getReactorScale());
+        updateScrollBounds();
+      });
     };
 
     const onVisibility = () => {
@@ -605,13 +626,28 @@ export function QuantumReactorCanvas() {
 
     const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
-      if (isHidden || contextLost) {
+      if (isHidden || contextLost || pausedRef.current) {
         lastTime = now;
         return;
       }
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const rawDtMs = now - lastTime;
       lastTime = now;
+
+      // Adaptive GPU Frame-Time Governor: protects 60 FPS on weak iGPUs & 4K monitors
+      if (rawDtMs > 24 && rawDtMs < 150 && currentDpr > 0.78) {
+        slowFrameStreak++;
+        if (slowFrameStreak >= 14) {
+          slowFrameStreak = 0;
+          currentDpr = Math.max(0.75, Number((currentDpr - 0.12).toFixed(2)));
+          renderer.setPixelRatio(currentDpr);
+          starUniforms.uPixelRatio.value = currentDpr;
+        }
+      } else if (rawDtMs <= 19) {
+        slowFrameStreak = Math.max(0, slowFrameStreak - 1);
+      }
+
+      const dt = Math.min(0.05, Math.max(0.001, rawDtMs / 1000));
       elapsed += dt;
       const step = dt * 60;
       const lerpAlpha = 1 - Math.pow(1 - 0.06, step);
@@ -630,7 +666,6 @@ export function QuantumReactorCanvas() {
         shockMat.opacity = 0;
       }
 
-      // Pure cached ratio — ZERO DOM reads inside rAF!
       const scrollRatio = currentScrollY / cachedMaxScroll;
 
       const targetX = isDesktop()
@@ -645,7 +680,6 @@ export function QuantumReactorCanvas() {
       reactorGroup.position.y += (targetY - reactorGroup.position.y) * lerpAlpha;
       reactorGroup.position.z += (targetZ - reactorGroup.position.z) * lerpAlpha;
 
-      // Subtle camera parallax deepens the infinite horizon!
       camera.position.x += (mouse.x * 0.32 - camera.position.x) * lerpAlpha;
       camera.position.y += (mouse.y * 0.2 - camera.position.y) * lerpAlpha;
       camera.lookAt(0, 0, -20);
@@ -684,6 +718,7 @@ export function QuantumReactorCanvas() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(resizeRaf);
       resizeObserver?.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
@@ -731,6 +766,7 @@ export function QuantumReactorCanvas() {
     <div
       ref={mountRef}
       aria-hidden="true"
+      style={{ contain: 'strict', transform: 'translateZ(0)' }}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-90 lg:opacity-100"
     />
   );

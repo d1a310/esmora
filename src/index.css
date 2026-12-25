@@ -42,6 +42,81 @@
   }
 }
 
+/* Instant 1-frame Night <-> Day switch with zero multi-node transition freeze */
+html.esmora-theme-switching,
+html.esmora-theme-switching * {
+  transition: none !important;
+}
+
+/* Fluid 320px -> 4K (3840px) Adaptive Container */
+.esmora-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .esmora-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .esmora-container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .esmora-container {
+    max-width: 87.5rem;
+  }
+}
+
+@media (min-width: 2200px) {
+  .esmora-container {
+    max-width: 102rem;
+    padding-inline: 3rem;
+  }
+}
+
+/* Skip off-screen layout/paint while scrolling (huge Night & Daylight FPS win!) */
+.esmora-section-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+/* Pure GPU CSS Micro-Animations (Replaces continuous JS Framer Motion infinite loops) */
+@keyframes esmoraEqPulse {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(var(--eq-max, 1));
+  }
+}
+
+.esmora-eq-bar {
+  transform-origin: bottom;
+  animation: esmoraEqPulse var(--eq-dur, 0.8s) ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes esmoraFloatLogo {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.esmora-float-logo {
+  animation: esmoraFloatLogo 4s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* Smooth Rose-Chrome Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -89,13 +164,14 @@
   box-shadow:
     0 20px 44px -22px rgba(0, 0, 0, 0.88),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  contain: layout style;
 }
 
 /* Lightweight blur strictly for single floating navbar & modal overlays */
 .esmora-nav-blur {
-  background: rgba(10, 5, 18, 0.84);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(10, 5, 18, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -105,10 +181,10 @@
 
 @keyframes marqueeScroll {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -294,7 +370,7 @@ html[data-theme='light'] .esmora-nav-blur {
 }
 
 html[data-theme='light'] header > div:not(.esmora-nav-blur) {
-  background: rgba(255, 255, 255, 0.82) !important;
+  background: rgba(255, 255, 255, 0.84) !important;
   border-color: rgba(18, 8, 34, 0.09) !important;
   box-shadow: 0 8px 24px -14px rgba(18, 8, 34, 0.12);
 }
@@ -387,7 +463,9 @@ html[data-theme='light'] .text-emerald-300,
 html[data-theme='light'] .text-emerald-300\/90,
 html[data-theme='light'] .text-emerald-400 { color: var(--esm-emerald) !important; }
 
-html[data-theme='light'] .text-amber-100 { color: var(--esm-amber) !important; }
+html[data-theme='light'] .text-amber-100,
+html[data-theme='light'] .text-amber-200,
+html[data-theme='light'] .text-amber-300 { color: var(--esm-amber) !important; }
 html[data-theme='light'] .text-zinc-400 { color: var(--esm-zinc) !important; }
 
 /* Form Controls */
@@ -487,9 +565,14 @@ html[data-theme='light'] .bg-black\/70 {
 
 /* Respect Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-marquee,
   .esmora-footer-neon,
-  .esmora-neon-flicker {
+  .esmora-neon-flicker,
+  .esmora-eq-bar,
+  .esmora-float-logo {
     animation: none !important;
   }
 }

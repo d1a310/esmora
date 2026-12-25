@@ -41,12 +41,25 @@ export function applyThemeToDom(theme: ThemeMode, persist = true): void {
   window.dispatchEvent(new CustomEvent<ThemeMode>('esmora-theme', { detail: theme }));
 }
 
-// Instant zero-stall theme switch (avoids full-viewport WebGL ViewTransition bitmap freeze)
+// Instant zero-stall theme switch: suspends CSS transitions for 1 paint frame
+// so 100+ cards never interpolate simultaneously over live WebGL!
 export function transitionTheme(
   nextTheme: ThemeMode,
   onApplyState: (t: ThemeMode) => void,
   _origin?: { x: number; y: number }
 ): void {
+  if (typeof document !== 'undefined') {
+    const root = document.documentElement;
+    root.classList.add('esmora-theme-switching');
+    applyThemeToDom(nextTheme, true);
+    onApplyState(nextTheme);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('esmora-theme-switching');
+      });
+    });
+    return;
+  }
   applyThemeToDom(nextTheme, true);
   onApplyState(nextTheme);
 }

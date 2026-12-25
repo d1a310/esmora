@@ -33,7 +33,7 @@ export function UpcomingRoadmapSection({
 
   return (
     <section id="upcoming" className="relative z-10 overflow-x-clip py-20 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="esmora-container">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}

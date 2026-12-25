@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertTriangle,
   ArrowUpRight,
   Check,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   Moon,
   Phone,
   Play,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -85,14 +87,51 @@ export function ContactAndFooter({
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [studioTime, setStudioTime] = useState('');
   const [prefilledNotice, setPrefilledNotice] = useState(false);
+  const privacyModalRef = useRef<HTMLDivElement | null>(null);
 
+  // Full Keyboard Focus Trap + Scroll Lock + Focus Restore for KVKK Modal
   useEffect(() => {
     if (!privacyOpen) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      const firstFocusable = privacyModalRef.current?.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+      );
+      firstFocusable?.focus();
+    }, 30);
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPrivacyOpen(false);
+      if (e.key === 'Escape') {
+        setPrivacyOpen(false);
+        return;
+      }
+      if (e.key === 'Tab' && privacyModalRef.current) {
+        const focusables = Array.from(
+          privacyModalRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+      prevFocused?.focus?.();
+    };
   }, [privacyOpen]);
 
   // Listen for Scope Estimator 1-click brief pre-fill
@@ -189,8 +228,7 @@ export function ContactAndFooter({
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const dispatchBrief = async () => {
     if (!name.trim() || !email.trim() || !details.trim() || submitting) return;
     soundEngine.playClick();
     setSubmitting(true);
@@ -215,19 +253,25 @@ export function ContactAndFooter({
       }
       const data = (await res.json()) as { delivered?: boolean };
       setServerDelivered(Boolean(data.delivered));
+      setSubmitError(null);
       setSubmitted(true);
     } catch {
       // Fallback: never lose user brief even if offline — prepare instant WhatsApp/Email handoff honestly
       setServerDelivered(false);
       setSubmitError(
         lang === 'tr'
-          ? 'Sunucuya anlık bağlantı kurulamadı, ancak özetiniz hazırlandı — aşağıdaki WhatsApp veya E-Posta butonuyla tek tıkla gönderebilirsiniz.'
-          : 'Could not reach the server directly, but your brief is ready — send it with one click via WhatsApp or Email below.'
+          ? 'Sunucuya anlık bağlantı kurulamadı, ancak özetiniz hazırlandı — tekrar deneyebilir veya aşağıdaki WhatsApp / E-Posta butonuyla tek tıkla gönderebilirsiniz.'
+          : 'Could not reach the server directly, but your brief is ready — you can retry or send it with one click via WhatsApp or Email below.'
       );
       setSubmitted(true);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void dispatchBrief();
   };
 
   const resetForm = () => {
@@ -243,8 +287,8 @@ export function ContactAndFooter({
 
   return (
     <>
-      <section id="contact" className="relative z-10 overflow-x-clip py-20 sm:py-32">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="contact" className="esmora-section-defer relative z-10 overflow-x-clip py-20 sm:py-32">
+        <div className="esmora-container">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Column */}
             <motion.div
@@ -402,15 +446,25 @@ export function ContactAndFooter({
               <div className="esmora-holo rounded-3xl p-5 sm:p-8">
                 {submitted ? (
                   <div className="flex flex-col items-center py-8 text-center sm:py-10">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
-                      <CheckCircle2 className="h-8 w-8" />
-                    </div>
+                    {submitError ? (
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/45 bg-amber-500/15 text-amber-300">
+                        <AlertTriangle className="h-8 w-8" />
+                      </div>
+                    ) : (
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
+                        <CheckCircle2 className="h-8 w-8" />
+                      </div>
+                    )}
                     <h3 className="mt-5 font-display text-2xl font-bold text-white">
-                      {serverDelivered
-                        ? contact.form.successTitle
-                        : lang === 'tr'
-                          ? 'Proje Özetiniz Hazır — Hemen Gönderin'
-                          : 'Your Brief Is Ready — Send Now'}
+                      {submitError
+                        ? lang === 'tr'
+                          ? 'Sunucuya Anlık Ulaşılamadı — Özetiniz Hazır'
+                          : 'Server Unreachable — Your Brief Is Ready'
+                        : serverDelivered
+                          ? contact.form.successTitle
+                          : lang === 'tr'
+                            ? 'Proje Özetiniz Hazır — Hemen Gönderin'
+                            : 'Your Brief Is Ready — Send Now'}
                     </h3>
                     <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/75">
                       {submitError
@@ -432,6 +486,21 @@ export function ContactAndFooter({
                     </div>
 
                     <div className="mt-6 flex w-full max-w-md flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
+                      {submitError && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void dispatchBrief()}
+                          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition hover:border-[#ff2a7a]"
+                        >
+                          {submitting ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <RotateCcw className="h-4 w-4" />
+                          )}
+                          <span>{lang === 'tr' ? 'Tekrar Dene' : 'Retry'}</span>
+                        </button>
+                      )}
                       <a
                         href={whatsappBriefHref}
                         target="_blank"
@@ -668,7 +737,7 @@ export function ContactAndFooter({
 
       {/* Monumental Footer (Zero heavy backdrop-blur over WebGL) */}
       <footer className="relative z-10 overflow-hidden border-t border-white/10 bg-[#040208]/95 pt-14 pb-10 sm:pt-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="esmora-container">
           <div className="flex flex-col justify-between gap-10 md:flex-row md:items-start">
             <div className="max-w-md">
               <EsmoraLogo size="lg" subtitle="QUANTUM STUDIO" />
@@ -901,6 +970,7 @@ export function ContactAndFooter({
             className="fixed inset-0 z-[115] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           >
             <motion.div
+              ref={privacyModalRef}
               role="dialog"
               aria-modal="true"
               aria-label={lang === 'tr' ? 'KVKK Aydınlatma Metni ve Gizlilik Politikası' : 'Privacy Policy & KVKK'}

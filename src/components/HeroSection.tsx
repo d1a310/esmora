@@ -54,7 +54,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
 
   return (
     <section className="relative z-10 overflow-hidden pt-24 pb-14 sm:pt-36 lg:pt-44">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="esmora-container">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left 7 Columns */}
           <div className="relative min-w-0 lg:col-span-7">
@@ -76,7 +76,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
               />
             </motion.div>
 
-            <h1 className="font-display text-[clamp(2.1rem,5.2vw,4.5rem)] leading-[1.06] font-bold tracking-[-0.03em]">
+            <h1 className="font-display text-[clamp(2rem,5.1vw,4.85rem)] leading-[1.06] font-bold tracking-[-0.03em]">
               <span className="block overflow-hidden py-0.5">
                 <motion.span
                   initial={{ y: '100%' }}
@@ -146,8 +146,8 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
             </motion.div>
           </div>
 
-          {/* Right 5 Columns: Framing the Real 3D E Logo WebGL Core (Parity on Mobile, Tablet & Desktop!) */}
-          <div className="relative flex min-h-[340px] min-w-0 flex-col justify-between sm:min-h-[390px] lg:col-span-5 lg:min-h-[460px]">
+          {/* Right 5 Columns: Framing the Real 3D E Logo WebGL Core (Parity on Mobile, Tablet, Desktop & 4K!) */}
+          <div className="relative flex min-h-[340px] min-w-0 flex-col justify-between sm:min-h-[390px] lg:col-span-5 lg:min-h-[460px] min-[2200px]:min-h-[540px]">
             <div className="pointer-events-none flex items-center justify-between gap-2 px-1 font-mono text-[9.5px] tracking-[0.12em] text-white/50 sm:px-2 sm:text-[10px] sm:tracking-[0.18em]">
               <span ref={vecRef} className="hidden lg:inline">
                 VEC [0.00, 0.00]

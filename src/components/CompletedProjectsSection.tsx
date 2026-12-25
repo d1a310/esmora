@@ -54,9 +54,6 @@ function PortalShowcase({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={`${project.title} — ${lang === 'tr' ? 'Vaka Analizini Aç' : 'Open Case Study'}`}
       onMouseMove={onMove}
       onMouseEnter={() => soundEngine.playHover()}
       onMouseLeave={onLeave}
@@ -64,14 +61,7 @@ function PortalShowcase({
         soundEngine.playClick();
         onInspect();
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          soundEngine.playClick();
-          onInspect();
-        }
-      }}
-      className="cursor-pointer rounded-3xl focus-visible:ring-2 focus-visible:ring-[#ff2a7a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040208] focus-visible:outline-none [perspective:1300px]"
+      className="cursor-pointer rounded-3xl [perspective:1300px]"
     >
       <div
         ref={cardRef}
@@ -160,8 +150,8 @@ export function CompletedProjectsSection({
   const activeProject = section.projects[activeIdx] || section.projects[0];
 
   return (
-    <section id="completed" className="relative z-10 overflow-x-clip py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="completed" className="esmora-section-defer relative z-10 overflow-x-clip py-20 sm:py-28">
+      <div className="esmora-container">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
