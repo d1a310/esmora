@@ -4,21 +4,20 @@ import {
   ArrowUpRight,
   Bot,
   Command,
+  Compass,
   Copy,
   ExternalLink,
   Globe,
   HelpCircle,
   Layers,
   Moon,
-  Play,
   Search,
   Send,
-  Sparkles,
   Sun,
   Terminal,
   X,
 } from 'lucide-react';
-import { SEO_SERVICE_PAGES } from '../data/seoPages';
+import { SEO_SERVICE_PAGES, getServiceLocale } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
 import type { ThemeMode } from '../utils/theme';
 import type { Language } from '../data/esmoraData';
@@ -30,7 +29,6 @@ interface CommandPaletteProps {
   onToggleLang: (lang: Language) => void;
   theme: ThemeMode;
   onToggleTheme: (next?: ThemeMode) => void;
-  onReplayIntro: () => void;
   onOpenAi?: () => void;
   onNavigate?: (path: string) => void;
 }
@@ -42,7 +40,6 @@ export function CommandPalette({
   onToggleLang,
   theme,
   onToggleTheme,
-  onReplayIntro,
   onOpenAi,
   onNavigate,
 }: CommandPaletteProps) {
@@ -56,32 +53,40 @@ export function CommandPalette({
     if (id !== 'contact' && window.location.pathname !== '/' && onNavigate) {
       onNavigate('/');
       window.setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        const el = document.getElementById(id);
+        if (el) {
+          const y = el.getBoundingClientRect().top + window.scrollY - 88;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
       }, 120);
       return;
     }
     const target = document.getElementById(id);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+      const y = target.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     } else {
       window.location.hash = hash;
     }
   };
 
-  const serviceActions = SEO_SERVICE_PAGES.map((sp) => ({
-    id: `svc-${sp.slug}`,
-    label: lang === 'tr' ? `Hizmet: ${sp.navLabel}` : `Service: ${sp.navLabel}`,
-    tag: `SAYFA ${sp.code}`,
-    icon: Sparkles,
-    run: () => {
-      onClose();
-      if (onNavigate) {
-        onNavigate(sp.path);
-      } else {
-        window.location.href = sp.path;
-      }
-    },
-  }));
+  const serviceActions = SEO_SERVICE_PAGES.map((sp) => {
+    const loc = getServiceLocale(sp, lang);
+    return {
+      id: `svc-${sp.slug}`,
+      label: lang === 'tr' ? `Hizmet: ${loc.navLabel}` : `Service: ${loc.navLabel}`,
+      tag: `${lang === 'tr' ? 'SAYFA' : 'PAGE'} ${sp.code}`,
+      icon: Globe,
+      run: () => {
+        onClose();
+        if (onNavigate) {
+          onNavigate(sp.path);
+        } else {
+          window.location.href = sp.path;
+        }
+      },
+    };
+  });
 
   const actions =
     lang === 'tr'
@@ -98,7 +103,7 @@ export function CommandPalette({
           },
           {
             id: 'proj-twins',
-            label: 'TwinsLED Canlı Siteyi Ziyaret Et (twinsled.com.tr)',
+            label: 'TwinsLED Canlı Siteyi Aç (twinsled.com.tr)',
             tag: '01 / CANLI',
             icon: ExternalLink,
             run: () => {
@@ -108,7 +113,7 @@ export function CommandPalette({
           },
           {
             id: 'proj-tugonx',
-            label: 'TUGON-X Gaming Canlı Siteyi Ziyaret Et (tugonxgaming.com)',
+            label: 'TUGON-X Gaming Canlı Siteyi Aç (tugonxgaming.com)',
             tag: '02 / CANLI',
             icon: ExternalLink,
             run: () => {
@@ -118,8 +123,8 @@ export function CommandPalette({
           },
           {
             id: 'proj-coffee',
-            label: 'Chetrefyl Coffee Canlı Demosunu Aç',
-            tag: 'D-01 / DEMO',
+            label: 'Chetrefyl Coffee Prototipini Aç',
+            tag: 'R&D 01',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -132,8 +137,8 @@ export function CommandPalette({
           },
           {
             id: 'proj-business',
-            label: 'Business System Bulut SaaS Demosunu Aç',
-            tag: 'D-02 / DEMO',
+            label: 'Business System Bulut SaaS Prototipini Aç',
+            tag: 'R&D 02',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -147,21 +152,21 @@ export function CommandPalette({
           {
             id: 'sec-cap',
             label: 'Uzmanlık Alanları (Web • Mobil • SaaS)',
-            tag: 'BÖLÜM 02',
+            tag: 'BÖLÜM',
             icon: Layers,
             run: () => jumpToSection('#capabilities'),
           },
           {
-            id: 'sec-up',
-            label: 'Gelecek Projeler & Yol Haritası',
-            tag: 'BÖLÜM 04',
-            icon: Globe,
-            run: () => jumpToSection('#upcoming'),
+            id: 'sec-est',
+            label: 'Proje Kapsam Planlayıcı',
+            tag: 'PLANLAYICI',
+            icon: Compass,
+            run: () => jumpToSection('#estimator'),
           },
           {
             id: 'sec-faq',
             label: 'Sıkça Sorulan Sorular (Süreç & Mülkiyet)',
-            tag: 'BÖLÜM 05',
+            tag: 'SSS',
             icon: HelpCircle,
             run: () => jumpToSection('#faq'),
           },
@@ -183,21 +188,11 @@ export function CommandPalette({
             run: () => jumpToSection('#contact'),
           },
           {
-            id: 'replay',
-            label: 'Açılış Sahnesini Tekrar Çalıştır',
-            tag: 'INTRO',
-            icon: Play,
-            run: () => {
-              onClose();
-              onReplayIntro();
-            },
-          },
-          {
             id: 'theme-toggle',
             label:
               theme === 'dark'
-                ? 'Gündüz Moduna Geç (Porselen Tema)'
-                : 'Gece Moduna Geç (Obsidyen Tema)',
+                ? 'Gündüz Moduna Geç (Sıcak Kireçtaşı)'
+                : 'Gece Moduna Geç (Mat Obsidyen)',
             tag: theme === 'dark' ? 'GÜNDÜZ' : 'GECE',
             icon: theme === 'dark' ? Sun : Moon,
             run: () => {
@@ -249,8 +244,8 @@ export function CommandPalette({
           },
           {
             id: 'proj-coffee',
-            label: 'Open Chetrefyl Coffee Live Demo',
-            tag: 'D-01 / DEMO',
+            label: 'Open Chetrefyl Coffee Prototype',
+            tag: 'R&D 01',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -263,8 +258,8 @@ export function CommandPalette({
           },
           {
             id: 'proj-business',
-            label: 'Open Business System Cloud SaaS Demo',
-            tag: 'D-02 / DEMO',
+            label: 'Open Business System Cloud SaaS Prototype',
+            tag: 'R&D 02',
             icon: ExternalLink,
             run: () => {
               window.open(
@@ -278,21 +273,21 @@ export function CommandPalette({
           {
             id: 'sec-cap',
             label: 'Core Expertise (Web • Mobile • SaaS)',
-            tag: 'SEC 02',
+            tag: 'SECTION',
             icon: Layers,
             run: () => jumpToSection('#capabilities'),
           },
           {
-            id: 'sec-up',
-            label: 'Upcoming Pipeline & Roadmap',
-            tag: 'SEC 04',
-            icon: Globe,
-            run: () => jumpToSection('#upcoming'),
+            id: 'sec-est',
+            label: 'Project Scope Planner',
+            tag: 'PLANNER',
+            icon: Compass,
+            run: () => jumpToSection('#estimator'),
           },
           {
             id: 'sec-faq',
-            label: 'Frequently Asked Questions (Process & Ownership)',
-            tag: 'SEC 05',
+            label: 'Frequently Asked Questions',
+            tag: 'FAQ',
             icon: HelpCircle,
             run: () => jumpToSection('#faq'),
           },
@@ -314,21 +309,11 @@ export function CommandPalette({
             run: () => jumpToSection('#contact'),
           },
           {
-            id: 'replay',
-            label: 'Replay Intro Sequence',
-            tag: 'INTRO',
-            icon: Play,
-            run: () => {
-              onClose();
-              onReplayIntro();
-            },
-          },
-          {
             id: 'theme-toggle',
             label:
               theme === 'dark'
-                ? 'Switch to Daylight Mode (Porcelain)'
-                : 'Switch to Night Mode (Obsidian)',
+                ? 'Switch to Daylight Mode (Warm Limestone)'
+                : 'Switch to Night Mode (Matte Obsidian)',
             tag: theme === 'dark' ? 'DAY' : 'NIGHT',
             icon: theme === 'dark' ? Sun : Moon,
             run: () => {
@@ -361,6 +346,7 @@ export function CommandPalette({
     }
     const prevFocused = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -397,6 +383,7 @@ export function CommandPalette({
         filtered[activeIndex].run();
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
@@ -413,7 +400,7 @@ export function CommandPalette({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[110] flex items-start justify-center bg-black/80 px-4 pt-20 backdrop-blur-md sm:pt-32"
+          className="fixed inset-0 z-[110] flex items-start justify-center bg-[var(--bg-backdrop)] px-4 pt-20 backdrop-blur-md sm:pt-32"
         >
           <motion.div
             ref={dialogRef}
@@ -423,12 +410,12 @@ export function CommandPalette({
             initial={{ opacity: 0, scale: 0.97, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16 }}
             onClick={(e) => e.stopPropagation()}
-            className="esmora-holo w-full max-w-xl overflow-hidden rounded-3xl shadow-2xl"
+            className="esmora-surface-solid w-full max-w-xl overflow-hidden rounded-3xl"
           >
-            <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-              <Search className="h-4 w-4 text-[#ff75b5]" />
+            <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-5 py-4">
+              <Search className="h-4 w-4 text-[var(--accent)]" />
               <input
                 type="text"
                 autoFocus
@@ -439,15 +426,15 @@ export function CommandPalette({
                 }}
                 placeholder={
                   lang === 'tr'
-                    ? 'Komut veya proje ara...'
-                    : 'Search commands or projects...'
+                    ? 'Hizmet, proje veya komut ara...'
+                    : 'Search services, projects, or actions...'
                 }
-                className="flex-1 bg-transparent font-mono text-xs text-white placeholder-white/40 outline-none sm:text-sm"
+                className="flex-1 bg-transparent font-mono text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none sm:text-sm"
               />
               <button
                 type="button"
                 onClick={onClose}
-                className="hidden cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-white/60 hover:text-white sm:inline-block"
+                className="hidden cursor-pointer rounded-full border border-[var(--hairline)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] sm:inline-block"
               >
                 ESC
               </button>
@@ -455,18 +442,18 @@ export function CommandPalette({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 text-white/70 hover:text-white sm:hidden"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:hidden"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="max-h-80 divide-y divide-white/[0.05] overflow-y-auto">
+            <div className="max-h-80 divide-y divide-[var(--hairline)] overflow-y-auto">
               {filtered.length === 0 ? (
-                <div className="px-5 py-10 text-center font-mono text-xs text-white/45">
+                <div className="px-5 py-10 text-center font-mono text-xs text-[var(--ink-muted)]">
                   {lang === 'tr'
-                    ? 'Eşleşen komut veya proje bulunamadı.'
-                    : 'No matching commands or projects found.'}
+                    ? 'Eşleşen sonuç bulunamadı.'
+                    : 'No matching results found.'}
                 </div>
               ) : (
                 filtered.map((item, idx) => {
@@ -482,26 +469,28 @@ export function CommandPalette({
                         item.run();
                       }}
                       className={`group flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left transition-colors ${
-                        isHighlighted ? 'bg-[#ff2a7a]/15' : 'hover:bg-white/[0.04]'
+                        isHighlighted
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'hover:bg-[var(--bg-elevated)]'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-3 pr-3">
                         <Icon
                           className={`h-4 w-4 shrink-0 transition-colors ${
                             isHighlighted
-                              ? 'text-[#ff2a7a]'
-                              : 'text-white/50 group-hover:text-[#ff75b5]'
+                              ? 'text-[var(--accent)]'
+                              : 'text-[var(--ink-muted)] group-hover:text-[var(--accent)]'
                           }`}
                         />
-                        <span className="truncate text-xs font-medium text-white/90 sm:text-sm">
+                        <span className="truncate text-xs font-medium text-[var(--ink-primary)] sm:text-sm">
                           {item.label}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="rounded-full border border-white/12 bg-black/50 px-2.5 py-0.5 font-mono text-[10px] text-white/60">
+                        <span className="rounded-full border border-[var(--hairline)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
                           {item.tag}
                         </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-white/45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
                       </div>
                     </button>
                   );
@@ -509,10 +498,10 @@ export function CommandPalette({
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/10 bg-black/50 px-5 py-2.5 font-mono text-[10px] text-white/45">
+            <div className="flex items-center justify-between border-t border-[var(--hairline)] bg-[var(--bg-elevated)] px-5 py-2.5 font-mono text-[10px] text-[var(--ink-muted)]">
               <span className="flex items-center gap-1.5">
-                <Command className="h-3 w-3 text-[#ff2a7a]" />
-                <span>ESMORA QUICK INDEX</span>
+                <Command className="h-3 w-3 text-[var(--accent)]" />
+                <span>ESMORA INDEX</span>
               </span>
               <span className="hidden sm:inline">↑↓ NAVIGATE • ↵ SELECT</span>
               <span className="sm:hidden">⌘K / CTRL+K</span>

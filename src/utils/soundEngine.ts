@@ -1,13 +1,12 @@
-// ESMORA Procedural Futuristic Web Audio Synthesizer (Zero external MP3 files!)
-// Subtle, ultra-refined glass & sci-fi hardware micro-acoustics.
+// ESMORA Opt-In Acoustic Feedback (Disabled by default per international UX standards)
 
 class EsmoraSoundEngine {
   private ctx: AudioContext | null = null;
-  private enabled = true;
+  private enabled = false;
 
   private ensureContext(): AudioContext | null {
-    if (!this.enabled) return null;
-    if (!this.ctx && typeof window !== 'undefined') {
+    if (!this.enabled || typeof window === 'undefined') return null;
+    if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext })
@@ -34,7 +33,7 @@ class EsmoraSoundEngine {
     return this.enabled;
   }
 
-  // Subtle crystalline hover tick (very quiet, tactile luxury feel)
+  // Ultra-subtle tactile acoustic tick
   public playHover(): void {
     const ctx = this.ensureContext();
     if (!ctx || ctx.state !== 'running') return;
@@ -44,76 +43,38 @@ class EsmoraSoundEngine {
     const gain = ctx.createGain();
 
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(1650, now);
-    osc.frequency.exponentialRampToValueAtTime(2450, now + 0.028);
+    osc.frequency.setValueAtTime(760, now);
+    osc.frequency.exponentialRampToValueAtTime(920, now + 0.018);
 
-    gain.gain.setValueAtTime(0.018, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    gain.gain.setValueAtTime(0.012, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.035);
+    osc.stop(now + 0.022);
   }
 
-  // Tactile cyber-lock click + sub-harmonic thump
+  // Restrained mechanical key tap
   public playClick(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
-    const sub = ctx.createOscillator();
     const gain = ctx.createGain();
 
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(120, now + 0.045);
 
-    sub.type = 'sine';
-    sub.frequency.setValueAtTime(110, now);
-    sub.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-
-    gain.gain.setValueAtTime(0.055, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    gain.gain.setValueAtTime(0.032, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
 
     osc.connect(gain);
-    sub.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start(now);
-    sub.start(now);
-    osc.stop(now + 0.13);
-    sub.stop(now + 0.13);
-  }
-
-  // Deep reactor mode shift resonance
-  public playReactorShift(freqMultiplier = 1): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(95 * freqMultiplier, now);
-    osc.frequency.exponentialRampToValueAtTime(210 * freqMultiplier, now + 0.22);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(900, now);
-    filter.frequency.exponentialRampToValueAtTime(180, now + 0.26);
-
-    gain.gain.setValueAtTime(0.045, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.29);
+    osc.stop(now + 0.06);
   }
 }
 

@@ -25,7 +25,11 @@ export class WebGLErrorBoundary extends Component<Props, State> {
       return (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_70%_25%,rgba(255,42,122,0.16),transparent_55%),radial-gradient(ellipse_at_20%_80%,rgba(147,51,234,0.14),transparent_55%)]"
+          className="pointer-events-none fixed inset-0 z-0 opacity-60"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 45% at 75% 25%, var(--accent-soft), transparent 65%)',
+          }}
         />
       );
     }
