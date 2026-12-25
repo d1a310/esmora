@@ -102,7 +102,16 @@ export function Navbar({ lang, onToggleLang, nav, onOpenCommand, onNavigate }: N
         }`}
       >
         <a
-          href="#"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            soundEngine.playClick();
+            if (onNavigate && window.location.pathname !== '/') {
+              onNavigate('/');
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
           onMouseEnter={() => soundEngine.playHover()}
           aria-label="ESMORA Ana Sayfa"
           className="group"

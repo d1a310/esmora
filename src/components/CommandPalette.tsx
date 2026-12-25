@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -12,9 +12,11 @@ import {
   Play,
   Search,
   Send,
+  Sparkles,
   Terminal,
   X,
 } from 'lucide-react';
+import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
 import type { Language } from '../data/esmoraData';
 
@@ -25,6 +27,7 @@ interface CommandPaletteProps {
   onToggleLang: (lang: Language) => void;
   onReplayIntro: () => void;
   onOpenAi?: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 export function CommandPalette({
@@ -34,9 +37,44 @@ export function CommandPalette({
   onToggleLang,
   onReplayIntro,
   onOpenAi,
+  onNavigate,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  const jumpToSection = (hash: string) => {
+    const id = hash.replace(/^#/, '');
+    onClose();
+    if (id !== 'contact' && window.location.pathname !== '/' && onNavigate) {
+      onNavigate('/');
+      window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+      return;
+    }
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.hash = hash;
+    }
+  };
+
+  const serviceActions = SEO_SERVICE_PAGES.map((sp) => ({
+    id: `svc-${sp.slug}`,
+    label: lang === 'tr' ? `Hizmet: ${sp.navLabel}` : `Service: ${sp.navLabel}`,
+    tag: `SAYFA ${sp.code}`,
+    icon: Sparkles,
+    run: () => {
+      onClose();
+      if (onNavigate) {
+        onNavigate(sp.path);
+      } else {
+        window.location.href = sp.path;
+      }
+    },
+  }));
 
   const actions =
     lang === 'tr'
@@ -104,30 +142,21 @@ export function CommandPalette({
             label: 'Uzmanlık Alanları (Web • Mobil • SaaS)',
             tag: 'BÖLÜM 02',
             icon: Layers,
-            run: () => {
-              window.location.hash = '#capabilities';
-              onClose();
-            },
+            run: () => jumpToSection('#capabilities'),
           },
           {
             id: 'sec-up',
             label: 'Gelecek Projeler & Yol Haritası',
             tag: 'BÖLÜM 04',
             icon: Globe,
-            run: () => {
-              window.location.hash = '#upcoming';
-              onClose();
-            },
+            run: () => jumpToSection('#upcoming'),
           },
           {
             id: 'sec-faq',
             label: 'Sıkça Sorulan Sorular (Süreç & Mülkiyet)',
             tag: 'BÖLÜM 05',
             icon: HelpCircle,
-            run: () => {
-              window.location.hash = '#faq';
-              onClose();
-            },
+            run: () => jumpToSection('#faq'),
           },
           {
             id: 'copy-email',
@@ -144,10 +173,7 @@ export function CommandPalette({
             label: 'Yeni Proje Başlat / İletişim',
             tag: 'AKSİYON',
             icon: Send,
-            run: () => {
-              window.location.hash = '#contact';
-              onClose();
-            },
+            run: () => jumpToSection('#contact'),
           },
           {
             id: 'replay',
@@ -234,30 +260,21 @@ export function CommandPalette({
             label: 'Core Expertise (Web • Mobile • SaaS)',
             tag: 'SEC 02',
             icon: Layers,
-            run: () => {
-              window.location.hash = '#capabilities';
-              onClose();
-            },
+            run: () => jumpToSection('#capabilities'),
           },
           {
             id: 'sec-up',
             label: 'Upcoming Pipeline & Roadmap',
             tag: 'SEC 04',
             icon: Globe,
-            run: () => {
-              window.location.hash = '#upcoming';
-              onClose();
-            },
+            run: () => jumpToSection('#upcoming'),
           },
           {
             id: 'sec-faq',
             label: 'Frequently Asked Questions (Process & Ownership)',
             tag: 'SEC 05',
             icon: HelpCircle,
-            run: () => {
-              window.location.hash = '#faq';
-              onClose();
-            },
+            run: () => jumpToSection('#faq'),
           },
           {
             id: 'copy-email',
@@ -274,10 +291,7 @@ export function CommandPalette({
             label: 'Start a Project / Contact Studio',
             tag: 'ACTION',
             icon: Send,
-            run: () => {
-              window.location.hash = '#contact';
-              onClose();
-            },
+            run: () => jumpToSection('#contact'),
           },
           {
             id: 'replay',
@@ -301,7 +315,8 @@ export function CommandPalette({
           },
         ];
 
-  const filtered = actions.filter((a) =>
+  const allActions = [actions[0], ...serviceActions, ...actions.slice(1)];
+  const filtered = allActions.filter((a) =>
     a.label.toLowerCase().includes(query.toLowerCase())
   );
 
@@ -311,10 +326,28 @@ export function CommandPalette({
       setActiveIndex(0);
       return;
     }
+    const prevFocused = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'input:not([disabled]), button:not([disabled]), [href]'
+          )
+        );
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         setActiveIndex((prev) =>
@@ -335,6 +368,7 @@ export function CommandPalette({
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
+      prevFocused?.focus?.();
     };
   }, [open, onClose, filtered, activeIndex]);
 
@@ -349,6 +383,7 @@ export function CommandPalette({
           className="fixed inset-0 z-[110] flex items-start justify-center bg-black/80 px-4 pt-20 backdrop-blur-md sm:pt-32"
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="ESMORA Command Palette"

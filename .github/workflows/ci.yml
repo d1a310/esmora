@@ -1,0 +1,42 @@
+name: ESMORA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Verify prerendered SEO HTML & JSON-LD
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pages = [
+              "index.html",
+              "kayseri-web-tasarim/index.html",
+              "e-ticaret-yazilimi/index.html",
+              "mobil-uygulama/index.html",
+              "saas-yazilim/index.html"
+            ];
+            for (const p of pages) {
+              const h = fs.readFileSync("dist/" + p, "utf8");
+              const h1 = (h.match(/<h1>/g) || []).length;
+              const main = (h.match(/<main>/g) || []).length;
+              const ld = h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+              if (!ld) throw new Error("Missing JSON-LD in " + p);
+              JSON.parse(ld[1]);
+              if (h1 !== 1 || main !== 1) throw new Error(`Invalid structure in ${p}: h1=${h1}, main=${main}`);
+            }
+            console.log("All 5 prerendered pages passed HTML + JSON-LD validation.");
+          '

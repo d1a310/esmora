@@ -16,8 +16,9 @@ import { ScopeEstimatorSection } from './components/ScopeEstimatorSection';
 import { ServiceLandingPage } from './components/ServiceLandingPage';
 import { TelemetryHud } from './components/TelemetryHud';
 import { UpcomingRoadmapSection } from './components/UpcomingRoadmapSection';
+import { WebGLErrorBoundary } from './components/WebGLErrorBoundary';
 import { ESMORA_CONTENT } from './data/esmoraData';
-import { findSeoServicePage } from './data/seoPages';
+import { SEO_SERVICE_PAGES, findSeoServicePage } from './data/seoPages';
 import { soundEngine } from './utils/soundEngine';
 import type { Language } from './data/esmoraData';
 
@@ -51,15 +52,33 @@ export function App() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
-  const activeServicePage = findSeoServicePage(pathname);
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+  const isHomeRoute = cleanPath === '/' || cleanPath === '/index.html';
+  const activeServicePage = findSeoServicePage(cleanPath);
+  const isNotFound = !isHomeRoute && !activeServicePage;
 
   const [showSplash, setShowSplash] = useState<boolean>(() =>
-    shouldPlayInitialSplash(Boolean(activeServicePage))
+    shouldPlayInitialSplash(!isHomeRoute)
   );
+  const [webglReady, setWebglReady] = useState(false);
   const [splashKey, setSplashKey] = useState(0);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [aiOpenRequest, setAiOpenRequest] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
+
+  // Defer 3D WebGL mount until after initial paint so Hero H1 LCP lands first!
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => setWebglReady(true), { timeout: 350 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setWebglReady(true), 180);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const navigateTo = useCallback((nextPath: string) => {
     const normalized = nextPath.startsWith('/') ? nextPath : `/${nextPath}`;
@@ -90,12 +109,17 @@ export function App() {
     window.localStorage.setItem('esmora-lang', lang);
     document.documentElement.lang = lang;
 
-    const svc = findSeoServicePage(pathname);
-    document.title = svc
-      ? svc.title
-      : lang === 'tr'
-        ? 'ESMORA | Kayseri Web Tasarım, Web Sitesi, Mobil Uygulama & SaaS Yazılım'
-        : 'ESMORA | Kayseri & Turkey Web Design, Mobile Apps & SaaS Studio';
+    const svc = findSeoServicePage(cleanPath);
+    const notFound = !isHomeRoute && !svc;
+    document.title = notFound
+      ? lang === 'tr'
+        ? '404 — Sayfa Bulunamadı | ESMORA Yazılım'
+        : '404 — Page Not Found | ESMORA Studio'
+      : svc
+        ? svc.title
+        : lang === 'tr'
+          ? 'ESMORA | Kayseri Web Tasarım, Web Sitesi, Mobil Uygulama & SaaS Yazılım'
+          : 'ESMORA | Kayseri & Turkey Web Design, Mobile Apps & SaaS Studio';
 
     const canonicalHref = svc
       ? `https://www.esmora.com.tr${svc.path}`
@@ -103,11 +127,22 @@ export function App() {
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) canonicalEl.href = canonicalHref;
 
-    if (svc) {
-      const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-      if (descEl) descEl.content = svc.description;
+    const robotsEl = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robotsEl) {
+      robotsEl.content = notFound
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1';
     }
-  }, [lang, pathname]);
+
+    const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (descEl) {
+      descEl.content = svc
+        ? svc.description
+        : lang === 'tr'
+          ? 'Kayseri web sitesi, özel kurumsal web tasarım, e-ticaret, iOS & Android mobil uygulama ve bulut SaaS yazılım stüdyosu ESMORA. Sıfır hazır şablon, yüksek hız ve Google SEO odaklı özel yazılım.'
+          : 'ESMORA — Independent web design, e-commerce, iOS & Android mobile app, and scalable cloud SaaS engineering studio in Kayseri & Turkey.';
+    }
+  }, [lang, cleanPath, isHomeRoute]);
 
   useEffect(() => {
     const onScroll = () => setShowBackTop(window.scrollY > 640);
@@ -168,10 +203,11 @@ export function App() {
         onToggleLang={setLang}
         onReplayIntro={handleReplayIntro}
         onOpenAi={() => setAiOpenRequest(true)}
+        onNavigate={navigateTo}
       />
 
       {/* Hyperspace Warp Starfield & Diagonal Cyber-Vault Blade Intro (Home Only) */}
-      {!activeServicePage && showSplash && (
+      {isHomeRoute && showSplash && (
         <IntroSplash
           key={splashKey}
           onComplete={handleSplashComplete}
@@ -185,12 +221,69 @@ export function App() {
         className="fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left bg-gradient-to-r from-[#ff2a7a] via-[#c084fc] to-white shadow-[0_0_16px_#ff2a7a]"
       />
 
-      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core (Live Across Home & All Service Pages!) */}
-      <Suspense fallback={null}>
-        <QuantumReactorCanvas />
-      </Suspense>
+      {/* Real-Time Three.js 3D Spinning Volumetric "E" Core (Deferred Post-Paint + ErrorBoundary Protected!) */}
+      {webglReady && (
+        <WebGLErrorBoundary>
+          <Suspense fallback={null}>
+            <QuantumReactorCanvas />
+          </Suspense>
+        </WebGLErrorBoundary>
+      )}
 
-      {activeServicePage ? (
+      {isNotFound ? (
+        <>
+          <Navbar
+            lang={lang}
+            onToggleLang={setLang}
+            nav={content.nav}
+            onOpenCommand={() => setCmdOpen(true)}
+            onNavigate={navigateTo}
+          />
+          <main
+            id="main-content"
+            className="relative z-10 flex min-h-[75vh] items-center justify-center px-4 pt-32 pb-20"
+          >
+            <div className="esmora-holo w-full max-w-xl rounded-3xl p-8 text-center sm:p-10">
+              <span className="inline-block rounded-full border border-[#ff2a7a]/45 bg-[#ff2a7a]/15 px-3.5 py-1 font-mono text-xs font-semibold text-[#ff8ec0]">
+                404 // NOT FOUND
+              </span>
+              <h1 className="esmora-chrome-text mt-4 font-display text-3xl font-bold sm:text-4xl">
+                {lang === 'tr' ? 'Aradığınız Sayfa Bulunamadı' : 'Page Not Found'}
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-white/75">
+                {lang === 'tr'
+                  ? 'Bu adres taşınmış veya kaldırılmış olabilir. Ana sayfaya dönebilir ya da hizmet sayfalarımızdan devam edebilirsiniz.'
+                  : 'This URL may have moved or does not exist. Return to the homepage or explore our services below.'}
+              </p>
+              <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/');
+                  }}
+                  className="rounded-full bg-gradient-to-r from-[#ff2a7a] to-[#9333ea] px-6 py-3 text-xs font-bold text-white shadow-[0_10px_28px_rgba(255,42,122,0.4)]"
+                >
+                  {lang === 'tr' ? 'Ana Sayfaya Dön' : 'Back to Homepage'}
+                </a>
+                {SEO_SERVICE_PAGES.map((sp) => (
+                  <a
+                    key={sp.path}
+                    href={sp.path}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(sp.path);
+                    }}
+                    className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-3 text-xs font-medium text-white/85 hover:border-[#ff2a7a]/60 hover:text-white"
+                  >
+                    {sp.navLabel}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </main>
+        </>
+      ) : activeServicePage ? (
         <ServiceLandingPage
           page={activeServicePage}
           onNavigate={navigateTo}

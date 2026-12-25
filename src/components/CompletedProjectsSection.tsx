@@ -54,6 +54,9 @@ function PortalShowcase({
 
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-label={`${project.title} — ${lang === 'tr' ? 'Vaka Analizini Aç' : 'Open Case Study'}`}
       onMouseMove={onMove}
       onMouseEnter={() => soundEngine.playHover()}
       onMouseLeave={onLeave}
@@ -61,7 +64,14 @@ function PortalShowcase({
         soundEngine.playClick();
         onInspect();
       }}
-      className="cursor-pointer [perspective:1300px]"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          soundEngine.playClick();
+          onInspect();
+        }
+      }}
+      className="cursor-pointer rounded-3xl focus-visible:ring-2 focus-visible:ring-[#ff2a7a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040208] focus-visible:outline-none [perspective:1300px]"
     >
       <div
         ref={cardRef}
@@ -101,17 +111,49 @@ export function CompletedProjectsSection({
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedProject, setSelectedProject] =
     useState<CompletedProject | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!selectedProject) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      const firstFocusable = modalRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      firstFocusable?.focus();
+    }, 30);
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedProject(null);
+      if (e.key === 'Escape') {
+        setSelectedProject(null);
+        return;
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusables = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
+      prevFocused?.focus?.();
     };
   }, [selectedProject]);
 
@@ -384,6 +426,7 @@ export function CompletedProjectsSection({
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4 backdrop-blur-md"
           >
             <motion.div
+              ref={modalRef}
               role="dialog"
               aria-modal="true"
               aria-label={selectedProject.title}

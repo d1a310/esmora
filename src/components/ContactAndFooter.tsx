@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Check,
@@ -8,12 +8,15 @@ import {
   Clock,
   Copy,
   Layers,
+  Loader2,
   Mail,
   MessageCircle,
   Phone,
   Play,
   Send,
+  ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 
 function InstagramGlyph({ className = 'h-5 w-5' }: { className?: string }) {
@@ -65,11 +68,25 @@ export function ContactAndFooter({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [details, setDetails] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [serverDelivered, setServerDelivered] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [studioTime, setStudioTime] = useState('');
   const [prefilledNotice, setPrefilledNotice] = useState(false);
+
+  useEffect(() => {
+    if (!privacyOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPrivacyOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [privacyOpen]);
 
   // Listen for Scope Estimator 1-click brief pre-fill
   useEffect(() => {
@@ -165,17 +182,54 @@ export function ContactAndFooter({
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
+    if (!name.trim() || !email.trim() || !details.trim() || submitting) return;
     soundEngine.playClick();
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          projectType: selectedTypeLabel,
+          timeline: selectedTimelineLabel,
+          details: details.trim(),
+          website: honeypot,
+        }),
+      });
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errData.error || `HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as { delivered?: boolean };
+      setServerDelivered(Boolean(data.delivered));
+      setSubmitted(true);
+    } catch {
+      // Fallback: never lose user brief even if offline — prepare instant WhatsApp/Email handoff honestly
+      setServerDelivered(false);
+      setSubmitError(
+        lang === 'tr'
+          ? 'Sunucuya anlık bağlantı kurulamadı, ancak özetiniz hazırlandı — aşağıdaki WhatsApp veya E-Posta butonuyla tek tıkla gönderebilirsiniz.'
+          : 'Could not reach the server directly, but your brief is ready — send it with one click via WhatsApp or Email below.'
+      );
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
     setName('');
     setEmail('');
     setDetails('');
+    setHoneypot('');
+    setSubmitError(null);
+    setServerDelivered(false);
     setSubmitted(false);
     setCopiedBrief(false);
   };
@@ -345,10 +399,20 @@ export function ContactAndFooter({
                       <CheckCircle2 className="h-8 w-8" />
                     </div>
                     <h3 className="mt-5 font-display text-2xl font-bold text-white">
-                      {contact.form.successTitle}
+                      {serverDelivered
+                        ? contact.form.successTitle
+                        : lang === 'tr'
+                          ? 'Proje Özetiniz Hazır — Hemen Gönderin'
+                          : 'Your Brief Is Ready — Send Now'}
                     </h3>
-                    <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/70">
-                      {contact.form.successMessage}
+                    <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/75">
+                      {submitError
+                        ? submitError
+                        : serverDelivered
+                          ? contact.form.successMessage
+                          : lang === 'tr'
+                            ? 'Talebiniz kayıt altına alındı. En hızlı dönüş (genellikle aynı gün) için aşağıdaki WhatsApp veya E-Posta butonuna tek dokunuşla gönderebilirsiniz.'
+                            : 'Your summary has been prepared. For the fastest response, tap WhatsApp or Email below to send it directly to our studio.'}
                     </p>
 
                     <div className="mt-6 w-full max-w-md rounded-2xl border border-white/10 bg-black/50 p-4 text-left font-mono text-xs text-white/75">
@@ -413,6 +477,17 @@ export function ContactAndFooter({
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Invisible anti-spam honeypot */}
+                    <input
+                      type="text"
+                      name="website"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="sr-only"
+                    />
                     {prefilledNotice && (
                       <div className="flex items-center gap-2 rounded-2xl border border-[#ff2a7a]/45 bg-[#ff2a7a]/15 px-4 py-2.5 font-mono text-xs text-pink-100">
                         <Sparkles className="h-4 w-4 shrink-0 text-[#ff2a7a]" />
@@ -544,10 +619,35 @@ export function ContactAndFooter({
                         variant="primary"
                         className="w-full py-4 text-sm sm:text-base"
                       >
-                        <Sparkles className="h-4 w-4" />
-                        <span>{contact.form.submitBtn}</span>
-                        <Send className="h-4 w-4" />
+                        {submitting ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Sparkles className="h-4 w-4" />
+                        )}
+                        <span>
+                          {submitting
+                            ? lang === 'tr'
+                              ? 'Gönderiliyor...'
+                              : 'Sending...'
+                            : contact.form.submitBtn}
+                        </span>
+                        {!submitting && <Send className="h-4 w-4" />}
                       </MagneticButton>
+                      <p className="mt-3 text-center text-[11px] leading-relaxed text-white/65">
+                        {lang === 'tr'
+                          ? 'Formu göndererek iletişim talebinizin değerlendirilmesi için '
+                          : 'By submitting, you agree to our '}
+                        <button
+                          type="button"
+                          onClick={() => setPrivacyOpen(true)}
+                          className="cursor-pointer font-medium text-[#ff8ec0] underline underline-offset-4 hover:text-white"
+                        >
+                          {lang === 'tr'
+                            ? 'KVKK Aydınlatma Metni & Gizlilik Politikası'
+                            : 'Privacy Policy & KVKK Notice'}
+                        </button>
+                        {lang === 'tr' ? ' kapsamını kabul etmiş olursunuz.' : '.'}
+                      </p>
                     </div>
                   </form>
                 )}
@@ -714,26 +814,106 @@ export function ContactAndFooter({
             </span>
           </div>
 
-          <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/70 sm:flex-row">
             <span>{footer.rights}</span>
             <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 text-white/75 underline-offset-4 transition-colors hover:text-[#ff8ec0] hover:underline"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#ff2a7a]" />
+                <span>{lang === 'tr' ? 'KVKK & Gizlilik' : 'Privacy & KVKK'}</span>
+              </button>
               {studioTime && (
-                <span className="inline-flex items-center gap-1.5 text-white/65">
+                <span className="inline-flex items-center gap-1.5 text-white/75">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   <span>KAYSERİ / TR // {studioTime} TRT</span>
                 </span>
               )}
-              <span>3D WEBGL ENGINE // ESMORA</span>
+              <span>ESMORA STUDIO</span>
             </div>
           </div>
 
-          <p className="mt-4 text-center font-mono text-[10px] leading-relaxed tracking-wider text-white/30">
+          <p className="mt-4 text-center font-mono text-[10px] leading-relaxed tracking-wider text-white/60">
             {lang === 'tr'
               ? 'Kayseri Web Tasarım • Kayseri Web Sitesi • Kayseri Yazılım Firması • E-Ticaret Sitesi • iOS & Android Mobil Uygulama • Bulut SaaS Sistemleri • Kayseri & Tüm Türkiye'
               : 'Kayseri Web Design • Custom Websites & E-Commerce • iOS & Android Mobile App Development • Cloud SaaS Systems • Kayseri, Turkey & Global'}
           </p>
         </div>
       </footer>
+
+      {/* KVKK & Gizlilik Aydınlatma Modalı */}
+      <AnimatePresence>
+        {privacyOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setPrivacyOpen(false)}
+            className="fixed inset-0 z-[115] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={lang === 'tr' ? 'KVKK Aydınlatma Metni ve Gizlilik Politikası' : 'Privacy Policy & KVKK'}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="esmora-holo relative max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 shadow-2xl sm:p-8"
+            >
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(false)}
+                aria-label={lang === 'tr' ? 'Kapat' : 'Close'}
+                className="absolute top-5 right-5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white/80 hover:border-[#ff2a7a] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="flex items-center gap-2 font-mono text-xs text-[#ff75b5]">
+                <ShieldCheck className="h-4 w-4" />
+                <span>6698 SAYILI KVKK &amp; GİZLİLİK</span>
+              </div>
+              <h3 className="mt-2 pr-10 font-display text-xl font-bold text-white sm:text-2xl">
+                {lang === 'tr'
+                  ? 'Kişisel Verilerin Korunması & Gizlilik Aydınlatma Metni'
+                  : 'Privacy Policy & KVKK Data Notice'}
+              </h3>
+
+              <div className="mt-4 space-y-3 text-xs leading-relaxed text-white/80 sm:text-sm">
+                <p>
+                  <strong>Veri Sorumlusu:</strong> ESMORA Yazılım (Kayseri, Türkiye —{' '}
+                  <a href="mailto:isaa.aslannn@gmail.com" className="text-[#ff8ec0] underline">
+                    isaa.aslannn@gmail.com
+                  </a>{' '}
+                  / 0553 369 45 17).
+                </p>
+                <p>
+                  <strong>İşlenen Veriler &amp; Amaç:</strong> İletişim formu ve ESMORA AI sohbet ekranı
+                  üzerinden paylaştığınız ad, e-posta adresi ve proje özeti bilgileri yalnızca size teklif
+                  hazırlamak, teknik değerlendirme yapmak ve iletişim talebinize dönüş sağlamak amacıyla
+                  işlenir; üçüncü taraf reklam veya pazarlama şirketleriyle paylaşılmaz.
+                </p>
+                <p>
+                  <strong>Çerez &amp; Yerel Depolama:</strong> Sitemiz reklam/takip çerezi kullanmaz.
+                  Yalnızca dil tercihiniz (`localStorage`) ve açılış animasyonu oturum tercihiniz
+                  (`sessionStorage`) tarayıcınızda saklanır.
+                </p>
+                <p>
+                  <strong>KVKK Madde 11 Haklarınız:</strong> Kişisel verilerinizin işlenip işlenmediğini
+                  öğrenme, düzeltilmesini veya silinmesini talep etme haklarınızı dilediğiniz zaman{' '}
+                  <a href="mailto:isaa.aslannn@gmail.com" className="text-[#ff8ec0] underline">
+                    isaa.aslannn@gmail.com
+                  </a>{' '}
+                  üzerinden kullanabilirsiniz.
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

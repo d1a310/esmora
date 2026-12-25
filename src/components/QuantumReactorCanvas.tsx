@@ -12,15 +12,21 @@ export function QuantumReactorCanvas() {
     const isMobile = () => window.innerWidth < 768;
     const isTablet = () => window.innerWidth >= 768 && window.innerWidth < 1024;
     const isDesktop = () => window.innerWidth >= 1024;
+    const getDprCap = () => (isMobile() ? 1.15 : isTablet() ? 1.35 : 1.5);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isMobile(),
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile(),
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      // Graceful CSS fallback when WebGL is disabled or unsupported
+      return;
+    }
 
-    const maxDpr = isMobile() ? 1.15 : isTablet() ? 1.35 : 1.5;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getDprCap()));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.22;
@@ -54,7 +60,7 @@ export function QuantumReactorCanvas() {
     reactorGroup.position.set(isDesktop() ? 2.45 : 0, isDesktop() ? 0.2 : -0.25, 0);
     scene.add(reactorGroup);
 
-    // 1. CONTINUOUSLY SPINNING 360° VOLUMETRIC 3D "E" SCULPTURE (Zero CPU vertex cost!)
+    // 1. CONTINUOUSLY SPINNING 360° VOLUMETRIC 3D "E" SCULPTURE
     const logoGroup = new THREE.Group();
     reactorGroup.add(logoGroup);
 
@@ -65,7 +71,6 @@ export function QuantumReactorCanvas() {
 
     const planeGeo = new THREE.PlaneGeometry(3.2, 3.2);
 
-    // Crisp Front 3D "E" Face
     const frontMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
@@ -76,7 +81,6 @@ export function QuantumReactorCanvas() {
     frontMesh.position.z = 0.17;
     logoGroup.add(frontMesh);
 
-    // Crisp Back 3D "E" Face (Full 360° visibility!)
     const backMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
@@ -88,7 +92,6 @@ export function QuantumReactorCanvas() {
     backMesh.position.z = -0.17;
     logoGroup.add(backMesh);
 
-    // Tightly Packed Extruded Rose-Metallic Depth Slices (Solid 3D Thickness on 360° Spin!)
     const sliceMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
@@ -99,7 +102,7 @@ export function QuantumReactorCanvas() {
 
     const sliceCount = isMobile() ? 6 : 11;
     for (let i = 0; i < sliceCount; i++) {
-      const z = -0.15 + (i / (sliceCount - 1)) * 0.30;
+      const z = -0.15 + (i / (sliceCount - 1)) * 0.3;
       const slice = new THREE.Mesh(planeGeo, sliceMat);
       slice.position.z = z;
       logoGroup.add(slice);
@@ -149,7 +152,6 @@ export function QuantumReactorCanvas() {
     ring3.rotation.y = Math.PI * 0.22;
     reactorGroup.add(ring3);
 
-    // Expanding 3D Shockwave Ring (On Click or Mode Switch)
     const shockGeo = new THREE.RingGeometry(1.55, 1.68, 48);
     const shockMat = new THREE.MeshBasicMaterial({
       color: 0xff5ca8,
@@ -207,6 +209,7 @@ export function QuantumReactorCanvas() {
     let shockProgress = 1.5;
     let ringSpeedMult = 1.0;
     let isHidden = document.hidden;
+    let contextLost = false;
 
     const triggerShockwave = () => {
       shockProgress = 0;
@@ -248,8 +251,7 @@ export function QuantumReactorCanvas() {
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      const dprCap = isMobile() ? 1.25 : isTablet() ? 1.4 : 1.5;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getDprCap()));
       renderer.setSize(window.innerWidth, window.innerHeight);
       const s = isMobile() ? 0.72 : isTablet() ? 0.86 : 1.0;
       reactorGroup.scale.setScalar(s);
@@ -259,6 +261,17 @@ export function QuantumReactorCanvas() {
       isHidden = document.hidden;
     };
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+    };
+
+    const onContextRestored = () => {
+      contextLost = false;
+    };
+
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('pointerdown', triggerShockwave, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -267,21 +280,30 @@ export function QuantumReactorCanvas() {
     document.addEventListener('visibilitychange', onVisibility);
 
     let rafId = 0;
-    const clock = new THREE.Clock();
+    let lastTime = performance.now();
+    let elapsed = 0;
 
-    const animate = () => {
+    const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
-      if (isHidden) return;
+      if (isHidden || contextLost) {
+        lastTime = now;
+        return;
+      }
 
-      const t = clock.getElapsedTime();
-      mouse.x += (mouse.tx - mouse.x) * 0.06;
-      mouse.y += (mouse.ty - mouse.y) * 0.06;
-      scrollVelocity *= 0.92;
-      spinImpulse *= 0.94;
+      // Frame-rate independent delta (normalized to 60fps so 60Hz, 120Hz & 144Hz move identically!)
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      elapsed += dt;
+      const step = dt * 60;
+      const lerpAlpha = 1 - Math.pow(1 - 0.06, step);
 
-      // Shockwave Ring
+      mouse.x += (mouse.tx - mouse.x) * lerpAlpha;
+      mouse.y += (mouse.ty - mouse.y) * lerpAlpha;
+      scrollVelocity *= Math.pow(0.92, step);
+      spinImpulse *= Math.pow(0.94, step);
+
       if (shockProgress < 1.0) {
-        shockProgress += 0.03;
+        shockProgress += 0.03 * step;
         const s = 1 + shockProgress * 2.5;
         shockMesh.scale.set(s, s, 1);
         shockMat.opacity = Math.max(0, (1 - shockProgress) * 0.8);
@@ -289,7 +311,6 @@ export function QuantumReactorCanvas() {
         shockMat.opacity = 0;
       }
 
-      // Smooth 3D Flight Path Across Sections
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
@@ -304,44 +325,45 @@ export function QuantumReactorCanvas() {
         : -0.25 + Math.sin(scrollRatio * Math.PI * 1.5) * 0.45;
       const targetZ = isDesktop() ? -Math.sin(scrollRatio * Math.PI) * 2.0 : -0.9;
 
-      reactorGroup.position.x += (targetX - reactorGroup.position.x) * 0.06;
-      reactorGroup.position.y += (targetY - reactorGroup.position.y) * 0.06;
-      reactorGroup.position.z += (targetZ - reactorGroup.position.z) * 0.06;
+      reactorGroup.position.x += (targetX - reactorGroup.position.x) * lerpAlpha;
+      reactorGroup.position.y += (targetY - reactorGroup.position.y) * lerpAlpha;
+      reactorGroup.position.z += (targetZ - reactorGroup.position.z) * lerpAlpha;
 
-      // FULL 360° CONTINUOUS 3D SPIN + TURBO IMPULSE ON CLICK/SCROLL!
       if (!reducedMotion) {
-        logoGroup.rotation.y += (0.015 * ringSpeedMult) + spinImpulse;
-        logoGroup.rotation.x = Math.sin(t * 0.85) * 0.18 - mouse.y * 0.28;
-        logoGroup.rotation.z = Math.cos(t * 0.65) * 0.08 + mouse.x * 0.12;
-        logoGroup.position.y = Math.sin(t * 1.5) * 0.12;
+        logoGroup.rotation.y += (0.015 * ringSpeedMult + spinImpulse) * step;
+        logoGroup.rotation.x = Math.sin(elapsed * 0.85) * 0.18 - mouse.y * 0.28;
+        logoGroup.rotation.z = Math.cos(elapsed * 0.65) * 0.08 + mouse.x * 0.12;
+        logoGroup.position.y = Math.sin(elapsed * 1.5) * 0.12;
 
         const boost = ringSpeedMult * (1 + scrollVelocity * 2.2);
-        ring1.rotation.z += 0.01 * boost;
+        ring1.rotation.z += 0.01 * boost * step;
         ring1.rotation.x = Math.PI * 0.36 + mouse.y * 0.35;
 
-        ring2.rotation.x -= 0.008 * boost;
+        ring2.rotation.x -= 0.008 * boost * step;
         ring2.rotation.y = Math.PI * 0.42 + mouse.x * 0.35;
 
-        ring3.rotation.y += 0.006 * boost;
+        ring3.rotation.y += 0.006 * boost * step;
         ring3.rotation.z = mouse.x * 0.28;
 
         const pArr = pGeo.attributes.position.array as Float32Array;
-        const zStep = 0.032 + scrollVelocity * 0.34;
+        const zStep = (0.032 + scrollVelocity * 0.34) * step;
         for (let i = 2; i < pArr.length; i += 3) {
           pArr[i] += zStep;
           if (pArr[i] > 10) pArr[i] = -38;
         }
         pGeo.attributes.position.needsUpdate = true;
-        vortexPoints.rotation.z = t * 0.028;
+        vortexPoints.rotation.z = elapsed * 0.028;
       }
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointerdown', triggerShockwave);
       window.removeEventListener('scroll', onScroll);
@@ -374,6 +396,7 @@ export function QuantumReactorCanvas() {
   return (
     <div
       ref={mountRef}
+      aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-85 lg:opacity-100"
     />
   );

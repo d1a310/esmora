@@ -14,10 +14,14 @@ export function ScrambleText({ text, className = '' }: ScrambleTextProps) {
   const [display, setDisplay] = useState(text);
 
   useEffect(() => {
+    setDisplay(text);
     if (!isInView) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
 
     let frame = 0;
-    const totalFrames = 18;
+    const totalFrames = 16;
     const interval = window.setInterval(() => {
       frame++;
       const revealCount = Math.floor((frame / totalFrames) * text.length);
@@ -41,7 +45,8 @@ export function ScrambleText({ text, className = '' }: ScrambleTextProps) {
 
   return (
     <span ref={ref} className={className}>
-      {display}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{display}</span>
     </span>
   );
 }

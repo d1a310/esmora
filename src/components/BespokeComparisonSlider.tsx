@@ -71,7 +71,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
           rightDesc:
             'Sıfırdan tasarlanan özgün kimlik, 60 FPS akıcılık ve dönüşüm odaklı mühendislik.',
           rightPoints: [
-            '<0.48sn anında açılış & 100/100 SEO',
+            'Edge CDN ile ultra hızlı açılış & teknik SEO',
             'Sadece markanıza ait özgün görsel dünya',
             'Telefon, tablet ve PC’de kusursuz deneyim',
           ],
@@ -101,7 +101,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
           rightDesc:
             'Zero-template visual identity engineered for 60fps fluidity and high conversion.',
           rightPoints: [
-            '<0.48s edge load & 100/100 SEO',
+            'Edge CDN fast delivery & prerendered SEO',
             'Unmistakable brand-exclusive design system',
             'Identical flagship polish on mobile & desktop',
           ],
@@ -149,7 +149,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="esmora-holo relative h-[455px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none sm:h-[420px]"
+            className="esmora-holo relative h-[455px] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl touch-none focus-within:ring-2 focus-within:ring-[#ff2a7a] focus-within:ring-offset-2 focus-within:ring-offset-[#040208] sm:h-[420px]"
           >
             {/* BASE LAYER (RIGHT SIDE): ESMORA BESPOKE ARCHITECTURE */}
             <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_75%_25%,rgba(255,42,122,0.22),rgba(10,5,20,0.96)_62%)] p-5 sm:p-9">
@@ -198,28 +198,28 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
 
                 <div className="hidden sm:col-span-5 sm:flex sm:flex-col sm:gap-3">
                   <div className="rounded-2xl border border-[#ff2a7a]/35 bg-black/55 p-4">
-                    <div className="flex items-center justify-between font-mono text-[10px] text-white/60">
-                      <span>LIGHTHOUSE SCORE</span>
+                    <div className="flex items-center justify-between font-mono text-[10px] text-white/75">
+                      <span>CORE WEB VITALS TARGET</span>
                       <Gauge className="h-3.5 w-3.5 text-emerald-400" />
                     </div>
                     <div className="mt-2 flex items-baseline gap-2">
                       <span className="font-display text-3xl font-bold text-emerald-400">
-                        100
+                        95+
                       </span>
-                      <span className="font-mono text-xs text-white/50">/ 100</span>
+                      <span className="font-mono text-xs text-white/65">EDGE SEO</span>
                     </div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full w-full rounded-full bg-gradient-to-r from-[#ff2a7a] to-emerald-400" />
+                      <div className="h-full w-[96%] rounded-full bg-gradient-to-r from-[#ff2a7a] to-emerald-400" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5 font-mono text-[10px]">
                     <div className="rounded-xl border border-white/10 bg-black/50 p-3">
-                      <div className="text-white/45">LOAD</div>
-                      <div className="mt-1 text-sm font-bold text-white">&lt;0.48s</div>
+                      <div className="text-white/65">RENDER</div>
+                      <div className="mt-1 text-sm font-bold text-white">PRERENDER</div>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-black/50 p-3">
-                      <div className="text-white/45">MOTION</div>
-                      <div className="mt-1 text-sm font-bold text-[#ff75b5]">60 FPS</div>
+                      <div className="text-white/65">MOTION</div>
+                      <div className="mt-1 text-sm font-bold text-[#ff75b5]">GPU 60+</div>
                     </div>
                   </div>
                 </div>
