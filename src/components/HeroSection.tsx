@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Globe, Layers, Smartphone, Snowflake, Sparkles } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
-import { FestiveCyberTree } from './NewYearDecorations';
 import { ScrambleText } from './ScrambleText';
 import { useResolvedSeason } from './SeasonalShowCanvas';
 import { TECH_STACK_MARQUEE } from '../data/esmoraData';
@@ -226,11 +225,6 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
                 <div className="absolute inset-4 rounded-full border border-[#ff2a7a]/15 lg:hidden" />
                 <div className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.12)_0%,transparent_68%)] lg:hidden" />
               </div>
-
-              {/* Glowing Cyber-Emerald & Gold New Year Pine Tree (New Year Mode Only) */}
-              {isNewYear && (
-                <FestiveCyberTree className="absolute right-0 bottom-0 h-28 w-22 sm:right-2 sm:h-36 sm:w-28 lg:-right-4 lg:bottom-24 lg:h-40 lg:w-32" />
-              )}
             </div>
 
             {/* Interactive 3-Mode Frequency Modulator Dock */}
