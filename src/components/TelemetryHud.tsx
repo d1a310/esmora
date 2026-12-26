@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Activity, Cpu, MonitorSmartphone, Sparkles, X } from 'lucide-react';
+import { Activity, Cpu, MonitorSmartphone, Snowflake, Sparkles, X } from 'lucide-react';
+import {
+  getSavedSeasonalPreference,
+  resolveSeason,
+  type SeasonalPreference,
+} from './SeasonalShowCanvas';
 import { soundEngine } from '../utils/soundEngine';
 import type { Language } from '../data/esmoraData';
 
@@ -54,6 +59,9 @@ function readRealBrowserMetrics(): LiveMetrics {
 export function TelemetryHud({ lang }: TelemetryHudProps) {
   const [open, setOpen] = useState(false);
   const [activeMode, setActiveMode] = useState<string>('web');
+  const [seasonalPref, setSeasonalPref] = useState<SeasonalPreference>(() =>
+    getSavedSeasonalPreference()
+  );
   const [deviceInfo, setDeviceInfo] = useState('');
   const [metrics, setMetrics] = useState<LiveMetrics>(() => ({
     ttfbMs: '—',
@@ -119,6 +127,29 @@ export function TelemetryHud({ lang }: TelemetryHudProps) {
     soundEngine.playReactorShift(mode === 'mobile' ? 1.35 : mode === 'saas' ? 0.85 : 1);
     window.dispatchEvent(new CustomEvent('esmora-mode', { detail: mode }));
   };
+
+  const switchSeasonal = (next: SeasonalPreference) => {
+    setSeasonalPref(next);
+    soundEngine.playClick();
+    window.dispatchEvent(new CustomEvent('esmora-seasonal-change', { detail: next }));
+  };
+
+  const resolvedSeason = resolveSeason(seasonalPref);
+
+  const seasonalOptions: { key: SeasonalPreference; label: string }[] =
+    lang === 'tr'
+      ? [
+          { key: 'auto', label: 'Oto' },
+          { key: 'newyear', label: 'Yılbaşı' },
+          { key: 'holiday', label: 'Bayram' },
+          { key: 'off', label: 'Kapalı' },
+        ]
+      : [
+          { key: 'auto', label: 'Auto' },
+          { key: 'newyear', label: 'New Year' },
+          { key: 'holiday', label: 'Holiday' },
+          { key: 'off', label: 'Off' },
+        ];
 
   return (
     <div className="fixed bottom-5 left-4 z-40 sm:bottom-6 sm:left-6">
@@ -236,6 +267,51 @@ export function TelemetryHud({ lang }: TelemetryHudProps) {
                 })}
               </div>
             </div>
+            {/* Seasonal / Special Day Show Selector */}
+            <div className="mt-3 border-t border-white/10 pt-2.5">
+              <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] tracking-wider text-white/65 uppercase">
+                <span className="flex items-center gap-1.5">
+                  <Snowflake className="h-3 w-3 text-[#ff75b5]" />
+                  <span>{lang === 'tr' ? 'ÖZEL GÜN SHOW' : 'SEASONAL SHOW'}</span>
+                </span>
+                <span className="text-[8.5px] text-emerald-300">
+                  {resolvedSeason === 'newyear'
+                    ? lang === 'tr'
+                      ? 'YILBAŞI AKTİF'
+                      : 'NEW YEAR'
+                    : resolvedSeason === 'holiday'
+                      ? lang === 'tr'
+                        ? 'BAYRAM AKTİF'
+                        : 'HOLIDAY'
+                      : resolvedSeason === 'off'
+                        ? lang === 'tr'
+                          ? 'KAPALI'
+                          : 'OFF'
+                        : lang === 'tr'
+                          ? 'KIVILCIM'
+                          : 'SPARKS'}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {seasonalOptions.map((opt) => {
+                  const active = seasonalPref === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => switchSeasonal(opt.key)}
+                      className={`cursor-pointer rounded-xl border py-1.5 font-mono text-[8.5px] font-semibold transition-colors ${
+                        active
+                          ? 'border-[#ff2a7a] bg-[#ff2a7a]/20 text-white'
+                          : 'border-white/10 bg-black/50 text-white/70 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -251,7 +327,11 @@ export function TelemetryHud({ lang }: TelemetryHudProps) {
         aria-label={lang === 'tr' ? 'Canlı Oturum ve 3D Tema Kontrolü' : 'Live Session & 3D Theme Controls'}
         className="esmora-nav-blur flex h-10 cursor-pointer items-center gap-2 rounded-full px-3.5 font-mono text-[10.5px] font-semibold text-white/90 shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-colors hover:border-[#ff2a7a]/65 hover:text-white"
       >
-        <Activity className="h-3.5 w-3.5 text-[#ff2a7a]" />
+        {resolvedSeason === 'newyear' ? (
+          <Snowflake className="h-3.5 w-3.5 text-[#ff75b5]" />
+        ) : (
+          <Activity className="h-3.5 w-3.5 text-[#ff2a7a]" />
+        )}
         <span className="hidden sm:inline">{lang === 'tr' ? '3D TEMA' : '3D HUD'}</span>
       </button>
     </div>

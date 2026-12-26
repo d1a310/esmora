@@ -13,6 +13,7 @@ import { HeroSection } from './components/HeroSection';
 import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
 import { ScopeEstimatorSection } from './components/ScopeEstimatorSection';
+import { SeasonalShowCanvas } from './components/SeasonalShowCanvas';
 import { ServiceLandingPage } from './components/ServiceLandingPage';
 import { TelemetryHud } from './components/TelemetryHud';
 import { UpcomingRoadmapSection } from './components/UpcomingRoadmapSection';
@@ -267,6 +268,9 @@ export function App() {
           </Suspense>
         </WebGLErrorBoundary>
       )}
+
+      {/* Automatic Seasonal Show (New Year Snow + Sky Fireworks, National Holidays) & Interactive Tap Sparks */}
+      <SeasonalShowCanvas theme={theme} paused={isHomeRoute && showSplash} />
 
       {isNotFound ? (
         <>
