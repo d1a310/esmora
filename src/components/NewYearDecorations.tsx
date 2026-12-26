@@ -23,10 +23,10 @@ interface OrnamentSpec {
 const ORNAMENTS: OrnamentSpec[] = [
   {
     id: 'l-rose',
-    posClass: 'left-6 sm:left-9',
-    stringH: 26,
+    posClass: 'left-5 sm:left-9',
+    stringH: 16,
     kind: 'bauble',
-    sizeClass: 'h-7 w-7 sm:h-8 sm:w-8',
+    sizeClass: 'h-6 w-6 sm:h-8 sm:w-8',
     cLight: '#ffe4f2',
     cMid: '#e11d74',
     cDeep: '#38051e',
@@ -38,8 +38,8 @@ const ORNAMENTS: OrnamentSpec[] = [
   },
   {
     id: 'l-drop',
-    posClass: 'left-15 sm:left-22',
-    stringH: 40,
+    posClass: 'left-20 sm:left-22',
+    stringH: 36,
     kind: 'teardrop',
     sizeClass: 'h-8 w-5 sm:h-9 sm:w-6',
     cLight: '#fffbeb',
@@ -48,7 +48,7 @@ const ORNAMENTS: OrnamentSpec[] = [
     cRim: '#fde68a',
     delay: '0.8s',
     duration: '5.9s',
-    mobileShow: true,
+    mobileShow: false,
   },
   {
     id: 'l-pearl',
@@ -67,7 +67,7 @@ const ORNAMENTS: OrnamentSpec[] = [
   {
     id: 'l-star',
     posClass: 'left-48 hidden xl:flex',
-    stringH: 34,
+    stringH: 32,
     kind: 'faceted-star',
     sizeClass: 'h-6 w-6',
     cLight: '#fffbeb',
@@ -81,7 +81,7 @@ const ORNAMENTS: OrnamentSpec[] = [
   {
     id: 'r-star',
     posClass: 'right-48 hidden xl:flex',
-    stringH: 30,
+    stringH: 28,
     kind: 'faceted-star',
     sizeClass: 'h-6 w-6',
     cLight: '#fffbeb',
@@ -95,7 +95,7 @@ const ORNAMENTS: OrnamentSpec[] = [
   {
     id: 'r-amethyst',
     posClass: 'right-34 hidden md:flex',
-    stringH: 24,
+    stringH: 22,
     kind: 'bauble',
     sizeClass: 'h-6 w-6 sm:h-7 sm:w-7',
     cLight: '#f3e8ff',
@@ -109,8 +109,8 @@ const ORNAMENTS: OrnamentSpec[] = [
   },
   {
     id: 'r-drop',
-    posClass: 'right-15 sm:right-22',
-    stringH: 38,
+    posClass: 'right-20 sm:right-22',
+    stringH: 34,
     kind: 'teardrop',
     sizeClass: 'h-8 w-5 sm:h-9 sm:w-6',
     cLight: '#ffe4f2',
@@ -119,14 +119,14 @@ const ORNAMENTS: OrnamentSpec[] = [
     cRim: '#ff9ec8',
     delay: '1.3s',
     duration: '5.7s',
-    mobileShow: true,
+    mobileShow: false,
   },
   {
     id: 'r-gold',
-    posClass: 'right-6 sm:right-9',
-    stringH: 25,
+    posClass: 'right-5 sm:right-9',
+    stringH: 16,
     kind: 'bauble',
-    sizeClass: 'h-7 w-7 sm:h-8 sm:w-8',
+    sizeClass: 'h-6 w-6 sm:h-8 sm:w-8',
     cLight: '#fffbeb',
     cMid: '#eab308',
     cDeep: '#422006',
@@ -140,13 +140,7 @@ const ORNAMENTS: OrnamentSpec[] = [
 
 function RealisticBauble({ o }: { o: OrnamentSpec }) {
   return (
-    <svg
-      viewBox="0 0 40 48"
-      className={o.sizeClass}
-      style={{
-        filter: `drop-shadow(0 6px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 10px ${o.cRim}55)`,
-      }}
-    >
+    <svg viewBox="0 0 40 48" className={o.sizeClass}>
       <defs>
         <radialGradient id={`sphere-${o.id}`} cx="34%" cy="28%" r="68%" fx="28%" fy="22%">
           <stop offset="0%" stopColor={o.cLight} />
@@ -224,13 +218,7 @@ function RealisticBauble({ o }: { o: OrnamentSpec }) {
 
 function RealisticTeardrop({ o }: { o: OrnamentSpec }) {
   return (
-    <svg
-      viewBox="0 0 32 52"
-      className={o.sizeClass}
-      style={{
-        filter: `drop-shadow(0 6px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 9px ${o.cRim}55)`,
-      }}
-    >
+    <svg viewBox="0 0 32 52" className={o.sizeClass}>
       <defs>
         <radialGradient id={`drop-${o.id}`} cx="36%" cy="32%" r="70%">
           <stop offset="0%" stopColor={o.cLight} />
@@ -270,13 +258,7 @@ function RealisticTeardrop({ o }: { o: OrnamentSpec }) {
 
 function RealisticFacetedStar({ o }: { o: OrnamentSpec }) {
   return (
-    <svg
-      viewBox="0 0 40 46"
-      className={o.sizeClass}
-      style={{
-        filter: 'drop-shadow(0 5px 9px rgba(0,0,0,0.5)) drop-shadow(0 0 10px rgba(253,230,138,0.65))',
-      }}
-    >
+    <svg viewBox="0 0 40 46" className={o.sizeClass}>
       <defs>
         <linearGradient id={`star-lit-${o.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fffbeb" />
@@ -320,7 +302,7 @@ export function NavbarHangingOrnaments() {
             animationDuration: o.duration,
           }}
           className={`esmora-ornament-sway absolute top-0 flex-col items-center ${
-            o.mobileShow ? 'flex' : 'hidden'
+            o.mobileShow ? 'flex' : 'hidden sm:flex'
           } ${o.posClass}`}
         >
           {/* Tiny Metallic Anchor Bead */}

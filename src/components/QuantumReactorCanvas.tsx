@@ -100,12 +100,13 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
     const isTablet = () => window.innerWidth >= 768 && window.innerWidth < 1024;
     const isDesktop = () => window.innerWidth >= 1024;
 
-    // Crisp HiDPI DPR Cap across Mobile, Tablet, Laptop, 2K & 4K (Zero 144p blur, still 60 FPS!)
+    // Balanced HiDPI DPR Cap across Mobile, Tablet, Laptop, 2K & 4K (Crisp AND locked 60 FPS!)
     const getDprCap = () => {
       const w = window.innerWidth;
-      if (w >= 3200) return 1.5;
-      if (w >= 2200) return 1.75;
-      return 2.0;
+      if (w >= 3200) return 1.4;
+      if (w >= 2200) return 1.55;
+      if (w >= 1024) return 1.75;
+      return 1.6;
     };
 
     const getCameraZ = () => {
@@ -281,9 +282,9 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
       side: THREE.DoubleSide,
     });
 
-    const sliceCount = isMobile() ? 8 : 14;
+    const sliceCount = isMobile() ? 6 : 10;
     for (let i = 0; i < sliceCount; i++) {
-      const z = -0.12 + (i / (sliceCount - 1)) * 0.24;
+      const z = -0.10 + (i / (sliceCount - 1)) * 0.20;
       const slice = new THREE.Mesh(planeGeo, sliceMat);
       slice.position.z = z;
       slice.renderOrder = 1;
@@ -306,7 +307,7 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
       emissiveIntensity: 0.3,
     });
 
-    const ringSegs = isMobile() ? 64 : 96;
+    const ringSegs = isMobile() ? 52 : 84;
 
     const ring1Geo = new THREE.TorusGeometry(2.22, 0.019, 10, ringSegs);
     const ring1 = new THREE.Mesh(ring1Geo, ringMat1);

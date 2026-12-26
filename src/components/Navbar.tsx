@@ -207,7 +207,7 @@ export function Navbar({
                 key={i}
                 style={{
                   backgroundColor: color,
-                  boxShadow: `0 0 8px ${color}, 0 0 14px ${color}`,
+                  boxShadow: `0 0 6px ${color}`,
                   animationDelay: `${(i % 5) * 0.42}s`,
                 }}
                 className={`esmora-fairy-bulb h-[4.5px] w-[4.5px] rounded-full ${

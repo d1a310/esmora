@@ -130,12 +130,12 @@ export function SeasonalShowCanvas({ theme, paused = false }: SeasonalShowCanvas
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, width >= 2200 ? 1.5 : 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 1.5);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, width >= 2200 ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -144,9 +144,9 @@ export function SeasonalShowCanvas({ theme, paused = false }: SeasonalShowCanvas
 
     const getAmbientCount = () => {
       if (resolved === 'normal') return 0;
-      if (width < 768) return resolved === 'newyear' ? 40 : 28;
-      if (width < 1280) return resolved === 'newyear' ? 66 : 42;
-      return resolved === 'newyear' ? 92 : 56;
+      if (width < 768) return resolved === 'newyear' ? 28 : 20;
+      if (width < 1280) return resolved === 'newyear' ? 48 : 34;
+      return resolved === 'newyear' ? 72 : 46;
     };
 
     const pickAmbientColor = (isLight: boolean) => {
@@ -280,8 +280,8 @@ export function SeasonalShowCanvas({ theme, paused = false }: SeasonalShowCanvas
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Soft halo on closer flakes for 3D depth
-        if (p.depth > 0.78) {
+        // Soft halo on closer flakes for 3D depth (desktop/tablet only for max mobile 60 FPS)
+        if (width >= 768 && p.depth > 0.78) {
           ctx.globalAlpha = p.alpha * 0.24;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2);
