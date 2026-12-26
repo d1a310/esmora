@@ -243,10 +243,16 @@ html.esmora-theme-switching * {
   }
 }
 
-/* Festive New Year Micro Fairy-Light Bulbs (Pure GPU opacity twinkle) */
+/* Festive New Year Micro Fairy-Light Bulbs & Swaying Hanging Ornaments (Pure GPU) */
 .esmora-fairy-bulb {
   animation: esmoraFairyTwinkle 2.6s ease-in-out infinite;
   will-change: opacity;
+}
+
+.esmora-ornament-sway {
+  transform-origin: top center;
+  animation: esmoraOrnamentSway 4.6s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes esmoraFairyTwinkle {
@@ -258,8 +264,18 @@ html.esmora-theme-switching * {
   }
 }
 
+@keyframes esmoraOrnamentSway {
+  0%, 100% {
+    transform: rotate(-4.5deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .esmora-fairy-bulb {
+  .esmora-fairy-bulb,
+  .esmora-ornament-sway {
     animation: none !important;
   }
 }

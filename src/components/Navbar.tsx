@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Command, Menu, Moon, Search, Snowflake, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
+import { NavbarHangingOrnaments } from './NewYearDecorations';
 import { useResolvedSeason } from './SeasonalShowCanvas';
 import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
@@ -216,6 +217,9 @@ export function Navbar({
             ))}
           </div>
         )}
+
+        {/* Gently Swaying Hanging New Year Ornaments */}
+        {isNewYear && <NavbarHangingOrnaments />}
 
         {/* Floating Magnetic Hover Pill Nav */}
         <nav
