@@ -100,14 +100,12 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
     const isTablet = () => window.innerWidth >= 768 && window.innerWidth < 1024;
     const isDesktop = () => window.innerWidth >= 1024;
 
-    // 320px -> 4K (3840px) GPU Pixel-Budget Cap (Eliminates 18MP 4K GPU choke!)
+    // Crisp HiDPI DPR Cap across Mobile, Tablet, Laptop, 2K & 4K (Zero 144p blur, still 60 FPS!)
     const getDprCap = () => {
       const w = window.innerWidth;
-      if (w >= 2560) return 1.0; // Native 2K/4K CSS pixels are already ultra-crisp!
-      if (w >= 1920) return 1.1;
-      if (w >= 1024) return 1.25;
-      if (w >= 768) return 1.15;
-      return 1.1;
+      if (w >= 3200) return 1.5;
+      if (w >= 2200) return 1.75;
+      return 2.0;
     };
 
     const getCameraZ = () => {
@@ -131,7 +129,7 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile() && window.innerWidth < 2200,
+        antialias: true,
         alpha: true,
         stencil: false,
         powerPreference: 'high-performance',
@@ -241,44 +239,54 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
     const texLoader = new THREE.TextureLoader();
     const logoTex = texLoader.load('/esmora-e-3d.webp');
     logoTex.colorSpace = THREE.SRGBColorSpace;
-    logoTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    logoTex.generateMipmaps = true;
+    logoTex.minFilter = THREE.LinearMipmapLinearFilter;
+    logoTex.magFilter = THREE.LinearFilter;
+    logoTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 
     const planeGeo = new THREE.PlaneGeometry(3.2, 3.2);
 
+    // Smooth anti-aliased alpha edges (no harsh 1-bit pixel stair-stepping!)
     const frontMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
-      alphaTest: 0.08,
+      alphaTest: 0.005,
+      depthWrite: false,
       side: THREE.FrontSide,
     });
     const frontMesh = new THREE.Mesh(planeGeo, frontMat);
-    frontMesh.position.z = 0.15;
+    frontMesh.position.z = 0.14;
+    frontMesh.renderOrder = 2;
     logoGroup.add(frontMesh);
 
     const backMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
-      alphaTest: 0.08,
+      alphaTest: 0.005,
+      depthWrite: false,
       side: THREE.BackSide,
       color: new THREE.Color(0xf7c2da),
     });
     const backMesh = new THREE.Mesh(planeGeo, backMat);
-    backMesh.position.z = -0.15;
+    backMesh.position.z = -0.14;
+    backMesh.renderOrder = 2;
     logoGroup.add(backMesh);
 
     const sliceMat = new THREE.MeshBasicMaterial({
       map: logoTex,
       transparent: true,
-      alphaTest: 0.34,
+      opacity: 0.9,
+      alphaTest: 0.16,
       color: new THREE.Color(0xc42068),
       side: THREE.DoubleSide,
     });
 
-    const sliceCount = isMobile() ? 4 : 5;
+    const sliceCount = isMobile() ? 8 : 14;
     for (let i = 0; i < sliceCount; i++) {
       const z = -0.12 + (i / (sliceCount - 1)) * 0.24;
       const slice = new THREE.Mesh(planeGeo, sliceMat);
       slice.position.z = z;
+      slice.renderOrder = 1;
       logoGroup.add(slice);
     }
 
@@ -298,7 +306,7 @@ export function QuantumReactorCanvas({ paused = false }: QuantumReactorCanvasPro
       emissiveIntensity: 0.3,
     });
 
-    const ringSegs = isMobile() ? 42 : 68;
+    const ringSegs = isMobile() ? 64 : 96;
 
     const ring1Geo = new THREE.TorusGeometry(2.22, 0.019, 10, ringSegs);
     const ring1 = new THREE.Mesh(ring1Geo, ringMat1);
