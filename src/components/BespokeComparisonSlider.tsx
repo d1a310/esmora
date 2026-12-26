@@ -173,7 +173,7 @@ export function BespokeComparisonSlider({ lang }: BespokeComparisonSliderProps) 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <img
-                    src="/esmora-e-sm.webp"
+                    src="/esmora-e-3d.webp"
                     alt="ESMORA"
                     className="h-7 w-7 object-contain"
                   />

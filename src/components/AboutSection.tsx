@@ -104,9 +104,7 @@ export function AboutSection({ about, lang = 'tr' }: AboutSectionProps) {
               <div className="esmora-float-logo relative h-18 w-18 shrink-0 sm:h-20 sm:w-20">
                 <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,42,122,0.24)_0%,transparent_70%)]" />
                 <img
-                  src="/esmora-e-splash.webp"
-                  srcSet="/esmora-e-sm.webp 256w, /esmora-e-splash.webp 560w, /esmora-e-3d.webp 960w"
-                  sizes="80px"
+                  src="/esmora-e-3d.webp"
                   alt="ESMORA 3D E"
                   className="relative z-10 h-full w-full object-contain"
                 />

@@ -180,7 +180,7 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
               <div className="mb-3 flex items-center justify-between px-1 font-mono text-[10px] tracking-[0.18em] text-white/60">
                 <span className="flex items-center gap-2">
                   <img
-                    src="/esmora-e-sm.webp"
+                    src="/esmora-e-3d.webp"
                     alt="Esmora"
                     className="h-5 w-5 object-contain"
                   />

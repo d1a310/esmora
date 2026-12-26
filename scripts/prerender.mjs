@@ -311,7 +311,7 @@ function replaceMeta(html, page) {
   );
   out = out.replace(
     '<div id="root"></div>',
-    `<div id="root">${buildServiceStaticMarkup(page)}</div>`
+    `<div id="root"><div class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">${buildServiceStaticMarkup(page)}</div></div>`
   );
   return out;
 }
@@ -321,10 +321,10 @@ if (!baseHtml.includes('<div id="root"></div>')) {
   throw new Error('Could not find <div id="root"></div> in dist/index.html');
 }
 
-// 1. Prerender Home (dist/index.html)
+// 1. Prerender Home (dist/index.html) — visually hidden pre-hydration shell (Zero FOUC flash on mobile, 100% readable by Googlebot!)
 const homeHtml = baseHtml.replace(
   '<div id="root"></div>',
-  `<div id="root">${buildHomeStaticMarkup()}</div>`
+  `<div id="root"><div class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">${buildHomeStaticMarkup()}</div></div>`
 );
 fs.writeFileSync(baseHtmlPath, homeHtml, 'utf8');
 

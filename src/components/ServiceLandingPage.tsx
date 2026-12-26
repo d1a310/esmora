@@ -444,7 +444,7 @@ export function ServiceLandingPage({
                   <div className="relative flex items-center justify-between gap-2 border-b border-white/10 pb-4">
                     <div className="flex items-center gap-2.5">
                       <img
-                        src="/esmora-e-sm.webp"
+                        src="/esmora-e-3d.webp"
                         alt=""
                         className="h-7 w-7 object-contain"
                         draggable={false}

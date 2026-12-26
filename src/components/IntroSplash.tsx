@@ -272,8 +272,8 @@ export function IntroSplash({ onComplete, skipLabel = 'Geç' }: IntroSplashProps
             {/* Alpha-Contour Masked Studio Specular Light Sweep */}
             <div
               style={{
-                maskImage: "url('/esmora-e-splash.webp')",
-                WebkitMaskImage: "url('/esmora-e-splash.webp')",
+                maskImage: "url('/esmora-e-3d.webp')",
+                WebkitMaskImage: "url('/esmora-e-3d.webp')",
                 maskSize: 'contain',
                 WebkitMaskSize: 'contain',
                 maskRepeat: 'no-repeat',
