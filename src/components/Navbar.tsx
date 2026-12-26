@@ -3,8 +3,6 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Command, Menu, Moon, Search, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
-import { NavbarHangingOrnaments } from './NewYearDecorations';
-import { useResolvedSeason } from './SeasonalShowCanvas';
 import { SEO_SERVICE_PAGES } from '../data/seoPages';
 import { soundEngine } from '../utils/soundEngine';
 import type { ThemeMode } from '../utils/theme';
@@ -36,8 +34,6 @@ export function Navbar({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
-  const season = useResolvedSeason();
-  const isNewYear = season === 'newyear';
 
   useEffect(() => {
     let lastScrolled = window.scrollY > 36;
@@ -177,9 +173,6 @@ export function Navbar({
         >
           <EsmoraLogo size="sm" subtitle="QUANTUM STUDIO" />
         </a>
-
-        {/* Gently Swaying Hanging New Year Ornaments */}
-        {isNewYear && <NavbarHangingOrnaments />}
 
         {/* Floating Magnetic Hover Pill Nav */}
         <nav

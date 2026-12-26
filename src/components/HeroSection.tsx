@@ -73,15 +73,15 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
   const modeLabels =
     lang === 'tr'
       ? [
-          { key: 'web' as const, icon: Globe, title: 'WEB', sub: '0.48s Edge', hz: '2.4 Hz' },
-          { key: 'mobile' as const, icon: Smartphone, title: 'iOS & AND', sub: '120Hz Native', hz: '3.6 Hz' },
-          { key: 'saas' as const, icon: Layers, title: 'SAAS BULUT', sub: '99.99% SLA', hz: '1.6 Hz' },
-        ]
+        { key: 'web' as const, icon: Globe, title: 'WEB', sub: '0.48s Edge', hz: '2.4 Hz' },
+        { key: 'mobile' as const, icon: Smartphone, title: 'iOS & AND', sub: '120Hz Native', hz: '3.6 Hz' },
+        { key: 'saas' as const, icon: Layers, title: 'SAAS BULUT', sub: '99.99% SLA', hz: '1.6 Hz' },
+      ]
       : [
-          { key: 'web' as const, icon: Globe, title: 'WEB', sub: '0.48s Edge', hz: '2.4 Hz' },
-          { key: 'mobile' as const, icon: Smartphone, title: 'iOS & AND', sub: '120Hz Native', hz: '3.6 Hz' },
-          { key: 'saas' as const, icon: Layers, title: 'SAAS CLOUD', sub: '99.99% SLA', hz: '1.6 Hz' },
-        ];
+        { key: 'web' as const, icon: Globe, title: 'WEB', sub: '0.48s Edge', hz: '2.4 Hz' },
+        { key: 'mobile' as const, icon: Smartphone, title: 'iOS & AND', sub: '120Hz Native', hz: '3.6 Hz' },
+        { key: 'saas' as const, icon: Layers, title: 'SAAS CLOUD', sub: '99.99% SLA', hz: '1.6 Hz' },
+      ];
 
   return (
     <section className="relative z-10 overflow-hidden pt-24 pb-14 sm:pt-36 lg:pt-44">
@@ -255,17 +255,15 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
                       key={m.key}
                       type="button"
                       onClick={() => triggerMode(m.key)}
-                      className={`relative flex min-h-[68px] min-w-0 cursor-pointer flex-col items-start overflow-hidden rounded-2xl p-2 text-left transition-colors sm:p-3 ${
-                        active
-                          ? 'border border-[#ff2a7a]/70 bg-gradient-to-br from-[#ff2a7a]/28 to-[#9333ea]/25 text-white'
-                          : 'border border-white/[0.08] bg-black/45 text-white/65 hover:border-white/25 hover:text-white'
-                      }`}
+                      className={`relative flex min-h-[68px] min-w-0 cursor-pointer flex-col items-start overflow-hidden rounded-2xl p-2 text-left transition-colors sm:p-3 ${active
+                        ? 'border border-[#ff2a7a]/70 bg-gradient-to-br from-[#ff2a7a]/28 to-[#9333ea]/25 text-white'
+                        : 'border border-white/[0.08] bg-black/45 text-white/65 hover:border-white/25 hover:text-white'
+                        }`}
                     >
                       <div className="flex w-full items-center justify-between">
                         <Icon
-                          className={`h-4 w-4 shrink-0 ${
-                            active ? 'text-[#ff2a7a]' : 'text-white/55'
-                          }`}
+                          className={`h-4 w-4 shrink-0 ${active ? 'text-[#ff2a7a]' : 'text-white/55'
+                            }`}
                         />
                         <span className="hidden font-mono text-[8.5px] text-white/45 sm:inline">
                           {m.hz}
