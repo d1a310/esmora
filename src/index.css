@@ -243,6 +243,27 @@ html.esmora-theme-switching * {
   }
 }
 
+/* Festive New Year Micro Fairy-Light Bulbs (Pure GPU opacity twinkle) */
+.esmora-fairy-bulb {
+  animation: esmoraFairyTwinkle 2.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes esmoraFairyTwinkle {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esmora-fairy-bulb {
+    animation: none !important;
+  }
+}
+
 /* ============================================================================
    DAYLIGHT EDITION — "SILK-ALABASTER & TITANIUM GALLERY" (#F8F6FA)
    100% O(1) CSS Custom Property Inheritance — locked 60/120 FPS on every

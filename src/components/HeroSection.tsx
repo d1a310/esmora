@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Globe, Layers, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowRight, Globe, Layers, Smartphone, Snowflake, Sparkles } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
 import { ScrambleText } from './ScrambleText';
+import { useResolvedSeason } from './SeasonalShowCanvas';
 import { TECH_STACK_MARQUEE } from '../data/esmoraData';
 import { soundEngine } from '../utils/soundEngine';
 import type { Language, SiteContent } from '../data/esmoraData';
@@ -18,6 +19,36 @@ type ReactorMode = 'web' | 'mobile' | 'saas';
 export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
   const [reactorMode, setReactorMode] = useState<ReactorMode>('web');
   const vecRef = useRef<HTMLSpanElement | null>(null);
+  const season = useResolvedSeason();
+  const isNewYear = season === 'newyear';
+  const [nyCountdown, setNyCountdown] = useState<string>('');
+
+  useEffect(() => {
+    if (!isNewYear) return;
+    const updateCountdown = () => {
+      const now = new Date();
+      const nextYear = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+      const target = new Date(nextYear, 0, 1, 0, 0, 0);
+      const diff = target.getTime() - now.getTime();
+      if (diff <= 0) {
+        setNyCountdown('');
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      setNyCountdown(
+        lang === 'tr'
+          ? `${d}G : ${pad(h)}S : ${pad(m)}D : ${pad(s)}SN`
+          : `${d}D : ${pad(h)}H : ${pad(m)}M : ${pad(s)}S`
+      );
+    };
+    updateCountdown();
+    const id = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(id);
+  }, [isNewYear, lang]);
 
   // Zero React Re-Renders on mousemove — updates DOM text directly!
   useEffect(() => {
@@ -60,6 +91,32 @@ export function HeroSection({ hero, stats, lang = 'tr' }: HeroSectionProps) {
           <div className="relative min-w-0 lg:col-span-7">
             {/* Subtle mobile legibility backdrop so headline stays razor-sharp over WebGL */}
             <div className="esmora-hero-halo pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(4,2,8,0.82)_0%,rgba(4,2,8,0.45)_65%,transparent_100%)] lg:hidden" />
+
+            {isNewYear && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="mb-3 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-amber-300/35 bg-gradient-to-r from-amber-400/12 via-[#ff2a7a]/15 to-purple-500/12 px-3.5 py-1.5 font-mono text-[9.5px] font-semibold tracking-[0.14em] text-amber-100 shadow-[0_0_24px_rgba(253,230,138,0.14)] sm:text-[10.5px]"
+              >
+                <Snowflake className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span>
+                  {nyCountdown
+                    ? lang === 'tr'
+                      ? 'MUTLU YILLAR 2027'
+                      : 'HAPPY NEW YEAR 2027'
+                    : lang === 'tr'
+                      ? 'HOŞ GELDİN 2027 ✨ YENİ YILINIZ KUTLU OLSUN'
+                      : 'WELCOME 2027 ✨ HAPPY NEW YEAR'}
+                </span>
+                {nyCountdown && (
+                  <span className="rounded-full bg-black/45 px-2 py-0.5 text-[9.5px] font-bold text-amber-300 tabular-nums">
+                    {nyCountdown}
+                  </span>
+                )}
+              </motion.div>
+            )}
+
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}

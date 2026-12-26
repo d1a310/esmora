@@ -47,6 +47,23 @@ export function resolveSeason(pref: SeasonalPreference): ResolvedSeason {
   return detectCalendarSeason();
 }
 
+export function useResolvedSeason(): ResolvedSeason {
+  const [pref, setPref] = useState<SeasonalPreference>(() => getSavedSeasonalPreference());
+
+  useEffect(() => {
+    const onSeasonalChange = (e: Event) => {
+      const next = (e as CustomEvent<SeasonalPreference>).detail;
+      if (next === 'auto' || next === 'newyear' || next === 'holiday' || next === 'off') {
+        setPref(next);
+      }
+    };
+    window.addEventListener('esmora-seasonal-change', onSeasonalChange);
+    return () => window.removeEventListener('esmora-seasonal-change', onSeasonalChange);
+  }, []);
+
+  return resolveSeason(pref);
+}
+
 interface AmbientParticle {
   x: number;
   y: number;
