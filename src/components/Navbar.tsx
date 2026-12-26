@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Command, Menu, Moon, Search, Snowflake, Sun, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, Command, Menu, Moon, Search, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { EsmoraLogo } from './EsmoraLogo';
 import { NavbarHangingOrnaments } from './NewYearDecorations';
 import { useResolvedSeason } from './SeasonalShowCanvas';
@@ -151,72 +151,32 @@ export function Navbar({
             : 'max-w-7xl border border-white/[0.08] bg-black/55 px-3 py-2.5 sm:px-5 sm:py-3.5 2xl:max-w-[87.5rem] min-[2200px]:max-w-[102rem]'
         }`}
       >
-        <div className="flex items-center gap-2.5">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              soundEngine.playClick();
-              if (onNavigate && window.location.pathname !== '/') {
-                onNavigate('/');
-              } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-            onMouseEnter={() => soundEngine.playHover()}
-            aria-label="ESMORA Ana Sayfa"
-            className="group"
-          >
-            <EsmoraLogo size="sm" subtitle="QUANTUM STUDIO" />
-          </a>
-
-          {isNewYear && (
-            <span
-              title={lang === 'tr' ? 'Mutlu Yıllar 2027' : 'Happy New Year 2027'}
-              className="hidden items-center gap-1 rounded-full border border-amber-300/35 bg-gradient-to-r from-amber-400/15 via-[#ff2a7a]/15 to-purple-500/15 px-2.5 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.14em] text-amber-200 shadow-[0_0_14px_rgba(253,230,138,0.2)] sm:inline-flex"
-            >
-              <Snowflake className="h-3 w-3 text-amber-300" />
-              <span>2027</span>
-            </span>
-          )}
+        {/* Orbiting Cyber-Rose Pink Perimeter Light Around Navbar Capsule (Pure GPU Transform) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[1.5px] -z-10 overflow-hidden rounded-full"
+        >
+          <div className="esmora-nav-orbit absolute top-1/2 left-1/2 aspect-square w-[140%] bg-[conic-gradient(from_0deg,transparent_0deg_240deg,#9333ea_290deg,#ff2a7a_336deg,#ffd1e6_354deg,transparent_360deg)]" />
+          <div className="esmora-nav-orbit-mask absolute inset-[1.5px] rounded-full" />
         </div>
 
-        {/* Luxury Cyber-Festive Micro Fairy Lights Along Navbar Bottom Rim (New Year Mode Only) */}
-        {isNewYear && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 -bottom-[3px] flex items-center justify-between px-2"
-          >
-            {[
-              '#fde68a',
-              '#ff2a7a',
-              '#e0f2fe',
-              '#c084fc',
-              '#fde68a',
-              '#ff75b5',
-              '#e0f2fe',
-              '#fde68a',
-              '#ff2a7a',
-              '#c084fc',
-              '#e0f2fe',
-              '#fde68a',
-              '#ff2a7a',
-              '#e0f2fe',
-            ].map((color, i) => (
-              <span
-                key={i}
-                style={{
-                  backgroundColor: color,
-                  boxShadow: `0 0 6px ${color}`,
-                  animationDelay: `${(i % 5) * 0.42}s`,
-                }}
-                className={`esmora-fairy-bulb h-[4.5px] w-[4.5px] rounded-full ${
-                  i % 2 === 1 ? 'hidden sm:block' : 'block'
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            soundEngine.playClick();
+            if (onNavigate && window.location.pathname !== '/') {
+              onNavigate('/');
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          onMouseEnter={() => soundEngine.playHover()}
+          aria-label="ESMORA Ana Sayfa"
+          className="group"
+        >
+          <EsmoraLogo size="sm" subtitle="QUANTUM STUDIO" />
+        </a>
 
         {/* Gently Swaying Hanging New Year Ornaments */}
         {isNewYear && <NavbarHangingOrnaments />}

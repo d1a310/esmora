@@ -33,7 +33,11 @@
     background-color: #040208;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
   }
 
@@ -89,9 +93,12 @@ html.esmora-theme-switching * {
 
 /* Pure GPU CSS Micro-Animations (Replaces continuous JS Framer Motion infinite loops) */
 @keyframes esmoraEqPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scaleY(0.32);
   }
+
   50% {
     transform: scaleY(var(--eq-max, 1));
   }
@@ -104,9 +111,12 @@ html.esmora-theme-switching * {
 }
 
 @keyframes esmoraFloatLogo {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, 0, 0);
   }
+
   50% {
     transform: translate3d(0, -7px, 0);
   }
@@ -140,13 +150,11 @@ html.esmora-theme-switching * {
 }
 
 .esmora-plasma-text {
-  background: linear-gradient(
-    95deg,
-    #ff2a7a 0%,
-    #ffd1e6 38%,
-    #c084fc 72%,
-    #ff4d94 100%
-  );
+  background: linear-gradient(95deg,
+      #ff2a7a 0%,
+      #ffd1e6 38%,
+      #c084fc 72%,
+      #ff4d94 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -154,12 +162,10 @@ html.esmora-theme-switching * {
 
 /* High-FPS GPU-Friendly Holographic Surface (Zero heavy backdrop-blur over WebGL!) */
 .esmora-holo {
-  background: linear-gradient(
-    145deg,
-    rgba(20, 11, 32, 0.86) 0%,
-    rgba(8, 5, 16, 0.92) 60%,
-    rgba(16, 8, 26, 0.90) 100%
-  );
+  background: linear-gradient(145deg,
+      rgba(20, 11, 32, 0.86) 0%,
+      rgba(8, 5, 16, 0.92) 60%,
+      rgba(16, 8, 26, 0.90) 100%);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
     0 20px 44px -22px rgba(0, 0, 0, 0.88),
@@ -183,6 +189,7 @@ html.esmora-theme-switching * {
   0% {
     transform: translate3d(0%, 0, 0);
   }
+
   100% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -223,30 +230,62 @@ html.esmora-theme-switching * {
 }
 
 @keyframes esmoraNeonBreathe {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.96;
   }
+
   50% {
     opacity: 0.76;
   }
 }
 
 @keyframes esmoraNeonTubeFlicker {
-  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+
+  0%,
+  19%,
+  21%,
+  23%,
+  25%,
+  54%,
+  56%,
+  100% {
     opacity: 1;
   }
-  20%, 24%, 55% {
+
+  20%,
+  24%,
+  55% {
     opacity: 0.25;
   }
+
   22% {
     opacity: 0.68;
   }
 }
 
-/* Festive New Year Micro Fairy-Light Bulbs & Swaying Hanging Ornaments (Pure GPU) */
-.esmora-fairy-bulb {
-  animation: esmoraFairyTwinkle 2.6s ease-in-out infinite;
-  will-change: opacity;
+/* Orbiting Cyber-Rose Pink Perimeter Light Around Navbar (Pure GPU Transform) */
+.esmora-nav-orbit {
+  animation: esmoraNavOrbit 6s linear infinite;
+  will-change: transform;
+}
+
+.esmora-nav-orbit-mask {
+  background: rgba(9, 4, 18, 0.94);
+}
+
+html[data-theme='light'] .esmora-nav-orbit-mask {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+@keyframes esmoraNavOrbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
 }
 
 .esmora-ornament-sway {
@@ -255,26 +294,19 @@ html.esmora-theme-switching * {
   will-change: transform;
 }
 
-@keyframes esmoraFairyTwinkle {
-  0%, 100% {
-    opacity: 0.95;
-  }
-  50% {
-    opacity: 0.28;
-  }
-}
-
 @keyframes esmoraOrnamentSway {
-  0%, 100% {
+  0%,
+  100% {
     transform: rotate(-3.2deg);
   }
+
   50% {
     transform: rotate(3.2deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .esmora-fairy-bulb,
+  .esmora-nav-orbit,
   .esmora-ornament-sway {
     animation: none !important;
   }
@@ -378,13 +410,11 @@ html[data-theme='light'] .esmora-chrome-text {
 }
 
 html[data-theme='light'] .esmora-plasma-text {
-  background: linear-gradient(
-    95deg,
-    #d41562 0%,
-    #ff2a7a 36%,
-    #7c3aed 76%,
-    #4c1d95 100%
-  );
+  background: linear-gradient(95deg,
+      #d41562 0%,
+      #ff2a7a 36%,
+      #7c3aed 76%,
+      #4c1d95 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -406,7 +436,7 @@ html[data-theme='light'] .esmora-nav-blur {
   box-shadow: 0 12px 30px -14px rgba(18, 8, 34, 0.14);
 }
 
-html[data-theme='light'] header > div:not(.esmora-nav-blur) {
+html[data-theme='light'] header>div:not(.esmora-nav-blur) {
   background: rgba(255, 255, 255, 0.84) !important;
   border-color: rgba(18, 8, 34, 0.09) !important;
   box-shadow: 0 8px 24px -14px rgba(18, 8, 34, 0.12);
@@ -465,45 +495,84 @@ html[data-theme='light'] .border-white\/\[0\.12\] {
   border-color: var(--esm-border) !important;
 }
 
-html[data-theme='light'] .divide-white\/\[0\.05\] > :not(:first-child) {
+html[data-theme='light'] .divide-white\/\[0\.05\]> :not(:first-child) {
   border-color: rgba(18, 8, 34, 0.08) !important;
 }
 
 /* Flat O(1) Text Token Mappings */
-html[data-theme='light'] .text-white { color: var(--esm-text-100) !important; }
-html[data-theme='light'] .text-white\/90 { color: var(--esm-text-90) !important; }
-html[data-theme='light'] .text-white\/85 { color: var(--esm-text-85) !important; }
-html[data-theme='light'] .text-white\/80 { color: var(--esm-text-80) !important; }
-html[data-theme='light'] .text-white\/75 { color: var(--esm-text-75) !important; }
-html[data-theme='light'] .text-white\/70 { color: var(--esm-text-70) !important; }
-html[data-theme='light'] .text-white\/65 { color: var(--esm-text-65) !important; }
-html[data-theme='light'] .text-white\/60 { color: var(--esm-text-60) !important; }
+html[data-theme='light'] .text-white {
+  color: var(--esm-text-100) !important;
+}
+
+html[data-theme='light'] .text-white\/90 {
+  color: var(--esm-text-90) !important;
+}
+
+html[data-theme='light'] .text-white\/85 {
+  color: var(--esm-text-85) !important;
+}
+
+html[data-theme='light'] .text-white\/80 {
+  color: var(--esm-text-80) !important;
+}
+
+html[data-theme='light'] .text-white\/75 {
+  color: var(--esm-text-75) !important;
+}
+
+html[data-theme='light'] .text-white\/70 {
+  color: var(--esm-text-70) !important;
+}
+
+html[data-theme='light'] .text-white\/65 {
+  color: var(--esm-text-65) !important;
+}
+
+html[data-theme='light'] .text-white\/60 {
+  color: var(--esm-text-60) !important;
+}
+
 html[data-theme='light'] .text-white\/55,
 html[data-theme='light'] .text-white\/50,
 html[data-theme='light'] .text-white\/45,
 html[data-theme='light'] .text-white\/40,
-html[data-theme='light'] .text-white\/35 { color: var(--esm-text-muted) !important; }
+html[data-theme='light'] .text-white\/35 {
+  color: var(--esm-text-muted) !important;
+}
 
-html[data-theme='light'] .hover\:text-white:hover { color: var(--esm-hover-ink) !important; }
+html[data-theme='light'] .hover\:text-white:hover {
+  color: var(--esm-hover-ink) !important;
+}
 
 html[data-theme='light'] .text-\[\#ff75b5\],
 html[data-theme='light'] .text-\[\#ff8ec0\],
 html[data-theme='light'] .text-\[\#e598b8\],
 html[data-theme='light'] .text-pink-100,
 html[data-theme='light'] .text-pink-100\/90,
-html[data-theme='light'] .text-pink-200 { color: var(--esm-rose) !important; }
+html[data-theme='light'] .text-pink-200 {
+  color: var(--esm-rose) !important;
+}
 
 html[data-theme='light'] .text-\[\#c084fc\],
-html[data-theme='light'] .text-purple-200 { color: var(--esm-violet) !important; }
+html[data-theme='light'] .text-purple-200 {
+  color: var(--esm-violet) !important;
+}
 
 html[data-theme='light'] .text-emerald-300,
 html[data-theme='light'] .text-emerald-300\/90,
-html[data-theme='light'] .text-emerald-400 { color: var(--esm-emerald) !important; }
+html[data-theme='light'] .text-emerald-400 {
+  color: var(--esm-emerald) !important;
+}
 
 html[data-theme='light'] .text-amber-100,
 html[data-theme='light'] .text-amber-200,
-html[data-theme='light'] .text-amber-300 { color: var(--esm-amber) !important; }
-html[data-theme='light'] .text-zinc-400 { color: var(--esm-zinc) !important; }
+html[data-theme='light'] .text-amber-300 {
+  color: var(--esm-amber) !important;
+}
+
+html[data-theme='light'] .text-zinc-400 {
+  color: var(--esm-zinc) !important;
+}
 
 /* Form Controls */
 html[data-theme='light'] input:not([type='range']),
@@ -524,12 +593,10 @@ html[data-theme='light'] #contact textarea {
 
 /* Mobile Hero Soft Silk-Alabaster Legibility Halo */
 html[data-theme='light'] .esmora-hero-halo {
-  background: radial-gradient(
-    ellipse at top left,
-    rgba(248, 246, 250, 0.90) 0%,
-    rgba(248, 246, 250, 0.45) 65%,
-    transparent 100%
-  ) !important;
+  background: radial-gradient(ellipse at top left,
+      rgba(248, 246, 250, 0.90) 0%,
+      rgba(248, 246, 250, 0.45) 65%,
+      transparent 100%) !important;
 }
 
 /* Kinetic Ribbons */
@@ -543,11 +610,9 @@ html[data-theme='light'] .esmora-ribbon-rose {
 
 /* Comparison Slider — Silk-Alabaster Gallery vs Dull Generic Grey */
 html[data-theme='light'] .esmora-compare-bespoke {
-  background: radial-gradient(
-    circle at 75% 25%,
-    rgba(255, 42, 122, 0.12),
-    rgba(255, 255, 255, 0.96) 62%
-  ) !important;
+  background: radial-gradient(circle at 75% 25%,
+      rgba(255, 42, 122, 0.12),
+      rgba(255, 255, 255, 0.96) 62%) !important;
 }
 
 html[data-theme='light'] .esmora-compare-generic {
@@ -605,6 +670,7 @@ html[data-theme='light'] .bg-black\/70 {
   html {
     scroll-behavior: auto;
   }
+
   .animate-marquee,
   .esmora-footer-neon,
   .esmora-neon-flicker,
